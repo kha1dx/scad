@@ -1,6 +1,7 @@
 import React, { useContext } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AuthContext } from '../../../App';
+import NotificationSystem from '../../common/NotificationSystem/NotificationSystem';
 
 const Header = () => {
   const { user, logout } = useContext(AuthContext);
@@ -39,7 +40,8 @@ const Header = () => {
             listStyle: 'none',
             margin: 0,
             padding: 0,
-            gap: '1.5rem'
+            gap: '1.5rem',
+            alignItems: 'center'
           }}>
             {user ? (
               <>
@@ -86,6 +88,9 @@ const Header = () => {
                     </li>
                     <li>
                       <Link to="/applications" style={{ color: 'white', textDecoration: 'none' }}>Applications</Link>
+                    </li>
+                    <li style={{ position: 'relative' }}>
+                      <NotificationSystem />
                     </li>
                   </>
                 )}

@@ -12,6 +12,7 @@ import SuggestedCompanies from './pages/SuggestedCompanies/SuggestedCompanies';
 import Profile from './pages/Profile/Profile';
 import Majors from './pages/Majors/Majors';
 import MajorSelection from './pages/MajorSelection/MajorSelection';
+import { NotificationProvider } from './contexts/NotificationContext';
 
 // Auth Context (will be moved to contexts folder later)
 export const AuthContext = React.createContext();
@@ -176,25 +177,183 @@ const ProStudentDashboard = () => (
   </div>
 );
 
-const CompanyDashboard = () => (
-  <div className="container">
-    <h1>Company Dashboard</h1>
-    <div className="card">
-      <h2>Welcome to SCAD System</h2>
-      <p>Manage your internship postings and applications.</p>
+const CompanyDashboard = () => {
+  // Mock data for recent applications
+  const recentApplications = [
+    {
+      id: 1,
+      studentName: "John Smith",
+      jobTitle: "Frontend Developer Intern",
+      university: "Stanford University",
+      appliedDate: "2025-05-06",
+      status: "pending"
+    },
+    {
+      id: 2,
+      studentName: "Emily Johnson",
+      jobTitle: "UI/UX Design Intern",
+      university: "MIT",
+      appliedDate: "2025-05-05",
+      status: "reviewing"
+    },
+    {
+      id: 3,
+      studentName: "Michael Brown",
+      jobTitle: "Backend Developer Intern",
+      university: "Harvard University",
+      appliedDate: "2025-05-04",
+      status: "interview"
+    }
+  ];
+
+  // Mock data for current interns
+  const currentInterns = [
+    {
+      id: 101,
+      studentName: "Sarah Wilson",
+      jobTitle: "Frontend Developer Intern",
+      university: "UC Berkeley",
+      startDate: "2025-03-15",
+      endDate: "2025-06-15",
+      supervisor: "Alex Thompson",
+      status: "current intern"
+    },
+    {
+      id: 102,
+      studentName: "David Lee",
+      jobTitle: "Data Science Intern",
+      university: "Columbia University",
+      startDate: "2025-02-01",
+      endDate: "2025-07-31",
+      supervisor: "Jennifer Garcia",
+      status: "current intern"
+    },
+    {
+      id: 103,
+      studentName: "Jessica Martinez",
+      jobTitle: "Marketing Intern",
+      university: "UCLA",
+      startDate: "2025-01-10",
+      endDate: "2025-05-10",
+      supervisor: "Robert Chen",
+      status: "internship complete"
+    }
+  ];
+
+  return (
+    <div className="container">
+      <h1>Company Dashboard</h1>
+      <div className="card">
+        <h2>Welcome to SCAD System</h2>
+        <p>Manage your internship postings and applications.</p>
+      </div>
+      
+      {/* Recent Applications */}
+      <div className="card">
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
+          <h3>Recent Applications</h3>
+          <a href="/applications" style={{ color: 'var(--primary-color)', textDecoration: 'none' }}>
+            View All Applications →
+          </a>
+        </div>
+        
+        {recentApplications.length === 0 ? (
+          <p>No recent applications.</p>
+        ) : (
+          <div>
+            {recentApplications.map(application => (
+              <div key={application.id} style={{ 
+                padding: '0.75rem', 
+                borderBottom: '1px solid #eee',
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center'
+              }}>
+                <div>
+                  <h4 style={{ margin: '0 0 0.25rem 0' }}>{application.studentName}</h4>
+                  <p style={{ margin: '0 0 0.25rem 0', fontSize: '0.9rem' }}>
+                    <strong>Position:</strong> {application.jobTitle}
+                  </p>
+                  <p style={{ margin: '0', fontSize: '0.9rem' }}>
+                    <strong>University:</strong> {application.university} | <strong>Applied:</strong> {application.appliedDate}
+                  </p>
+                </div>
+                <div>
+                  <span style={{
+                    display: 'inline-block',
+                    padding: '0.25rem 0.5rem',
+                    borderRadius: '9999px',
+                    fontSize: '0.75rem',
+                    backgroundColor: 
+                      application.status === 'pending' ? 'var(--warning-color)' :
+                      application.status === 'reviewing' ? 'var(--info-color)' :
+                      application.status === 'interview' ? 'var(--success-light-color)' :
+                      application.status === 'accepted' ? 'var(--success-color)' :
+                      'var(--danger-color)',
+                    color: 'white'
+                  }}>
+                    {application.status.charAt(0).toUpperCase() + application.status.slice(1)}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+      
+      {/* Current Interns */}
+      <div className="card">
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
+          <h3>Current Interns</h3>
+          <a href="/applications?status=current_intern" style={{ color: 'var(--primary-color)', textDecoration: 'none' }}>
+            View All Interns →
+          </a>
+        </div>
+        
+        {currentInterns.length === 0 ? (
+          <p>No current interns.</p>
+        ) : (
+          <div>
+            {currentInterns.map(intern => (
+              <div key={intern.id} style={{ 
+                padding: '0.75rem', 
+                borderBottom: '1px solid #eee',
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center'
+              }}>
+                <div>
+                  <h4 style={{ margin: '0 0 0.25rem 0' }}>{intern.studentName}</h4>
+                  <p style={{ margin: '0 0 0.25rem 0', fontSize: '0.9rem' }}>
+                    <strong>Position:</strong> {intern.jobTitle}
+                  </p>
+                  <p style={{ margin: '0 0 0.25rem 0', fontSize: '0.9rem' }}>
+                    <strong>University:</strong> {intern.university}
+                  </p>
+                  <p style={{ margin: '0', fontSize: '0.9rem' }}>
+                    <strong>Period:</strong> {intern.startDate} to {intern.endDate}
+                  </p>
+                </div>
+                <div>
+                  <span style={{
+                    display: 'inline-block',
+                    padding: '0.25rem 0.5rem',
+                    borderRadius: '9999px',
+                    fontSize: '0.75rem',
+                    backgroundColor: intern.status === 'current intern' ? '#2e7d32' : '#9e9e9e',
+                    color: 'white'
+                  }}>
+                    {intern.status === 'current intern' ? 'Active' : 'Completed'}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
     </div>
-    <div className="card">
-      <h3>Recent Applications</h3>
-      <p>View and manage student applications.</p>
-      {/* Placeholder for applications list */}
-    </div>
-    <div className="card">
-      <h3>Current Interns</h3>
-      <p>View and manage your current interns.</p>
-      {/* Placeholder for interns list */}
-    </div>
-  </div>
-);
+  );
+};
 
 const ScadOfficeDashboard = () => (
   <div className="container">
@@ -264,117 +423,119 @@ function App() {
 
   return (
     <AuthContext.Provider value={{ user, login, logout }}>
-      <Router>
-        <Layout>
-          <Routes>
-            <Route path="/login" element={user ? <Navigate to="/dashboard" /> : <Login />} />
-            <Route path="/company-register" element={<CompanyRegister />} />
-            <Route path="/unauthorized" element={<Unauthorized />} />
-            
-            <Route 
-              path="/dashboard" 
-              element={
-                user ? (
-                  user.role === 'student' ? <StudentDashboard /> :
-                  user.role === 'proStudent' ? <ProStudentDashboard /> :
-                  user.role === 'company' ? <CompanyDashboard /> :
-                  user.role === 'scadOffice' ? <ScadOfficeDashboard /> :
-                  user.role === 'faculty' ? <FacultyDashboard /> :
-                  <Navigate to="/login" />
-                ) : <Navigate to="/login" />
-              } 
-            />
-            
-            {/* Internships Route */}
-            <Route 
-              path="/internships" 
-              element={user ? <Internships /> : <Navigate to="/login" />} 
-            />
-            
-            {/* Companies Route - Only accessible by SCAD Office */}
-            <Route 
-              path="/companies" 
-              element={
-                user && user.role === 'scadOffice' 
-                  ? <Companies /> 
-                  : <Navigate to="/unauthorized" />
-              } 
-            />
-            
-            {/* Job Posts Route - Only accessible by companies */}
-            <Route 
-              path="/job-posts" 
-              element={
-                user && user.role === 'company' 
-                  ? <JobPosts /> 
-                  : <Navigate to="/unauthorized" />
-              } 
-            />
-            
-            {/* My Applications Route - Only accessible by students and pro students */}
-            <Route 
-              path="/my-applications" 
-              element={
-                user && (user.role === 'student' || user.role === 'proStudent')
-                  ? <MyApplications /> 
-                  : <Navigate to="/unauthorized" />
-              } 
-            />
-            
-            {/* Applications Management Route - Only accessible by companies */}
-            <Route 
-              path="/applications" 
-              element={
-                user && user.role === 'company'
-                  ? <Applications /> 
-                  : <Navigate to="/unauthorized" />
-              } 
-            />
-            
-            {/* Profile Route - Accessible by students and pro students */}
-            <Route 
-              path="/profile" 
-              element={
-                user && (user.role === 'student' || user.role === 'proStudent')
-                  ? <Profile /> 
-                  : <Navigate to="/unauthorized" />
-              } 
-            />
-            
-            {/* Suggested Companies Route - Accessible by both students and pro students */}
-            <Route 
-              path="/suggested-companies" 
-              element={
-                user && (user.role === 'student' || user.role === 'proStudent')
-                  ? <SuggestedCompanies /> 
-                  : <Navigate to="/unauthorized" />
-              } 
-            />
-            
-            {/* Majors List Route - Accessible by students and pro students */}
-            <Route 
-              path="/majors" 
-              element={
-                user && (user.role === 'student' || user.role === 'proStudent')
-                  ? <Majors /> 
-                  : <Navigate to="/unauthorized" />
-              } 
-            />
-            
-            {/* Major Selection Route - Accessible by students and pro students */}
-            <Route 
-              path="/major-selection" 
-              element={
-                user && (user.role === 'student' || user.role === 'proStudent')
-                  ? <MajorSelection /> 
-                  : <Navigate to="/unauthorized" />
-              } 
-            />
-            
-            <Route path="/" element={<Navigate to="/login" />} />
-          </Routes>
-        </Layout>
-      </Router>
+      <NotificationProvider>
+        <Router>
+          <Layout>
+            <Routes>
+              <Route path="/login" element={user ? <Navigate to="/dashboard" /> : <Login />} />
+              <Route path="/company-register" element={<CompanyRegister />} />
+              <Route path="/unauthorized" element={<Unauthorized />} />
+              
+              <Route 
+                path="/dashboard" 
+                element={
+                  user ? (
+                    user.role === 'student' ? <StudentDashboard /> :
+                    user.role === 'proStudent' ? <ProStudentDashboard /> :
+                    user.role === 'company' ? <CompanyDashboard /> :
+                    user.role === 'scadOffice' ? <ScadOfficeDashboard /> :
+                    user.role === 'faculty' ? <FacultyDashboard /> :
+                    <Navigate to="/login" />
+                  ) : <Navigate to="/login" />
+                } 
+              />
+              
+              {/* Internships Route */}
+              <Route 
+                path="/internships" 
+                element={user ? <Internships /> : <Navigate to="/login" />} 
+              />
+              
+              {/* Companies Route - Only accessible by SCAD Office */}
+              <Route 
+                path="/companies" 
+                element={
+                  user && user.role === 'scadOffice' 
+                    ? <Companies /> 
+                    : <Navigate to="/unauthorized" />
+                } 
+              />
+              
+              {/* Job Posts Route - Only accessible by companies */}
+              <Route 
+                path="/job-posts" 
+                element={
+                  user && user.role === 'company' 
+                    ? <JobPosts /> 
+                    : <Navigate to="/unauthorized" />
+                } 
+              />
+              
+              {/* My Applications Route - Only accessible by students and pro students */}
+              <Route 
+                path="/my-applications" 
+                element={
+                  user && (user.role === 'student' || user.role === 'proStudent')
+                    ? <MyApplications /> 
+                    : <Navigate to="/unauthorized" />
+                } 
+              />
+              
+              {/* Applications Management Route - Only accessible by companies */}
+              <Route 
+                path="/applications" 
+                element={
+                  user && user.role === 'company'
+                    ? <Applications /> 
+                    : <Navigate to="/unauthorized" />
+                } 
+              />
+              
+              {/* Profile Route - Accessible by students and pro students */}
+              <Route 
+                path="/profile" 
+                element={
+                  user && (user.role === 'student' || user.role === 'proStudent')
+                    ? <Profile /> 
+                    : <Navigate to="/unauthorized" />
+                } 
+              />
+              
+              {/* Suggested Companies Route - Accessible by both students and pro students */}
+              <Route 
+                path="/suggested-companies" 
+                element={
+                  user && (user.role === 'student' || user.role === 'proStudent')
+                    ? <SuggestedCompanies /> 
+                    : <Navigate to="/unauthorized" />
+                } 
+              />
+              
+              {/* Majors List Route - Accessible by students and pro students */}
+              <Route 
+                path="/majors" 
+                element={
+                  user && (user.role === 'student' || user.role === 'proStudent')
+                    ? <Majors /> 
+                    : <Navigate to="/unauthorized" />
+                } 
+              />
+              
+              {/* Major Selection Route - Accessible by students and pro students */}
+              <Route 
+                path="/major-selection" 
+                element={
+                  user && (user.role === 'student' || user.role === 'proStudent')
+                    ? <MajorSelection /> 
+                    : <Navigate to="/unauthorized" />
+                } 
+              />
+              
+              <Route path="/" element={<Navigate to="/login" />} />
+            </Routes>
+          </Layout>
+        </Router>
+      </NotificationProvider>
     </AuthContext.Provider>
   );
 }

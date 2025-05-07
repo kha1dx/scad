@@ -43,6 +43,69 @@ const mockJobPosts = [
   }
 ];
 
+// Function to generate dummy applications data based on a count
+const generateDummyApplications = (jobId, jobTitle, count) => {
+  const universities = ["Stanford University", "MIT", "Harvard University", "UC Berkeley", "Princeton", "Cornell", "Georgia Tech", "UCLA", "University of Michigan", "Columbia University"];
+  const majors = ["Computer Science", "Computer Engineering", "Information Technology", "Software Engineering", "Data Science", "Information Systems", "Electrical Engineering", "Mechanical Engineering", "Industrial Engineering", "Design"];
+  const skills = ["JavaScript", "React", "HTML", "CSS", "Node.js", "Python", "Java", "C++", "SQL", "UI/UX Design", "Figma", "Adobe XD", "MongoDB", "AWS", "Docker", "Git", "TypeScript", "PHP", "Ruby", "Swift"];
+  const statuses = ["pending", "reviewing", "interview", "accepted", "rejected"];
+  const firstNames = ["John", "Sarah", "Michael", "Emma", "David", "Jennifer", "James", "Mary", "Robert", "Emily", "Andrew", "Jessica", "Daniel", "Catherine", "Christopher", "Kate"];
+  const lastNames = ["Smith", "Johnson", "Brown", "Wilson", "Jones", "Taylor", "Davis", "Miller", "Williams", "Anderson", "Thomas", "Jackson", "White", "Harris", "Martin", "Thompson"];
+  
+  const applications = [];
+  
+  for (let i = 0; i < count; i++) {
+    const firstName = firstNames[Math.floor(Math.random() * firstNames.length)];
+    const lastName = lastNames[Math.floor(Math.random() * lastNames.length)];
+    
+    const randSkills = [];
+    const numSkills = Math.floor(Math.random() * 5) + 2; // 2-6 skills
+    for (let j = 0; j < numSkills; j++) {
+      const skill = skills[Math.floor(Math.random() * skills.length)];
+      if (!randSkills.includes(skill)) {
+        randSkills.push(skill);
+      }
+    }
+    
+    // Randomly assign some applications as current interns or completed interns
+    let appStatus = statuses[Math.floor(Math.random() * statuses.length)];
+    let startDate, endDate;
+    
+    // Give about 15% of applications "current intern" status and 10% "internship complete" status
+    const randomStatus = Math.random();
+    if (randomStatus < 0.15) {
+      appStatus = "current intern";
+      startDate = new Date(new Date().getTime() - Math.floor(Math.random() * 60) * 24 * 60 * 60 * 1000).toISOString().split('T')[0]; // Random start date up to 60 days ago
+      endDate = new Date(new Date().getTime() + Math.floor(Math.random() * 90) * 24 * 60 * 60 * 1000).toISOString().split('T')[0]; // Random end date up to 90 days in future
+    } else if (randomStatus < 0.25) {
+      appStatus = "internship complete";
+      startDate = new Date(new Date().getTime() - Math.floor(Math.random() * 180) * 24 * 60 * 60 * 1000).toISOString().split('T')[0]; // Random start date up to 180 days ago
+      endDate = new Date(new Date().getTime() - Math.floor(Math.random() * 30) * 24 * 60 * 60 * 1000).toISOString().split('T')[0]; // Random end date up to 30 days ago
+    }
+    
+    applications.push({
+      id: `${jobId}-${i + 1}`,
+      jobId: jobId,
+      jobTitle: jobTitle,
+      studentName: `${firstName} ${lastName}`,
+      studentEmail: `${firstName.toLowerCase()}.${lastName.toLowerCase()}@example.com`,
+      studentPhone: `555-${Math.floor(100 + Math.random() * 900)}-${Math.floor(1000 + Math.random() * 9000)}`,
+      studentMajor: majors[Math.floor(Math.random() * majors.length)],
+      studentUniversity: universities[Math.floor(Math.random() * universities.length)],
+      studentGPA: (Math.random() * (4.0 - 3.0) + 3.0).toFixed(2),
+      studentSkills: randSkills,
+      appliedDate: new Date(new Date().getTime() - Math.floor(Math.random() * 20) * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+      status: appStatus,
+      startDate: startDate,
+      endDate: endDate,
+      resumeUrl: "#",
+      coverLetterUrl: "#"
+    });
+  }
+  
+  return applications;
+};
+
 const JobPostManagement = () => {
   const [jobPosts, setJobPosts] = useState(mockJobPosts);
   const [searchTerm, setSearchTerm] = useState('');
@@ -50,6 +113,8 @@ const JobPostManagement = () => {
   const [paidFilter, setPaidFilter] = useState('');
   const [showJobPostForm, setShowJobPostForm] = useState(false);
   const [selectedJobPost, setSelectedJobPost] = useState(null);
+  const [showApplicationsModal, setShowApplicationsModal] = useState(false);
+  const [selectedJobApplications, setSelectedJobApplications] = useState([]);
   
   // Form state for creating/editing job posts
   const [formData, setFormData] = useState({
@@ -175,6 +240,36 @@ const JobPostManagement = () => {
   const handleDeleteJobPost = (postId) => {
     if (window.confirm('Are you sure you want to delete this job post?')) {
       setJobPosts(prevPosts => prevPosts.filter(post => post.id !== postId));
+    }
+  };
+
+  // Handle viewing applications for a job
+  const handleViewApplications = (post) => {
+    const applications = generateDummyApplications(post.id, post.title, post.applications);
+    setSelectedJobPost(post);
+    setSelectedJobApplications(applications);
+    setShowApplicationsModal(true);
+  };
+
+  // Get status display text and color based on status
+  const getStatusDisplay = (status) => {
+    switch(status) {
+      case 'pending':
+        return { text: 'Pending', color: 'var(--warning-color)' };
+      case 'reviewing':
+        return { text: 'Reviewing', color: 'var(--info-color)' };
+      case 'interview':
+        return { text: 'Interview', color: 'var(--success-light-color)' };
+      case 'accepted':
+        return { text: 'Accepted', color: 'var(--success-color)' };
+      case 'rejected':
+        return { text: 'Rejected', color: 'var(--danger-color)' };
+      case 'current intern':
+        return { text: 'Current Intern', color: '#2e7d32' };
+      case 'internship complete':
+        return { text: 'Internship Complete', color: '#9e9e9e' };
+      default:
+        return { text: status.charAt(0).toUpperCase() + status.slice(1), color: 'var(--primary-color)' };
     }
   };
 
@@ -304,17 +399,22 @@ const JobPostManagement = () => {
                       Delete
                     </button>
                   </div>
-                  <a 
-                    href={`/applications?job=${post.id}`} 
+                  <button 
+                    onClick={() => handleViewApplications(post)}
                     style={{ 
-                      display: 'inline-block',
                       marginTop: '0.5rem',
+                      backgroundColor: 'transparent',
+                      border: 'none',
                       color: 'var(--primary-color)',
-                      textDecoration: 'underline'
+                      textDecoration: 'underline',
+                      cursor: 'pointer',
+                      padding: 0,
+                      fontSize: '1rem',
+                      textAlign: 'left'
                     }}
                   >
                     View Applications ({post.applications})
-                  </a>
+                  </button>
                 </div>
               </div>
             </div>
@@ -466,6 +566,142 @@ const JobPostManagement = () => {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+      
+      {/* Applications Modal */}
+      {showApplicationsModal && (
+        <div style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          backgroundColor: 'rgba(0, 0, 0, 0.5)',
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center',
+          zIndex: 1000
+        }}>
+          <div style={{
+            backgroundColor: 'white',
+            borderRadius: '8px',
+            padding: '2rem',
+            maxWidth: '900px',
+            width: '95%',
+            maxHeight: '90vh',
+            overflow: 'auto'
+          }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
+              <h2>Applications for {selectedJobPost.title}</h2>
+              <button 
+                onClick={() => setShowApplicationsModal(false)}
+                style={{ 
+                  backgroundColor: 'transparent', 
+                  color: 'var(--text-primary)',
+                  fontSize: '1.5rem',
+                  padding: '0.25rem 0.5rem',
+                  border: 'none',
+                  cursor: 'pointer'
+                }}
+              >
+                &times;
+              </button>
+            </div>
+            
+            <div style={{ marginBottom: '1.5rem' }}>
+              <p><strong>Total Applications:</strong> {selectedJobApplications.length}</p>
+            </div>
+            
+            {selectedJobApplications.length === 0 ? (
+              <div className="card text-center">
+                <p>No applications for this position yet.</p>
+              </div>
+            ) : (
+              <div>
+                {selectedJobApplications.map(application => (
+                  <div key={application.id} className="card" style={{ marginBottom: '1rem' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                      <div>
+                        <h3 style={{ marginBottom: '0.5rem' }}>{application.studentName}</h3>
+                        <div style={{ marginBottom: '0.25rem' }}>
+                          <p><strong>University:</strong> {application.studentUniversity}</p>
+                          <p><strong>Major:</strong> {application.studentMajor}</p>
+                          <p><strong>GPA:</strong> {application.studentGPA}</p>
+                          <p><strong>Applied On:</strong> {application.appliedDate}</p>
+                          {(application.status === 'current intern' || application.status === 'internship complete') && (
+                            <>
+                              <p><strong>Start Date:</strong> {application.startDate}</p>
+                              <p><strong>End Date:</strong> {application.endDate}</p>
+                            </>
+                          )}
+                        </div>
+                        <div style={{ marginBottom: '0.5rem' }}>
+                          <strong>Skills:</strong>{' '}
+                          {application.studentSkills.map((skill, index) => (
+                            <span 
+                              key={index}
+                              style={{
+                                backgroundColor: 'var(--light-color)',
+                                padding: '0.1rem 0.5rem',
+                                borderRadius: '9999px',
+                                fontSize: '0.875rem',
+                                marginRight: '0.25rem'
+                              }}
+                            >
+                              {skill}
+                            </span>
+                          ))}
+                        </div>
+                        <div style={{ marginBottom: '0.5rem' }}>
+                          <p><strong>Email:</strong> {application.studentEmail}</p>
+                          <p><strong>Phone:</strong> {application.studentPhone}</p>
+                        </div>
+                        <div style={{ display: 'flex', gap: '0.5rem' }}>
+                          <a href={application.resumeUrl} className="btn-small">View Resume</a>
+                          <a href={application.coverLetterUrl} className="btn-small">View Cover Letter</a>
+                        </div>
+                      </div>
+                      <div>
+                        <span style={{
+                          display: 'inline-block',
+                          padding: '0.25rem 0.5rem',
+                          borderRadius: '9999px',
+                          fontSize: '0.75rem',
+                          backgroundColor: getStatusDisplay(application.status).color,
+                          color: 'white'
+                        }}>
+                          {getStatusDisplay(application.status).text}
+                        </span>
+                        <div style={{ marginTop: '0.5rem' }}>
+                          <select
+                            value={application.status}
+                            onChange={(e) => {
+                              // In a real app, this would update the status
+                              console.log(`Changing status for ${application.studentName} to ${e.target.value}`);
+                            }}
+                            style={{ 
+                              width: '100%',
+                              padding: '0.25rem',
+                              marginBottom: '0.5rem'
+                            }}
+                          >
+                            <option value="pending">Pending</option>
+                            <option value="reviewing">Reviewing</option>
+                            <option value="interview">Interview</option>
+                            <option value="accepted">Accepted</option>
+                            <option value="rejected">Rejected</option>
+                            <option value="current intern">Current Intern</option>
+                            <option value="internship complete">Internship Complete</option>
+                          </select>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       )}

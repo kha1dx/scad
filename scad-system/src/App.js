@@ -8,6 +8,10 @@ import Companies from './pages/Companies/Companies';
 import JobPosts from './pages/JobPosts/JobPosts';
 import MyApplications from './pages/MyApplications/MyApplications';
 import Applications from './pages/Applications/Applications';
+import SuggestedCompanies from './pages/SuggestedCompanies/SuggestedCompanies';
+import Profile from './pages/Profile/Profile';
+import Majors from './pages/Majors/Majors';
+import MajorSelection from './pages/MajorSelection/MajorSelection';
 
 // Auth Context (will be moved to contexts folder later)
 export const AuthContext = React.createContext();
@@ -323,6 +327,46 @@ function App() {
               element={
                 user && user.role === 'company'
                   ? <Applications /> 
+                  : <Navigate to="/unauthorized" />
+              } 
+            />
+            
+            {/* Profile Route - Accessible by students and pro students */}
+            <Route 
+              path="/profile" 
+              element={
+                user && (user.role === 'student' || user.role === 'proStudent')
+                  ? <Profile /> 
+                  : <Navigate to="/unauthorized" />
+              } 
+            />
+            
+            {/* Suggested Companies Route - Accessible by both students and pro students */}
+            <Route 
+              path="/suggested-companies" 
+              element={
+                user && (user.role === 'student' || user.role === 'proStudent')
+                  ? <SuggestedCompanies /> 
+                  : <Navigate to="/unauthorized" />
+              } 
+            />
+            
+            {/* Majors List Route - Accessible by students and pro students */}
+            <Route 
+              path="/majors" 
+              element={
+                user && (user.role === 'student' || user.role === 'proStudent')
+                  ? <Majors /> 
+                  : <Navigate to="/unauthorized" />
+              } 
+            />
+            
+            {/* Major Selection Route - Accessible by students and pro students */}
+            <Route 
+              path="/major-selection" 
+              element={
+                user && (user.role === 'student' || user.role === 'proStudent')
+                  ? <MajorSelection /> 
                   : <Navigate to="/unauthorized" />
               } 
             />

@@ -53,16 +53,29 @@ const Header = () => {
 
                 {/* Student & Pro Student specific links */}
                 {(user.role === 'student' || user.role === 'proStudent') && (
-                  <li>
-                    <Link to="/my-applications" style={{ color: 'white', textDecoration: 'none' }}>My Applications</Link>
-                  </li>
+                  <>
+                    <li>
+                      <Link to="/my-applications" style={{ color: 'white', textDecoration: 'none' }}>My Applications</Link>
+                    </li>
+                    <li>
+                      <Link to="/profile" style={{ color: 'white', textDecoration: 'none' }}>My Profile</Link>
+                    </li>
+                    <li>
+                      <Link to="/suggested-companies" style={{ color: 'white', textDecoration: 'none' }}>Suggested Companies</Link>
+                    </li>
+                    <li>
+                      <Link to="/majors" style={{ color: 'white', textDecoration: 'none' }}>Majors</Link>
+                    </li>
+                  </>
                 )}
 
                 {/* Pro Student specific links */}
                 {user.role === 'proStudent' && (
-                  <li>
-                    <Link to="/workshops" style={{ color: 'white', textDecoration: 'none' }}>Workshops</Link>
-                  </li>
+                  <>
+                    <li>
+                      <Link to="/workshops" style={{ color: 'white', textDecoration: 'none' }}>Workshops</Link>
+                    </li>
+                  </>
                 )}
 
                 {/* Company specific links */}

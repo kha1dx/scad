@@ -33,12 +33,13 @@ const mockStudentProfile = {
       title: "Frontend Developer Intern",
       company: "Tech Solutions Inc.",
       location: "Cairo, Egypt",
-      startDate: "2024-06-01",
-      endDate: "2024-08-31",
-      duration: "3 months",
-      responsibilities: "Developed responsive UI components using React. Collaborated with the design team to implement pixel-perfect interfaces. Participated in code reviews and team meetings. Optimized application performance by implementing lazy loading and code splitting.",
+      startDate: "2025-03-01",
+      endDate: "",
+      isCurrent: true,
+      duration: "2 months (Current)",
+      responsibilities: "Developing responsive UI components using React. Collaborating with the design team to implement pixel-perfect interfaces. Participating in code reviews and team meetings. Optimizing application performance by implementing lazy loading and code splitting.",
       skills: ["React", "JavaScript", "CSS", "Git"],
-      achievements: "Implemented a feature that improved page load times by 30%. Recognized as 'Intern of the Month' for July 2024."
+      achievements: "Implemented a feature that improved page load times by 30%. Working on redesigning the company's admin dashboard."
     },
     {
       id: 2,
@@ -135,6 +136,11 @@ const StudentProfile = ({ defaultTab = 'jobPreferences' }) => {
   const [showAddExperience, setShowAddExperience] = useState(false);
   const [showAddActivity, setShowAddActivity] = useState(false);
   const [formErrors, setFormErrors] = useState({});
+  // New states for internship filtering and selection
+  const [experienceFilter, setExperienceFilter] = useState('all');
+  const [dateSort, setDateSort] = useState('newest');
+  const [selectedInternship, setSelectedInternship] = useState(null);
+  const [showInternshipDetails, setShowInternshipDetails] = useState(false);
 
   // Form state for job preferences
   const [jobPreferencesForm, setJobPreferencesForm] = useState({
@@ -154,6 +160,7 @@ const StudentProfile = ({ defaultTab = 'jobPreferences' }) => {
     location: '',
     startDate: '',
     endDate: '',
+    isCurrent: false,
     responsibilities: '',
     skills: '',
     achievements: ''
@@ -184,6 +191,45 @@ const StudentProfile = ({ defaultTab = 'jobPreferences' }) => {
 
   const handleTabChange = (tab) => {
     setActiveTab(tab);
+  };
+
+  // Filter internships based on status and date
+  const filterInternships = () => {
+    if (!profile || !profile.experience) return [];
+    
+    // Filter all experiences to get only internships
+    let filteredExperiences = profile.experience.filter(exp => exp.type === 'internship');
+    
+    // Apply status filter
+    if (experienceFilter === 'current') {
+      filteredExperiences = filteredExperiences.filter(exp => 
+        exp.isCurrent || (!exp.endDate && exp.startDate)
+      );
+    } else if (experienceFilter === 'completed') {
+      filteredExperiences = filteredExperiences.filter(exp => 
+        exp.endDate && !exp.isCurrent
+      );
+    }
+    
+    // Apply date sort
+    if (dateSort === 'newest') {
+      filteredExperiences.sort((a, b) => new Date(b.startDate) - new Date(a.startDate));
+    } else if (dateSort === 'oldest') {
+      filteredExperiences.sort((a, b) => new Date(a.startDate) - new Date(b.startDate));
+    }
+    
+    return filteredExperiences;
+  };
+  
+  // Handle internship selection for detailed view
+  const handleSelectInternship = (internship) => {
+    setSelectedInternship(internship);
+    setShowInternshipDetails(true);
+  };
+  
+  // Close internship details modal
+  const closeInternshipDetails = () => {
+    setShowInternshipDetails(false);
   };
 
   // Handle job preferences changes
@@ -302,6 +348,7 @@ const StudentProfile = ({ defaultTab = 'jobPreferences' }) => {
       location: '',
       startDate: '',
       endDate: '',
+      isCurrent: false,
       responsibilities: '',
       skills: '',
       achievements: ''
@@ -320,6 +367,7 @@ const StudentProfile = ({ defaultTab = 'jobPreferences' }) => {
       location: experience.location || '',
       startDate: experience.startDate,
       endDate: experience.endDate || '',
+      isCurrent: experience.isCurrent || false,
       responsibilities: experience.responsibilities,
       skills: experience.skills ? experience.skills.join(', ') : '',
       achievements: experience.achievements || ''
@@ -523,7 +571,7 @@ const StudentProfile = ({ defaultTab = 'jobPreferences' }) => {
               color: 'black'
             }}
           >
-            Previous Experience
+            Experience
           </button>
           <button 
             onClick={() => handleTabChange('activities')}
@@ -906,7 +954,7 @@ const StudentProfile = ({ defaultTab = 'jobPreferences' }) => {
         {activeTab === 'experience' && (
           <div className="experience">
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '1rem' }}>
-              <h3>Previous Experience</h3>
+              <h3>Experience</h3>
               {isEditing && !showAddExperience && (
                 <button 
                   className="btn-primary"
@@ -919,6 +967,7 @@ const StudentProfile = ({ defaultTab = 'jobPreferences' }) => {
                       location: '',
                       startDate: '',
                       endDate: '',
+                      isCurrent: false,
                       responsibilities: '',
                       skills: '',
                       achievements: ''
@@ -929,6 +978,39 @@ const StudentProfile = ({ defaultTab = 'jobPreferences' }) => {
                   Add Experience
                 </button>
               )}
+            </div>
+            
+            {/* Filter controls for internships */}
+            <div className="card" style={{ marginBottom: '1.5rem', padding: '1rem' }}>
+              <h4 style={{ marginBottom: '0.75rem' }}>Filter Internships</h4>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem', alignItems: 'center' }}>
+                <div>
+                  <label htmlFor="statusFilter" style={{ display: 'block', marginBottom: '0.25rem', fontSize: '0.875rem' }}>Status:</label>
+                  <select 
+                    id="statusFilter" 
+                    value={experienceFilter}
+                    onChange={(e) => setExperienceFilter(e.target.value)}
+                    style={{ padding: '0.5rem', borderRadius: '4px', border: '1px solid var(--border-color)' }}
+                  >
+                    <option value="all">All Internships</option>
+                    <option value="current">Current Internships</option>
+                    <option value="completed">Completed Internships</option>
+                  </select>
+                </div>
+                
+                <div>
+                  <label htmlFor="dateSort" style={{ display: 'block', marginBottom: '0.25rem', fontSize: '0.875rem' }}>Sort by Date:</label>
+                  <select 
+                    id="dateSort" 
+                    value={dateSort}
+                    onChange={(e) => setDateSort(e.target.value)}
+                    style={{ padding: '0.5rem', borderRadius: '4px', border: '1px solid var(--border-color)' }}
+                  >
+                    <option value="newest">Newest First</option>
+                    <option value="oldest">Oldest First</option>
+                  </select>
+                </div>
+              </div>
             </div>
 
             {showAddExperience ? (
@@ -1011,9 +1093,32 @@ const StudentProfile = ({ defaultTab = 'jobPreferences' }) => {
                       name="endDate"
                       value={experienceForm.endDate}
                       onChange={handleExperienceFormChange}
+                      disabled={experienceForm.isCurrent}
                     />
                   </div>
                 </div>
+                
+                {experienceForm.type === 'internship' && (
+                  <div style={{ marginBottom: '1rem' }}>
+                    <label style={{ display: 'flex', alignItems: 'center', cursor: 'pointer' }}>
+                      <input
+                        type="checkbox"
+                        name="isCurrent"
+                        checked={experienceForm.isCurrent}
+                        onChange={(e) => {
+                          const isChecked = e.target.checked;
+                          setExperienceForm({
+                            ...experienceForm,
+                            isCurrent: isChecked,
+                            endDate: isChecked ? '' : experienceForm.endDate
+                          });
+                        }}
+                        style={{ marginRight: '8px' }}
+                      />
+                      <span>This is my current internship</span>
+                    </label>
+                  </div>
+                )}
                 
                 <div style={{ marginBottom: '1rem' }}>
                   <label htmlFor="responsibilities">Responsibilities and Achievements</label>
@@ -1073,109 +1178,434 @@ const StudentProfile = ({ defaultTab = 'jobPreferences' }) => {
                 </div>
               </div>
             ) : (
-              profile.experience.length === 0 ? (
-                <div className="card" style={{ textAlign: 'center', padding: '2rem' }}>
-                  <p>No experience added yet.</p>
-                  {isEditing && (
+              <>
+                {filterInternships().length === 0 && profile.experience.filter(exp => exp.type === 'internship').length > 0 ? (
+                  <div className="card" style={{ textAlign: 'center', padding: '2rem' }}>
+                    <p>No internships match your filter criteria.</p>
                     <button 
-                      className="btn-primary"
+                      className="btn-secondary"
                       style={{ marginTop: '1rem' }}
-                      onClick={() => setShowAddExperience(true)}
+                      onClick={() => setExperienceFilter('all')}
                     >
-                      Add Experience
+                      Show All Internships
                     </button>
-                  )}
-                </div>
-              ) : (
-                profile.experience.map((exp, index) => (
-                  <div 
-                    key={exp.id} 
-                    className="card"
-                    style={{ marginBottom: '1.5rem', padding: '1.5rem' }}
-                  >
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                      <div>
-                        <h3 style={{ margin: '0 0 0.5rem 0' }}>{exp.title}</h3>
-                        <p style={{ margin: '0 0 0.25rem 0', color: 'var(--text-secondary)' }}>
-                          {exp.company}{exp.location ? ` • ${exp.location}` : ''}
-                        </p>
-                        <p style={{ margin: '0 0 1rem 0', color: 'var(--text-secondary)', fontSize: '0.9rem' }}>
-                          {new Date(exp.startDate).toLocaleDateString('en-US', { year: 'numeric', month: 'short' })} - 
-                          {exp.endDate 
-                            ? ` ${new Date(exp.endDate).toLocaleDateString('en-US', { year: 'numeric', month: 'short' })}`
-                            : ' Present'
-                          }
-                        </p>
-                      </div>
-                      
-                      {isEditing && (
-                        <div style={{ display: 'flex', gap: '0.5rem' }}>
-                          <button 
-                            onClick={() => handleEditExperience(exp)}
-                            style={{ 
-                              backgroundColor: 'var(--info-color)', 
-                              color: 'white',
-                              border: 'none',
-                              borderRadius: '4px',
-                              padding: '0.25rem 0.5rem',
-                              cursor: 'pointer',
-                              fontSize: '0.875rem'
-                            }}
-                          >
-                            Edit
-                          </button>
-                          <button 
-                            onClick={() => handleDeleteExperience(exp.id)}
-                            style={{ 
-                              backgroundColor: 'var(--danger-color)', 
-                              color: 'white',
-                              border: 'none',
-                              borderRadius: '4px',
-                              padding: '0.25rem 0.5rem',
-                              cursor: 'pointer',
-                              fontSize: '0.875rem'
-                            }}
-                          >
-                            Delete
-                          </button>
-                        </div>
-                      )}
-                    </div>
-                    
-                    <div style={{ marginBottom: '1rem' }}>
-                      <p style={{ margin: '0 0 0.25rem 0', fontWeight: 'bold' }}>Responsibilities & Achievements:</p>
-                      <p style={{ margin: 0, whiteSpace: 'pre-line' }}>{exp.responsibilities}</p>
-                      {exp.achievements && (
-                        <p style={{ margin: '0.5rem 0 0 0', fontWeight: 'bold' }}>Achievements:</p>
-                      )}
-                      {exp.achievements && (
-                        <p style={{ margin: 0, whiteSpace: 'pre-line' }}>{exp.achievements}</p>
-                      )}
-                    </div>
-                    
-                    {exp.skills && exp.skills.length > 0 && (
-                      <div>
-                        <p style={{ margin: '0 0 0.5rem 0', fontWeight: 'bold' }}>Skills:</p>
-                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
-                          {exp.skills.map((skill, skillIndex) => (
-                            <span 
-                              key={skillIndex}
-                              style={{
-                                backgroundColor: 'var(--light-color)',
-                                padding: '0.25rem 0.5rem',
+                  </div>
+                ) : profile.experience.filter(exp => exp.type === 'internship').length === 0 ? (
+                  <div className="card" style={{ textAlign: 'center', padding: '2rem' }}>
+                    <p>No internships added yet.</p>
+                    {isEditing && (
+                      <button 
+                        className="btn-primary"
+                        style={{ marginTop: '1rem' }}
+                        onClick={() => {
+                          setExperienceForm({
+                            ...experienceForm,
+                            type: 'internship'
+                          });
+                          setShowAddExperience(true);
+                        }}
+                      >
+                        Add Internship
+                      </button>
+                    )}
+                  </div>
+                ) : (
+                  // Filtered internships list
+                  filterInternships().map((internship) => (
+                    <div 
+                      key={internship.id} 
+                      className="card"
+                      style={{ 
+                        marginBottom: '1.5rem', 
+                        padding: '1.5rem',
+                        backgroundColor: internship.isCurrent || (!internship.endDate && internship.startDate) ? '#e6f7e6' : 'white',
+                        borderLeft: internship.isCurrent || (!internship.endDate && internship.startDate) ? '4px solid #4CAF50' : '4px solid #2196F3',
+                        cursor: internship.endDate && !internship.isCurrent ? 'pointer' : 'default'
+                      }}
+                      onClick={() => {
+                        // Make only completed internships selectable
+                        if (internship.endDate && !internship.isCurrent) {
+                          handleSelectInternship(internship);
+                        }
+                      }}
+                    >
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                        <div>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                            <h3 style={{ margin: '0 0 0.5rem 0' }}>{internship.title}</h3>
+                            {(internship.isCurrent || (!internship.endDate && internship.startDate)) ? (
+                              <span style={{ 
+                                backgroundColor: '#4CAF50', 
+                                color: 'white',
+                                padding: '0.2rem 0.5rem',
                                 borderRadius: '4px',
+                                fontSize: '0.7rem',
+                                fontWeight: 'bold',
+                                textTransform: 'uppercase'
+                              }}>
+                                Current Intern
+                              </span>
+                            ) : (
+                              <span style={{ 
+                                backgroundColor: '#2196F3', 
+                                color: 'white',
+                                padding: '0.2rem 0.5rem',
+                                borderRadius: '4px',
+                                fontSize: '0.7rem',
+                                fontWeight: 'bold',
+                                textTransform: 'uppercase'
+                              }}>
+                                Internship Complete
+                              </span>
+                            )}
+                          </div>
+                          <p style={{ margin: '0 0 0.25rem 0', color: 'var(--text-secondary)' }}>
+                            {internship.company}{internship.location ? ` • ${internship.location}` : ''}
+                          </p>
+                          <p style={{ margin: '0 0 1rem 0', color: 'var(--text-secondary)', fontSize: '0.9rem' }}>
+                            {new Date(internship.startDate).toLocaleDateString('en-US', { year: 'numeric', month: 'short' })} - 
+                            {internship.endDate 
+                              ? ` ${new Date(internship.endDate).toLocaleDateString('en-US', { year: 'numeric', month: 'short' })}`
+                              : ' Present'
+                            }
+                          </p>
+                        </div>
+                        
+                        <div style={{ display: 'flex', gap: '0.5rem' }}>
+                          {isEditing && (
+                            <>
+                              <button 
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleEditExperience(internship);
+                                }}
+                                style={{ 
+                                  backgroundColor: 'var(--info-color)', 
+                                  color: 'white',
+                                  border: 'none',
+                                  borderRadius: '4px',
+                                  padding: '0.25rem 0.5rem',
+                                  cursor: 'pointer',
+                                  fontSize: '0.875rem'
+                                }}
+                              >
+                                Edit
+                              </button>
+                              <button 
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleDeleteExperience(internship.id);
+                                }}
+                                style={{ 
+                                  backgroundColor: 'var(--danger-color)', 
+                                  color: 'white',
+                                  border: 'none',
+                                  borderRadius: '4px',
+                                  padding: '0.25rem 0.5rem',
+                                  cursor: 'pointer',
+                                  fontSize: '0.875rem'
+                                }}
+                              >
+                                Delete
+                              </button>
+                            </>
+                          )}
+                          
+                          {/* View Details button for completed internships */}
+                          {internship.endDate && !internship.isCurrent && (
+                            <button 
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleSelectInternship(internship);
+                              }}
+                              style={{ 
+                                backgroundColor: 'var(--primary-color)', 
+                                color: 'white',
+                                border: 'none',
+                                borderRadius: '4px',
+                                padding: '0.25rem 0.75rem',
+                                cursor: 'pointer',
                                 fontSize: '0.875rem'
                               }}
                             >
-                              {skill}
-                            </span>
-                          ))}
+                              View Details
+                            </button>
+                          )}
                         </div>
                       </div>
+                      
+                      <div style={{ marginBottom: '1rem' }}>
+                        <p style={{ margin: '0 0 0.25rem 0', fontWeight: 'bold' }}>Responsibilities:</p>
+                        <p style={{ margin: 0, whiteSpace: 'pre-line' }}>{internship.responsibilities}</p>
+                      </div>
+                      
+                      {internship.skills && internship.skills.length > 0 && (
+                        <div>
+                          <p style={{ margin: '0 0 0.5rem 0', fontWeight: 'bold' }}>Skills:</p>
+                          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
+                            {internship.skills.map((skill, skillIndex) => (
+                              <span 
+                                key={skillIndex}
+                                style={{
+                                  backgroundColor: 'var(--light-color)',
+                                  padding: '0.25rem 0.5rem',
+                                  borderRadius: '4px',
+                                  fontSize: '0.875rem'
+                                }}
+                              >
+                                {skill}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                      
+                      {internship.endDate && !internship.isCurrent && (
+                        <div style={{ marginTop: '1rem', fontSize: '0.875rem', color: '#2196F3' }}>
+                          <p style={{ fontStyle: 'italic' }}>Click to view detailed internship information</p>
+                        </div>
+                      )}
+                    </div>
+                  ))
+                )}
+                
+                {/* Display other non-internship experiences */}
+                {experienceFilter === 'all' && (
+                  <>
+                    {profile.experience.filter(exp => exp.type !== 'internship').length > 0 && (
+                      <div style={{ marginTop: '2rem', marginBottom: '1rem' }}>
+                        <h3>Other Experience</h3>
+                      </div>
                     )}
+                    
+                    {profile.experience.filter(exp => exp.type !== 'internship').map((exp) => (
+                      <div 
+                        key={exp.id} 
+                        className="card"
+                        style={{ marginBottom: '1.5rem', padding: '1.5rem' }}
+                      >
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                          <div>
+                            <h3 style={{ margin: '0 0 0.5rem 0' }}>{exp.title}</h3>
+                            <p style={{ margin: '0 0 0.25rem 0', color: 'var(--text-secondary)' }}>
+                              {exp.company}{exp.location ? ` • ${exp.location}` : ''}
+                            </p>
+                            <p style={{ margin: '0 0 1rem 0', color: 'var(--text-secondary)', fontSize: '0.9rem' }}>
+                              {new Date(exp.startDate).toLocaleDateString('en-US', { year: 'numeric', month: 'short' })} - 
+                              {exp.endDate 
+                                ? ` ${new Date(exp.endDate).toLocaleDateString('en-US', { year: 'numeric', month: 'short' })}`
+                                : ' Present'
+                              }
+                            </p>
+                          </div>
+                          
+                          {isEditing && (
+                            <div style={{ display: 'flex', gap: '0.5rem' }}>
+                              <button 
+                                onClick={() => handleEditExperience(exp)}
+                                style={{ 
+                                  backgroundColor: 'var(--info-color)', 
+                                  color: 'white',
+                                  border: 'none',
+                                  borderRadius: '4px',
+                                  padding: '0.25rem 0.5rem',
+                                  cursor: 'pointer',
+                                  fontSize: '0.875rem'
+                                }}
+                              >
+                                Edit
+                              </button>
+                              <button 
+                                onClick={() => handleDeleteExperience(exp.id)}
+                                style={{ 
+                                  backgroundColor: 'var(--danger-color)', 
+                                  color: 'white',
+                                  border: 'none',
+                                  borderRadius: '4px',
+                                  padding: '0.25rem 0.5rem',
+                                  cursor: 'pointer',
+                                  fontSize: '0.875rem'
+                                }}
+                              >
+                                Delete
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                        
+                        <div style={{ marginBottom: '1rem' }}>
+                          <p style={{ margin: '0 0 0.25rem 0', fontWeight: 'bold' }}>Responsibilities & Achievements:</p>
+                          <p style={{ margin: 0, whiteSpace: 'pre-line' }}>{exp.responsibilities}</p>
+                          {exp.achievements && (
+                            <p style={{ margin: '0.5rem 0 0 0', fontWeight: 'bold' }}>Achievements:</p>
+                          )}
+                          {exp.achievements && (
+                            <p style={{ margin: 0, whiteSpace: 'pre-line' }}>{exp.achievements}</p>
+                          )}
+                        </div>
+                        
+                        {exp.skills && exp.skills.length > 0 && (
+                          <div>
+                            <p style={{ margin: '0 0 0.5rem 0', fontWeight: 'bold' }}>Skills:</p>
+                            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
+                              {exp.skills.map((skill, skillIndex) => (
+                                <span 
+                                  key={skillIndex}
+                                  style={{
+                                    backgroundColor: 'var(--light-color)',
+                                    padding: '0.25rem 0.5rem',
+                                    borderRadius: '4px',
+                                    fontSize: '0.875rem'
+                                  }}
+                                >
+                                  {skill}
+                                </span>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </>
+                )}
+              </>
+            )}
+            
+            {/* Internship Details Modal */}
+            {showInternshipDetails && selectedInternship && (
+              <div style={{
+                position: 'fixed',
+                top: 0,
+                left: 0,
+                right: 0,
+                bottom: 0,
+                backgroundColor: 'rgba(0, 0, 0, 0.5)',
+                display: 'flex',
+                justifyContent: 'center',
+                alignItems: 'center',
+                zIndex: 1000
+              }}>
+                <div style={{
+                  backgroundColor: 'white',
+                  borderRadius: '8px',
+                  maxWidth: '800px',
+                  width: '90%',
+                  maxHeight: '90vh',
+                  overflow: 'auto',
+                  padding: '2rem',
+                  position: 'relative'
+                }}>
+                  <button 
+                    onClick={closeInternshipDetails}
+                    style={{
+                      position: 'absolute',
+                      top: '1rem',
+                      right: '1rem',
+                      background: 'none',
+                      border: 'none',
+                      fontSize: '1.5rem',
+                      cursor: 'pointer'
+                    }}
+                  >
+                    ×
+                  </button>
+                  
+                  <div style={{ marginBottom: '2rem', textAlign: 'center' }}>
+                    <h2 style={{ margin: '0 0 0.5rem 0', color: '#2196F3' }}>Internship Details</h2>
+                    <div style={{ 
+                      display: 'inline-block',
+                      backgroundColor: '#2196F3', 
+                      color: 'white',
+                      padding: '0.25rem 0.75rem',
+                      borderRadius: '4px',
+                      fontSize: '0.75rem',
+                      fontWeight: 'bold',
+                      textTransform: 'uppercase',
+                      marginBottom: '1rem'
+                    }}>
+                      Internship Complete
+                    </div>
                   </div>
-                ))
-              )
+                  
+                  <div style={{ marginBottom: '1.5rem' }}>
+                    <h3 style={{ margin: '0 0 1rem 0' }}>{selectedInternship.title}</h3>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '2rem' }}>
+                      <div style={{ flex: '1 1 300px' }}>
+                        <p style={{ margin: '0 0 0.5rem 0' }}><strong>Company:</strong> {selectedInternship.company}</p>
+                        {selectedInternship.location && (
+                          <p style={{ margin: '0 0 0.5rem 0' }}><strong>Location:</strong> {selectedInternship.location}</p>
+                        )}
+                        <p style={{ margin: '0 0 0.5rem 0' }}>
+                          <strong>Duration:</strong> {
+                            `${new Date(selectedInternship.startDate).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })} - 
+                            ${new Date(selectedInternship.endDate).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}`
+                          }
+                        </p>
+                        <p style={{ margin: '0 0 0.5rem 0' }}>
+                          <strong>Total Duration:</strong> {
+                            (() => {
+                              const start = new Date(selectedInternship.startDate);
+                              const end = new Date(selectedInternship.endDate);
+                              const diffTime = Math.abs(end - start);
+                              const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                              const months = Math.floor(diffDays / 30);
+                              const days = diffDays % 30;
+                              return months > 0 
+                                ? `${months} month${months !== 1 ? 's' : ''}${days > 0 ? ` and ${days} day${days !== 1 ? 's' : ''}` : ''}`
+                                : `${days} day${days !== 1 ? 's' : ''}`;
+                            })()
+                          }
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <div style={{ marginBottom: '1.5rem' }}>
+                    <h4 style={{ borderBottom: '1px solid #eee', paddingBottom: '0.5rem' }}>Responsibilities</h4>
+                    <p style={{ whiteSpace: 'pre-line' }}>{selectedInternship.responsibilities}</p>
+                  </div>
+                  
+                  {selectedInternship.achievements && (
+                    <div style={{ marginBottom: '1.5rem' }}>
+                      <h4 style={{ borderBottom: '1px solid #eee', paddingBottom: '0.5rem' }}>Achievements</h4>
+                      <p style={{ whiteSpace: 'pre-line' }}>{selectedInternship.achievements}</p>
+                    </div>
+                  )}
+                  
+                  {selectedInternship.skills && selectedInternship.skills.length > 0 && (
+                    <div style={{ marginBottom: '1.5rem' }}>
+                      <h4 style={{ borderBottom: '1px solid #eee', paddingBottom: '0.5rem' }}>Skills Acquired</h4>
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', marginTop: '0.75rem' }}>
+                        {selectedInternship.skills.map((skill, index) => (
+                          <span 
+                            key={index}
+                            style={{
+                              backgroundColor: '#e3f2fd',
+                              color: '#2196F3',
+                              padding: '0.5rem 0.75rem',
+                              borderRadius: '20px',
+                              fontSize: '0.9rem',
+                              fontWeight: 'bold'
+                            }}
+                          >
+                            {skill}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                  
+                  <div style={{ textAlign: 'center', marginTop: '2rem' }}>
+                    <button
+                      onClick={closeInternshipDetails}
+                      className="btn-primary"
+                      style={{ padding: '0.5rem 2rem' }}
+                    >
+                      Close
+                    </button>
+                  </div>
+                </div>
+              </div>
             )}
           </div>
         )}

@@ -1,236 +1,250 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useNotifications } from '../../../contexts/NotificationContext';
 
-// Mock data for student applications to company internships
+// Mock data for applications
 const mockApplications = [
   {
     id: 1,
     jobId: 1,
     jobTitle: "Frontend Developer Intern",
-    studentName: "Alex Johnson",
-    studentEmail: "alex.johnson@university.edu",
+    studentName: "John Doe",
+    studentEmail: "john.doe@example.com",
+    studentPhone: "555-123-4567",
     studentMajor: "Computer Science",
-    studentYear: "3rd year",
-    applicationDate: "2025-04-20",
-    coverLetter: "Dear Hiring Manager, I am excited to apply for the Frontend Developer Intern position at Tech Solutions Inc. As a Computer Science student with strong skills in JavaScript and React, I believe I would be a great fit for your team...",
+    studentGPA: 3.8,
+    appliedDate: "2025-05-01",
     status: "pending",
-    documents: ["CV.pdf", "Cover Letter.pdf", "Certificate.pdf"]
+    resumeUrl: "#",
+    coverLetterUrl: "#"
   },
   {
     id: 2,
     jobId: 1,
     jobTitle: "Frontend Developer Intern",
-    studentName: "Jamie Smith",
-    studentEmail: "jamie.smith@university.edu",
-    studentMajor: "Information Technology",
-    studentYear: "4th year",
-    applicationDate: "2025-04-19",
-    coverLetter: "Hello, I am interested in the Frontend Developer position. I have been working with React for 2 years and have completed several personal projects...",
-    status: "finalized",
-    documents: ["CV.pdf", "Portfolio.pdf"]
+    studentName: "Jane Smith",
+    studentEmail: "jane.smith@example.com",
+    studentPhone: "555-987-6543",
+    studentMajor: "Computer Engineering",
+    studentGPA: 3.9,
+    appliedDate: "2025-05-02",
+    status: "reviewing",
+    resumeUrl: "#",
+    coverLetterUrl: "#"
   },
   {
     id: 3,
     jobId: 2,
     jobTitle: "Backend Developer Intern",
-    studentName: "Taylor Morgan",
-    studentEmail: "taylor.morgan@university.edu",
-    studentMajor: "Computer Engineering",
-    studentYear: "3rd year",
-    applicationDate: "2025-04-18",
-    coverLetter: "I am writing to express my interest in the Backend Developer Intern position. I have experience with Node.js and MongoDB through my coursework and personal projects...",
+    studentName: "Michael Johnson",
+    studentEmail: "michael.johnson@example.com",
+    studentPhone: "555-456-7890",
+    studentMajor: "Computer Science",
+    studentGPA: 3.7,
+    appliedDate: "2025-05-03",
     status: "pending",
-    documents: ["CV.pdf", "Cover Letter.pdf", "Project Links.pdf"]
+    resumeUrl: "#",
+    coverLetterUrl: "#"
   },
   {
     id: 4,
     jobId: 3,
     jobTitle: "UI/UX Design Intern",
-    studentName: "Jordan Lee",
-    studentEmail: "jordan.lee@university.edu",
-    studentMajor: "Graphic Design",
-    studentYear: "4th year",
-    applicationDate: "2025-04-16",
-    coverLetter: "As a Graphic Design student with a passion for UI/UX, I am excited to apply for the UI/UX Design Intern position. I have extensive experience with design tools like Figma and Adobe XD...",
-    status: "pending",
-    documents: ["CV.pdf", "Design Portfolio.pdf"]
+    studentName: "Sarah Wilson",
+    studentEmail: "sarah.wilson@example.com",
+    studentPhone: "555-222-3333",
+    studentMajor: "Design",
+    studentGPA: 3.85,
+    appliedDate: "2025-03-15",
+    startDate: "2025-04-01",
+    endDate: "2025-07-01",
+    status: "current intern",
+    resumeUrl: "#",
+    coverLetterUrl: "#"
   },
   {
     id: 5,
-    jobId: 3,
-    jobTitle: "UI/UX Design Intern",
-    studentName: "Riley Cooper",
-    studentEmail: "riley.cooper@university.edu",
-    studentMajor: "Interactive Media",
-    studentYear: "3rd year",
-    applicationDate: "2025-04-15",
-    coverLetter: "I believe my background in Interactive Media and my passion for creating intuitive user experiences makes me a strong candidate for the UI/UX Design Intern position...",
-    status: "rejected",
-    documents: ["CV.pdf", "Portfolio.pdf"]
-  }
-];
-
-// Mock data for job posts
-const mockJobPosts = [
-  {
-    id: 1,
-    title: "Frontend Developer Intern",
-    applications: 2
+    jobId: 2,
+    jobTitle: "Backend Developer Intern",
+    studentName: "David Lee",
+    studentEmail: "david.lee@example.com",
+    studentPhone: "555-444-5555",
+    studentMajor: "Computer Science",
+    studentGPA: 3.92,
+    appliedDate: "2025-02-10",
+    startDate: "2025-03-01",
+    endDate: "2025-06-01",
+    status: "current intern",
+    resumeUrl: "#",
+    coverLetterUrl: "#"
   },
   {
-    id: 2,
-    title: "Backend Developer Intern",
-    applications: 1
-  },
-  {
-    id: 3,
-    title: "UI/UX Design Intern",
-    applications: 2
+    id: 6,
+    jobId: 1,
+    jobTitle: "Frontend Developer Intern",
+    studentName: "Jessica Martinez",
+    studentEmail: "jessica.martinez@example.com",
+    studentPhone: "555-666-7777",
+    studentMajor: "Web Development",
+    studentGPA: 3.7,
+    appliedDate: "2025-01-05",
+    startDate: "2025-01-15",
+    endDate: "2025-04-15",
+    status: "internship complete",
+    resumeUrl: "#",
+    coverLetterUrl: "#"
   }
 ];
 
 const ApplicationsManagement = () => {
   const [applications, setApplications] = useState(mockApplications);
-  const [jobPosts, setJobPosts] = useState(mockJobPosts);
-  const [selectedJobId, setSelectedJobId] = useState(null);
-  const [statusFilter, setStatusFilter] = useState('');
+  const [filteredApplications, setFilteredApplications] = useState(mockApplications);
   const [searchTerm, setSearchTerm] = useState('');
+  const [statusFilter, setStatusFilter] = useState('');
+  const [jobFilter, setJobFilter] = useState('');
   const [selectedApplication, setSelectedApplication] = useState(null);
+  const { addNotification } = useNotifications();
 
-  // Handle search
-  const handleSearch = (e) => {
-    setSearchTerm(e.target.value);
+  // Define unique job titles for filter
+  const jobTitles = [...new Set(applications.map(app => app.jobTitle))];
+
+  // Update filtered applications when filters change
+  useEffect(() => {
+    let filtered = applications;
+    
+    // Apply search filter
+    if (searchTerm) {
+      filtered = filtered.filter(app => 
+        app.studentName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        app.studentEmail.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        app.studentMajor.toLowerCase().includes(searchTerm.toLowerCase())
+      );
+    }
+    
+    // Apply status filter
+    if (statusFilter) {
+      filtered = filtered.filter(app => app.status === statusFilter);
+    }
+    
+    // Apply job filter
+    if (jobFilter) {
+      filtered = filtered.filter(app => app.jobTitle === jobFilter);
+    }
+    
+    setFilteredApplications(filtered);
+  }, [applications, searchTerm, statusFilter, jobFilter]);
+
+  // Simulate receiving a new application (this would normally come from API)
+  const simulateNewApplication = () => {
+    const newApplication = {
+      id: Date.now(),
+      jobId: 1,
+      jobTitle: "Frontend Developer Intern",
+      studentName: "Alex Brown",
+      studentEmail: "alex.brown@example.com",
+      studentPhone: "555-111-2222",
+      studentMajor: "Information Technology",
+      studentGPA: 3.6,
+      appliedDate: new Date().toISOString().split('T')[0],
+      status: "pending",
+      resumeUrl: "#",
+      coverLetterUrl: "#"
+    };
+    
+    setApplications(prev => [newApplication, ...prev]);
+    
+    // Create a notification for the new application
+    addNotification({
+      title: 'New Application Received',
+      message: `${newApplication.studentName} applied for the ${newApplication.jobTitle} position.`,
+      type: 'application'
+    });
   };
 
-  // Filter applications
-  const filteredApplications = applications.filter(application => {
-    const matchesSearch = 
-      application.studentName.toLowerCase().includes(searchTerm.toLowerCase()) || 
-      application.studentEmail.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      application.studentMajor.toLowerCase().includes(searchTerm.toLowerCase());
+  // Handle status changes
+  const handleStatusChange = (appId, newStatus) => {
+    setApplications(prev => 
+      prev.map(app => {
+        if (app.id === appId) {
+          // If status is changed to "current intern", add start date
+          if (newStatus === "current intern" && app.status !== "current intern") {
+            return { 
+              ...app, 
+              status: newStatus,
+              startDate: new Date().toISOString().split('T')[0],
+              endDate: new Date(new Date().setMonth(new Date().getMonth() + 3)).toISOString().split('T')[0] // Default 3 months
+            };
+          }
+          // If status is changed to "internship complete", ensure there's an end date
+          else if (newStatus === "internship complete") {
+            return { 
+              ...app, 
+              status: newStatus,
+              endDate: app.endDate || new Date().toISOString().split('T')[0]
+            };
+          }
+          return { ...app, status: newStatus };
+        }
+        return app;
+      })
+    );
     
-    const matchesStatus = 
-      statusFilter === '' || application.status === statusFilter;
+    const application = applications.find(app => app.id === appId);
     
-    const matchesJob = 
-      selectedJobId === null || application.jobId === selectedJobId;
-    
-    return matchesSearch && matchesStatus && matchesJob;
-  });
+    // Add notification for status change
+    addNotification({
+      title: 'Application Status Updated',
+      message: `${application.studentName}'s application for ${application.jobTitle} was changed to ${newStatus}.`,
+      type: 'status'
+    });
+  };
 
   // View application details
-  const handleViewApplication = (application) => {
+  const viewApplicationDetails = (application) => {
     setSelectedApplication(application);
   };
 
-  // Close application details modal
-  const closeApplicationDetails = () => {
-    setSelectedApplication(null);
-  };
-
-  // Status badge styling
-  const getStatusBadge = (status) => {
-    let color;
-    let text;
-    
-    switch (status) {
+  // Get status display text and color based on status
+  const getStatusDisplay = (status) => {
+    switch(status) {
       case 'pending':
-        color = 'var(--warning-color)';
-        text = 'Pending';
-        break;
-      case 'finalized':
-        color = 'var(--info-color)';
-        text = 'Finalized';
-        break;
+        return { text: 'Pending', color: 'var(--warning-color)' };
+      case 'reviewing':
+        return { text: 'Reviewing', color: 'var(--info-color)' };
+      case 'interview':
+        return { text: 'Interview', color: 'var(--success-light-color)' };
       case 'accepted':
-        color = 'var(--success-color)';
-        text = 'Accepted';
-        break;
+        return { text: 'Accepted', color: 'var(--success-color)' };
       case 'rejected':
-        color = 'var(--danger-color)';
-        text = 'Rejected';
-        break;
+        return { text: 'Rejected', color: 'var(--danger-color)' };
+      case 'current intern':
+        return { text: 'Current Intern', color: '#2e7d32' };
+      case 'internship complete':
+        return { text: 'Internship Complete', color: '#9e9e9e' };
       default:
-        color = 'var(--gray-color)';
-        text = status.charAt(0).toUpperCase() + status.slice(1);
+        return { text: status.charAt(0).toUpperCase() + status.slice(1), color: 'var(--primary-color)' };
     }
-    
-    return (
-      <span style={{
-        backgroundColor: color,
-        color: 'white',
-        padding: '0.25rem 0.5rem',
-        borderRadius: 'var(--border-radius-sm)',
-        fontSize: 'var(--font-sm)',
-        fontWeight: '500'
-      }}>
-        {text}
-      </span>
-    );
-  };
-
-  // Handle application status update
-  const updateApplicationStatus = (applicationId, newStatus) => {
-    setApplications(prevApplications => 
-      prevApplications.map(app => 
-        app.id === applicationId ? { ...app, status: newStatus } : app
-      )
-    );
-    
-    // Close the modal after updating status
-    setSelectedApplication(null);
   };
 
   return (
     <div className="container">
-      <h1>Manage Applications</h1>
-      
-      {/* Job Posts Selection */}
-      <div className="card" style={{ marginBottom: '1.5rem' }}>
-        <h3>Filter by Job Post</h3>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', marginTop: '1rem' }}>
-          <button 
-            onClick={() => setSelectedJobId(null)}
-            style={{ 
-              backgroundColor: selectedJobId === null ? 'var(--primary-color)' : 'var(--light-color)',
-              color: selectedJobId === null ? 'white' : 'var(--text-primary)',
-              border: 'none',
-              borderRadius: 'var(--border-radius-sm)',
-              padding: '0.5rem 1rem',
-              cursor: 'pointer'
-            }}
-          >
-            All Jobs
-          </button>
-          {jobPosts.map(job => (
-            <button 
-              key={job.id}
-              onClick={() => setSelectedJobId(job.id)}
-              style={{ 
-                backgroundColor: selectedJobId === job.id ? 'var(--primary-color)' : 'var(--light-color)',
-                color: selectedJobId === job.id ? 'white' : 'var(--text-primary)',
-                border: 'none',
-                borderRadius: 'var(--border-radius-sm)',
-                padding: '0.5rem 1rem',
-                cursor: 'pointer'
-              }}
-            >
-              {job.title} ({job.applications})
-            </button>
-          ))}
-        </div>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
+        <h1>Applications Management</h1>
+        <button onClick={simulateNewApplication} style={{ padding: '0.5rem 1rem' }}>
+          Simulate New Application
+        </button>
       </div>
       
-      {/* Search and Filter Section */}
-      <div className="card">
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+      {/* Filters */}
+      <div className="card" style={{ marginBottom: '2rem' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '1rem' }}>
           <div>
-            <label htmlFor="search">Search by student name, email, or major</label>
+            <label htmlFor="search">Search</label>
             <input 
               type="text" 
               id="search" 
-              placeholder="Search..." 
+              placeholder="Search by name, email, or major" 
               value={searchTerm}
-              onChange={handleSearch}
+              onChange={(e) => setSearchTerm(e.target.value)}
             />
           </div>
           
@@ -243,9 +257,26 @@ const ApplicationsManagement = () => {
             >
               <option value="">All Statuses</option>
               <option value="pending">Pending</option>
-              <option value="finalized">Finalized</option>
+              <option value="reviewing">Reviewing</option>
+              <option value="interview">Interview</option>
               <option value="accepted">Accepted</option>
               <option value="rejected">Rejected</option>
+              <option value="current intern">Current Intern</option>
+              <option value="internship complete">Internship Complete</option>
+            </select>
+          </div>
+          
+          <div>
+            <label htmlFor="job">Filter by Job</label>
+            <select 
+              id="job" 
+              value={jobFilter}
+              onChange={(e) => setJobFilter(e.target.value)}
+            >
+              <option value="">All Jobs</option>
+              {jobTitles.map((title, index) => (
+                <option key={index} value={title}>{title}</option>
+              ))}
             </select>
           </div>
         </div>
@@ -254,6 +285,7 @@ const ApplicationsManagement = () => {
           <button onClick={() => {
             setSearchTerm('');
             setStatusFilter('');
+            setJobFilter('');
           }}>
             Clear Filters
           </button>
@@ -261,36 +293,73 @@ const ApplicationsManagement = () => {
       </div>
       
       {/* Applications List */}
-      <div style={{ marginTop: '2rem' }}>
+      <div style={{ marginBottom: '2rem' }}>
         {filteredApplications.length === 0 ? (
           <div className="card text-center">
             <p>No applications match your search criteria.</p>
           </div>
         ) : (
           filteredApplications.map(application => (
-            <div 
-              key={application.id} 
-              className="card" 
-              style={{ cursor: 'pointer' }}
-              onClick={() => handleViewApplication(application)}
-            >
+            <div key={application.id} className="card" style={{ marginBottom: '1rem' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                 <div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem' }}>
-                    <h3 style={{ margin: 0 }}>{application.studentName}</h3>
-                    {getStatusBadge(application.status)}
-                  </div>
-                  <p style={{ marginBottom: '0.5rem' }}><strong>Position:</strong> {application.jobTitle}</p>
-                  <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
+                  <h3 style={{ marginBottom: '0.5rem' }}>{application.studentName}</h3>
+                  <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap', marginBottom: '0.5rem' }}>
+                    <span><strong>Applied for:</strong> {application.jobTitle}</span>
+                    <span><strong>Date:</strong> {application.appliedDate}</span>
                     <span><strong>Major:</strong> {application.studentMajor}</span>
-                    <span><strong>Year:</strong> {application.studentYear}</span>
-                    <span><strong>Applied:</strong> {application.applicationDate}</span>
+                    <span><strong>GPA:</strong> {application.studentGPA}</span>
+                  </div>
+                  {(application.status === 'current intern' || application.status === 'internship complete') && (
+                    <div style={{ marginBottom: '0.5rem' }}>
+                      <span><strong>Start Date:</strong> {application.startDate}</span>
+                      {application.endDate && <span style={{ marginLeft: '1rem' }}><strong>End Date:</strong> {application.endDate}</span>}
+                    </div>
+                  )}
+                  <div style={{ marginBottom: '0.5rem' }}>
+                    <span><strong>Email:</strong> {application.studentEmail}</span><br />
+                    <span><strong>Phone:</strong> {application.studentPhone}</span>
+                  </div>
+                  <div style={{ display: 'flex', gap: '0.5rem' }}>
+                    <a href={application.resumeUrl} className="btn-small">View Resume</a>
+                    <a href={application.coverLetterUrl} className="btn-small">View Cover Letter</a>
                   </div>
                 </div>
                 <div>
-                  <a href={`mailto:${application.studentEmail}`} onClick={(e) => e.stopPropagation()} style={{ color: 'var(--primary-color)' }}>
-                    {application.studentEmail}
-                  </a>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', alignItems: 'flex-end' }}>
+                    <span style={{
+                      padding: '0.25rem 0.5rem',
+                      borderRadius: '9999px',
+                      fontSize: '0.75rem',
+                      backgroundColor: getStatusDisplay(application.status).color,
+                      color: 'white'
+                    }}>
+                      {getStatusDisplay(application.status).text}
+                    </span>
+                    <select
+                      value={application.status}
+                      onChange={(e) => handleStatusChange(application.id, e.target.value)}
+                      style={{ marginBottom: '0.5rem' }}
+                    >
+                      <option value="pending">Pending</option>
+                      <option value="reviewing">Reviewing</option>
+                      <option value="interview">Interview</option>
+                      <option value="accepted">Accepted</option>
+                      <option value="rejected">Rejected</option>
+                      <option value="current intern">Current Intern</option>
+                      <option value="internship complete">Internship Complete</option>
+                    </select>
+                    <button 
+                      onClick={() => viewApplicationDetails(application)}
+                      style={{ 
+                        backgroundColor: 'var(--primary-color)', 
+                        padding: '0.25rem 0.5rem',
+                        fontSize: '0.875rem'
+                      }}
+                    >
+                      View Details
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>
@@ -322,12 +391,9 @@ const ApplicationsManagement = () => {
             overflow: 'auto'
           }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-                <h2>{selectedApplication.studentName}</h2>
-                {getStatusBadge(selectedApplication.status)}
-              </div>
+              <h2>Application Details</h2>
               <button 
-                onClick={closeApplicationDetails}
+                onClick={() => setSelectedApplication(null)}
                 style={{ 
                   backgroundColor: 'transparent', 
                   color: 'var(--text-primary)',
@@ -340,101 +406,71 @@ const ApplicationsManagement = () => {
             </div>
             
             <div className="card" style={{ marginBottom: '1rem' }}>
-              <h3>Student Details</h3>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginBottom: '1rem' }}>
+              <h3>Student Information</h3>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
                 <div>
                   <p><strong>Name:</strong> {selectedApplication.studentName}</p>
-                  <p><strong>Email:</strong> <a href={`mailto:${selectedApplication.studentEmail}`} style={{ color: 'var(--primary-color)' }}>{selectedApplication.studentEmail}</a></p>
+                  <p><strong>Email:</strong> {selectedApplication.studentEmail}</p>
+                  <p><strong>Phone:</strong> {selectedApplication.studentPhone}</p>
                 </div>
                 <div>
                   <p><strong>Major:</strong> {selectedApplication.studentMajor}</p>
-                  <p><strong>Year:</strong> {selectedApplication.studentYear}</p>
+                  <p><strong>GPA:</strong> {selectedApplication.studentGPA}</p>
+                  <p><strong>Applied on:</strong> {selectedApplication.appliedDate}</p>
                 </div>
               </div>
+              
+              {(selectedApplication.status === 'current intern' || selectedApplication.status === 'internship complete') && (
+                <div style={{ marginTop: '1rem' }}>
+                  <p><strong>Start Date:</strong> {selectedApplication.startDate || 'Not set'}</p>
+                  <p><strong>End Date:</strong> {selectedApplication.endDate || 'Not set'}</p>
+                </div>
+              )}
             </div>
             
             <div className="card" style={{ marginBottom: '1rem' }}>
-              <h3>Job Application</h3>
-              <p><strong>Position:</strong> {selectedApplication.jobTitle}</p>
-              <p><strong>Application Date:</strong> {selectedApplication.applicationDate}</p>
-              <p><strong>Status:</strong> {getStatusBadge(selectedApplication.status)}</p>
-            </div>
-            
-            <div className="card" style={{ marginBottom: '1rem' }}>
-              <h3>Cover Letter</h3>
-              <p style={{ whiteSpace: 'pre-line' }}>{selectedApplication.coverLetter}</p>
-            </div>
-            
-            <div className="card" style={{ marginBottom: '1rem' }}>
-              <h3>Submitted Documents</h3>
-              <ul>
-                {selectedApplication.documents.map((doc, index) => (
-                  <li key={index} style={{ marginBottom: '0.5rem' }}>
-                    <a href="#" onClick={(e) => e.preventDefault()}>
-                      {doc} <span style={{ color: 'var(--primary-color)' }}>(View)</span>
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            
-            <div className="card" style={{ marginBottom: '1.5rem' }}>
-              <h3>Update Application Status</h3>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem', marginTop: '1rem' }}>
-                <button 
-                  onClick={() => updateApplicationStatus(selectedApplication.id, 'pending')}
-                  style={{ 
-                    backgroundColor: 'var(--warning-color)',
-                    color: 'white',
-                    opacity: selectedApplication.status === 'pending' ? 1 : 0.6,
-                    cursor: selectedApplication.status === 'pending' ? 'default' : 'pointer'
-                  }}
-                  disabled={selectedApplication.status === 'pending'}
+              <h3>Application Status</h3>
+              <div style={{ marginBottom: '1rem' }}>
+                <label htmlFor="applicationStatus">Current Status:</label>
+                <select
+                  id="applicationStatus"
+                  value={selectedApplication.status}
+                  onChange={(e) => handleStatusChange(selectedApplication.id, e.target.value)}
+                  style={{ marginBottom: '0.5rem' }}
                 >
-                  Mark as Pending
-                </button>
-                <button 
-                  onClick={() => updateApplicationStatus(selectedApplication.id, 'finalized')}
-                  style={{ 
-                    backgroundColor: 'var(--info-color)',
-                    color: 'white',
-                    opacity: selectedApplication.status === 'finalized' ? 1 : 0.6,
-                    cursor: selectedApplication.status === 'finalized' ? 'default' : 'pointer'
-                  }}
-                  disabled={selectedApplication.status === 'finalized'}
-                >
-                  Mark as Finalized
-                </button>
-                <button 
-                  onClick={() => updateApplicationStatus(selectedApplication.id, 'accepted')}
-                  style={{ 
-                    backgroundColor: 'var(--success-color)',
-                    color: 'white',
-                    opacity: selectedApplication.status === 'accepted' ? 1 : 0.6,
-                    cursor: selectedApplication.status === 'accepted' ? 'default' : 'pointer'
-                  }}
-                  disabled={selectedApplication.status === 'accepted'}
-                >
-                  Accept Application
-                </button>
-                <button 
-                  onClick={() => updateApplicationStatus(selectedApplication.id, 'rejected')}
-                  style={{ 
-                    backgroundColor: 'var(--danger-color)',
-                    color: 'white',
-                    opacity: selectedApplication.status === 'rejected' ? 1 : 0.6,
-                    cursor: selectedApplication.status === 'rejected' ? 'default' : 'pointer'
-                  }}
-                  disabled={selectedApplication.status === 'rejected'}
-                >
-                  Reject Application
-                </button>
+                  <option value="pending">Pending</option>
+                  <option value="reviewing">Reviewing</option>
+                  <option value="interview">Interview</option>
+                  <option value="accepted">Accepted</option>
+                  <option value="rejected">Rejected</option>
+                  <option value="current intern">Current Intern</option>
+                  <option value="internship complete">Internship Complete</option>
+                </select>
+              </div>
+              <div style={{ display: 'flex', gap: '1rem' }}>
+                <a href={selectedApplication.resumeUrl} className="btn-primary" target="_blank" rel="noopener noreferrer">View Resume</a>
+                <a href={selectedApplication.coverLetterUrl} className="btn-primary" target="_blank" rel="noopener noreferrer">View Cover Letter</a>
               </div>
             </div>
             
-            <div style={{ display: 'flex', justifyContent: 'center' }}>
-              <button className="btn-secondary" onClick={closeApplicationDetails}>Close</button>
-            </div>
+            {selectedApplication.status !== 'internship complete' && (
+              <div className="card">
+                <h3>Appointment Scheduling</h3>
+                <div style={{ marginBottom: '1rem' }}>
+                  <label htmlFor="interviewDate">Interview Date:</label>
+                  <input type="date" id="interviewDate" />
+                </div>
+                <div style={{ marginBottom: '1rem' }}>
+                  <label htmlFor="interviewTime">Interview Time:</label>
+                  <input type="time" id="interviewTime" />
+                </div>
+                <div style={{ marginBottom: '1rem' }}>
+                  <label htmlFor="interviewNotes">Notes:</label>
+                  <textarea id="interviewNotes" rows="3" placeholder="Add notes about this interview"></textarea>
+                </div>
+                <button className="btn-primary">Schedule Interview</button>
+              </div>
+            )}
           </div>
         </div>
       )}

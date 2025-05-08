@@ -11,6 +11,9 @@ const AnimationContainer = ({ className }) => {
       return;
     }
 
+    // Store a reference to the current value of containerRef
+    const currentContainer = containerRef.current;
+
     // Setup scene
     const scene = new THREE.Scene();
     
@@ -32,8 +35,8 @@ const AnimationContainer = ({ className }) => {
     renderer.setClearColor(0x000000, 0);
     
     // Add renderer to DOM
-    if (containerRef.current) {
-      containerRef.current.appendChild(renderer.domElement);
+    if (currentContainer) {
+      currentContainer.appendChild(renderer.domElement);
     }
     
     // Create the network particle system
@@ -224,8 +227,8 @@ const AnimationContainer = ({ className }) => {
     
     // Cleanup
     return () => {
-      if (containerRef.current && containerRef.current.contains(renderer.domElement)) {
-        containerRef.current.removeChild(renderer.domElement);
+      if (currentContainer && currentContainer.contains(renderer.domElement)) {
+        currentContainer.removeChild(renderer.domElement);
       }
       window.removeEventListener('resize', handleResize);
     };

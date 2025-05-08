@@ -220,14 +220,7 @@ const Header = () => {
                   </>
                 )}
 
-                {/* Pro Student specific links */}
-                {user.role === 'proStudent' && (
-                  <NavItem>
-                    <NavLink to="/workshops" active={isActive('/workshops')}>
-                      Workshops
-                    </NavLink>
-                  </NavItem>
-                )}
+               
 
                 {/* Company specific links */}
                 {user.role === 'company' && (

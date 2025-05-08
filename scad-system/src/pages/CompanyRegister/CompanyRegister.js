@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import LoginAnimation from '../../components/three/LoginAnimation';
 import styled from 'styled-components';
+import { AuthFooter } from '../../styles/components';
 
 // Styled components for the registration page
 const RegisterContainer = styled.div`
@@ -190,35 +191,6 @@ const Button = styled.button`
   }
 `;
 
-const Footer = styled.p`
-  margin-top: 1.8rem;
-  font-size: 0.9rem;
-  text-align: center;
-  color: rgba(255, 255, 255, 0.7);
-  
-  a {
-    color: #4285F4;
-    text-decoration: none;
-    font-weight: 500;
-    position: relative;
-    
-    &:after {
-      content: '';
-      position: absolute;
-      width: 0;
-      height: 1px;
-      bottom: -2px;
-      left: 0;
-      background-color: #4285F4;
-      transition: width 0.3s;
-    }
-    
-    &:hover:after {
-      width: 100%;
-    }
-  }
-`;
-
 const PageTitle = styled.h1`
   color: #ffffff;
   position: absolute;
@@ -393,9 +365,10 @@ const CompanyRegister = () => {
               <Button type="submit">Join InterConnect</Button>
             </form>
             
-            <Footer>
+            <AuthFooter>
               Already registered? <Link to="/login">Sign in to your account</Link>
-            </Footer>
+              <div className="copyright">&copy; 2025 SCAD System. All rights reserved.</div>
+            </AuthFooter>
           </RegisterPanel>
         </MainContent>
       </ContentWrapper>

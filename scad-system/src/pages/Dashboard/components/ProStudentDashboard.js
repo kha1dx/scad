@@ -105,7 +105,7 @@ const DashboardGrid = styled.div`
   grid-template-columns: 1fr 2fr;
   gap: 20px;
   
-  @media (max-width: 768px) {
+  @media (max-width: 1200px) {
     grid-template-columns: 1fr;
   }
 `;
@@ -227,7 +227,8 @@ const ScheduleButton = styled.button`
 `;
 
 const SuggestedCompaniesSection = styled.div`
-  grid-column: span 1;
+  width: 100%;
+  overflow: hidden;
 `;
 
 export default ProStudentDashboard;

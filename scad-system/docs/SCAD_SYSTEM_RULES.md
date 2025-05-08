@@ -30,9 +30,12 @@ scad-system/
 ├── public/                 # Static assets and index.html
 ├── src/                    # Source code
 │   ├── assets/             # Images, icons, and other static resources
+│   │   ├── images/         # Image files
+│   │   └── styles/         # Global CSS files
 │   ├── components/         # Reusable UI components
 │   │   ├── auth/           # Authentication-related components
 │   │   ├── common/         # Shared components used across the application
+│   │   │   └── NotificationSystem/ # Centralized notification components
 │   │   ├── company/        # Company-specific components
 │   │   ├── layout/         # Layout components (headers, footers, etc.)
 │   │   ├── proStudent/     # PRO student-specific components
@@ -42,6 +45,8 @@ scad-system/
 │   ├── contexts/           # React context providers
 │   │   ├── AuthContext.js  # Authentication state management
 │   │   └── NotificationContext.js # Notification system
+│   ├── data/               # Data-related files
+│   │   └── mock/           # Centralized mock data for development
 │   ├── pages/              # Full page components
 │   │   ├── Applications/   # Application management pages
 │   │   ├── Companies/      # Company listing and management
@@ -49,20 +54,47 @@ scad-system/
 │   │   ├── Internships/    # Internship listings and details
 │   │   └── ...             # Other page components
 │   ├── routes/             # Routing configuration
-│   ├── services/           # API and external service integrations
-│   ├── utils/              # Utility functions and helpers
-│   ├── hooks/              # Custom React hooks
-│   ├── App.js              # Main application component
-│   └── index.js            # Application entry point
-└── docs/                   # Documentation files
+│   ├── services/           # API and service functions
+│   ├── styles/             # Centralized styling system
+│   │   ├── components/     # Reusable styled components
+│   │   ├── GlobalStyles.js # Global styles
+│   │   ├── ThemeProvider.js # Theme provider
+│   │   └── theme.js        # Theme configuration
+│   └── utils/              # Utility functions
+├── docs/                   # Documentation
+└── package.json            # Dependencies and scripts
 ```
 
-### Key Files and Directories
+### File Organization Guidelines
 
-- **src/components/**: Contains reusable UI components organized by domain/user role
-- **src/pages/**: Contains full page components that compose multiple components
-- **src/contexts/**: Contains React context providers for state management
-- **src/routes/**: Contains routing configuration and protected route logic
+1. **Component Structure**:
+   - Place component files in the appropriate directory based on their purpose and user type
+   - Keep related components together in the same directory
+   - Use index.js files to simplify imports
+
+2. **Styling Organization**:
+   - Use the centralized styling system in `src/styles/components/` for reusable UI elements
+   - Import styled components from the central location using the index.js barrel file
+   - Avoid duplicating styled components across different files
+
+3. **Data Organization**:
+   - Store mock data in the centralized `src/data/mock/` directory
+   - Use descriptive file names for different data types (e.g., companies.js, internships.js)
+   - Import mock data from the central location
+
+4. **Page Structure**:
+   - Place full page components in the appropriate folder under `src/pages/`
+   - Pages should compose multiple components rather than contain complex logic
+   - Keep business logic separate from UI rendering
+
+5. **State Management**:
+   - Use local state for component-specific state
+   - Use context for cross-component state
+   - Create new context providers for complex features if needed
+
+6. **Data Fetching**:
+   - Keep API calls in service files or custom hooks
+   - Handle loading and error states consistently
 
 ---
 
@@ -251,10 +283,29 @@ When adding a new feature or page:
 
 ### Mock Data Guidelines
 
+- Store all mock data in the centralized `src/data/mock/` directory
+- Create separate files for different data types (e.g., companies.js, internships.js)
+- Export mock data as named exports for better discoverability
 - Use realistic mock data for development
 - Include edge cases in mock data
 - Keep mock data consistent with the real data model
 - Use consistent mock data across components
+- Import mock data from the central location rather than duplicating it
+
+### Data Import Guidelines
+
+- Import mock data using destructuring for better readability:
+  ```javascript
+  import { companiesData } from '../../../data/mock/companies';
+  ```
+- When importing multiple data sets, use line breaks for better readability:
+  ```javascript
+  import { 
+    suggestedInternships, 
+    applicationStatus, 
+    upcomingDeadlines 
+  } from '../../../data/mock/studentInternships';
+  ```
 
 ---
 
@@ -262,13 +313,13 @@ When adding a new feature or page:
 
 ### Color Scheme
 
-- Primary: `#2c3e50` (dark blue)
+- Primary: `#2196f3` (blue)
 - Secondary: `#7f8c8d` (gray)
-- Accent: `#3498db` (blue)
-- Success: `#2ecc71` (green)
-- Warning: `#f39c12` (orange)
-- Danger: `#e74c3c` (red)
-- Info: `#3498db` (light blue)
+- Accent: `#3498db` (light blue)
+- Success: `#4caf50` (green)
+- Warning: `#ff9800` (orange)
+- Danger: `#f44336` (red)
+- Info: `#2196f3` (blue)
 
 ### Typography
 
@@ -293,10 +344,60 @@ When adding a new feature or page:
 
 ### Component Styling
 
-- Use CSS variables for consistent styling
-- Follow the BEM (Block, Element, Modifier) naming convention
-- Use flexbox and grid for layouts
+- Use the centralized styled components from `src/styles/components/` directory
+- Import styled components using the barrel file:
+  ```javascript
+  import { Button, Card, FormInput } from '../../../styles/components';
+  ```
+- For specific component imports, use destructuring:
+  ```javascript
+  import { 
+    CompanyCard, 
+    CompanyHeader, 
+    CompanyLogo 
+  } from '../../../styles/components';
+  ```
+- Follow consistent naming conventions for styled components
+- Use CSS variables for theme values
 - Ensure all components are responsive
+- Use grid layouts for dashboard components
+- Implement consistent card styling across the application
+- Avoid duplicating styled components across different files
+- When creating new styled components, add them to the centralized system
+- Use named exports for styled components to improve code readability
+- Use named constants for default exports to avoid ESLint warnings:
+  ```javascript
+  const componentExports = {
+    ComponentA,
+    ComponentB
+  };
+  
+  export default componentExports;
+  ```
+
+### Dashboard Design
+
+- Use a grid-based layout for organizing content
+- Implement responsive breakpoints (1200px for desktop to mobile transition)
+- Include clear section headers with "View All" links where applicable
+- Use cards with consistent styling for content grouping
+- Implement subtle animations and transitions (0.2-0.3s)
+
+### Card Components
+
+- Use consistent border-radius (8-10px)
+- Implement subtle shadows (0 2px 8px rgba(0, 0, 0, 0.1))
+- Add hover effects for interactive cards
+- Include clear call-to-action buttons
+- Use consistent padding (16-20px)
+
+### Notification System
+
+- Display notifications for user actions
+- Auto-dismiss notifications after 3 seconds
+- Use appropriate colors for different notification types
+- Position notifications consistently across the application
+- Implement smooth fade animations
 
 ---
 
@@ -478,316 +579,6 @@ For both students and companies, implement dashboard designs that:
 - Include personalized recommendations and notifications
 - Maintain a clean, uncluttered layout
 
-```jsx
-// Dashboard component structure
-const Dashboard = ({ userType }) => {
-  return (
-    <DashboardContainer>
-      <Header>
-        <WelcomeSection>
-          <UserGreeting />
-          <QuickStats />
-        </WelcomeSection>
-        <ActionButtons />
-      </Header>
-      
-      <MainContent>
-        <PrimaryPanel>
-          {userType === 'student' ? (
-            <RecommendedInternships />
-          ) : (
-            <ApplicationOverview />
-          )}
-        </PrimaryPanel>
-        
-        <SecondaryPanel>
-          <ActivityFeed />
-          <UpcomingDeadlines />
-        </SecondaryPanel>
-      </MainContent>
-    </DashboardContainer>
-  );
-};
-```
-
-### Internship Listing Design
-
-For internship listings, follow these patterns:
-
-```jsx
-// Internship card component
-const InternshipCard = ({ internship }) => {
-  return (
-    <Card>
-      <CardHeader>
-        <CompanyLogo src={internship.company.logo} />
-        <TitleSection>
-          <InternshipTitle>{internship.title}</InternshipTitle>
-          <CompanyName>{internship.company.name}</CompanyName>
-        </TitleSection>
-        <StatusBadge status={internship.status} />
-      </CardHeader>
-      
-      <CardBody>
-        <KeyDetails>
-          <Detail icon="location">{internship.location}</Detail>
-          <Detail icon="calendar">{internship.duration}</Detail>
-          <Detail icon="money">{internship.stipend}</Detail>
-        </KeyDetails>
-        
-        <Description>{internship.shortDescription}</Description>
-        
-        <SkillTags>
-          {internship.skills.map(skill => (
-            <Tag key={skill}>{skill}</Tag>
-          ))}
-        </SkillTags>
-      </CardBody>
-      
-      <CardFooter>
-        <DeadlineInfo>
-          {internship.isUrgent && <UrgentBadge>Closing Soon</UrgentBadge>}
-          <Deadline>Apply by {internship.deadline}</Deadline>
-        </DeadlineInfo>
-        <ActionButton>View Details</ActionButton>
-      </CardFooter>
-    </Card>
-  );
-};
-```
-
-### Application Process Design
-
-Design the application process to be clear, step-based, and encouraging:
-
-```jsx
-// Application process component
-const ApplicationProcess = () => {
-  const [currentStep, setCurrentStep] = useState(1);
-  
-  return (
-    <ApplicationContainer>
-      <ProcessHeader>
-        <StepIndicator currentStep={currentStep} totalSteps={4} />
-      </ProcessHeader>
-      
-      <StepContent>
-        {currentStep === 1 && <PersonalInfoStep />}
-        {currentStep === 2 && <DocumentUploadStep />}
-        {currentStep === 3 && <CoverLetterStep />}
-        {currentStep === 4 && <ReviewSubmitStep />}
-      </StepContent>
-      
-      <NavigationButtons>
-        {currentStep > 1 && (
-          <BackButton onClick={() => setCurrentStep(prev => prev - 1)}>
-            Back
-          </BackButton>
-        )}
-        
-        {currentStep < 4 ? (
-          <NextButton onClick={() => setCurrentStep(prev => prev + 1)}>
-            Continue
-          </NextButton>
-        ) : (
-          <SubmitButton>Submit Application</SubmitButton>
-        )}
-      </NavigationButtons>
-    </ApplicationContainer>
-  );
-};
-```
-
-### Component Design
-
-#### Styled Components for Internship System
-
-Use styled-components following these patterns:
-
-```jsx
-// Card components for listings
-const Card = styled.div`
-  background-color: #ffffff;
-  border-radius: 12px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-  transition: transform 0.3s, box-shadow 0.3s;
-  overflow: hidden;
-  margin-bottom: 1.5rem;
-  border: 1px solid rgba(0, 0, 0, 0.05);
-  
-  &:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
-  }
-`;
-
-// Status badges
-const StatusBadge = styled.span`
-  padding: 0.4rem 0.8rem;
-  border-radius: 20px;
-  font-size: 0.75rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  
-  ${props => {
-    switch(props.status) {
-      case 'open':
-        return `
-          background-color: rgba(15, 157, 88, 0.1);
-          color: #0F9D58;
-          border: 1px solid rgba(15, 157, 88, 0.2);
-        `;
-      case 'closing-soon':
-        return `
-          background-color: rgba(244, 180, 0, 0.1);
-          color: #F4B400;
-          border: 1px solid rgba(244, 180, 0, 0.2);
-        `;
-      case 'closed':
-        return `
-          background-color: rgba(219, 68, 55, 0.1);
-          color: #DB4437;
-          border: 1px solid rgba(219, 68, 55, 0.2);
-        `;
-      default:
-        return `
-          background-color: rgba(66, 133, 244, 0.1);
-          color: #4285F4;
-          border: 1px solid rgba(66, 133, 244, 0.2);
-        `;
-    }
-  }}
-`;
-
-// Action buttons
-const ActionButton = styled.button`
-  padding: 0.7rem 1.2rem;
-  background-color: #4285F4;
-  color: white;
-  border: none;
-  border-radius: 8px;
-  font-size: 0.9rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  
-  &:hover {
-    background-color: #3367D6;
-    transform: translateY(-2px);
-  }
-  
-  &:active {
-    transform: translateY(0);
-  }
-  
-  &.secondary {
-    background-color: transparent;
-    color: #4285F4;
-    border: 1px solid #4285F4;
-    
-    &:hover {
-      background-color: rgba(66, 133, 244, 0.05);
-    }
-  }
-`;
-
-// Form elements
-const Input = styled.input`
-  width: 100%;
-  padding: 0.9rem;
-  background-color: #ffffff;
-  border: 1px solid rgba(0, 0, 0, 0.1);
-  border-radius: 8px;
-  font-size: 1rem;
-  color: #333333;
-  transition: all 0.3s;
-  
-  &:focus {
-    outline: none;
-    border-color: #4285F4;
-    box-shadow: 0 0 0 2px rgba(66, 133, 244, 0.2);
-  }
-`;
-```
-
-### Animation Guidelines
-
-For animations in the internship system, follow these principles:
-
-#### 1. Purposeful Animations
-
-- Use animations to guide users through the application process
-- Implement subtle loading states for data fetching operations
-- Add transition animations between application steps
-- Use micro-animations to provide feedback on user actions
-
-#### 2. Dashboard and Listing Animations
-
-- Implement staggered animations for listing cards when they enter the viewport
-- Use subtle hover animations to indicate interactivity
-- Add progress animations for application status updates
-- Implement smooth transitions between different dashboard views
-
-#### 3. Animation Code Structure
-
-```jsx
-// Example of staggered animation for internship listings
-const InternshipListings = ({ internships }) => {
-  return (
-    <ListingsContainer>
-      {internships.map((internship, index) => (
-        <AnimatedCard 
-          key={internship.id}
-          style={{
-            animationDelay: `${index * 0.05}s`
-          }}
-        >
-          <InternshipCard internship={internship} />
-        </AnimatedCard>
-      ))}
-    </ListingsContainer>
-  );
-};
-
-// Styled component with animation
-const AnimatedCard = styled.div`
-  opacity: 0;
-  transform: translateY(20px);
-  animation: fadeInUp 0.5s ease forwards;
-  
-  @keyframes fadeInUp {
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-`;
-```
-
-### Color Usage for Internship Platform
-
-- Primary brand: `#4285F4` (Blue) - Main actions, buttons, links
-- Secondary: `#5F6368` (Dark Gray) - Secondary text, icons
-- Success: `#0F9D58` (Green) - Confirmations, accepted statuses
-- Warning: `#F4B400` (Yellow) - Alerts, pending statuses, deadlines
-- Error: `#DB4437` (Red) - Errors, rejected statuses
-- Background: `#F8F9FA` (Light Gray) - Page backgrounds
-- Card background: `#FFFFFF` (White) - Content containers
-- Subtle accents: `#E8F0FE` (Light Blue) - Selected items, highlights
-
-### Typography for Career Platform
-
-- Primary Font: 'Inter', system-ui, sans-serif
-- Headings:
-  - H1: 2rem, weight 700 - Page titles
-  - H2: 1.5rem, weight 600 - Section headings
-  - H3: 1.25rem, weight 600 - Card titles
-- Body:
-  - Regular: 1rem, weight 400 - Main content
-  - Small: 0.875rem, weight 400 - Secondary information
-  - Micro: 0.75rem, weight 500 - Labels, badges
-
 ### Student-Specific UI Elements
 
 - Personalized internship recommendation cards
@@ -804,6 +595,65 @@ const AnimatedCard = styled.div`
 - Posting performance analytics
 - Talent pool visualization
 
+### PRO Student Dashboard Features
+
+The PRO Student Dashboard should include all regular student features plus:
+
+1. **Career Guidance**
+   - Upcoming workshop information
+   - Career counselor availability
+   - Recommended resources
+
+2. **Suggested Companies**
+   - Companies matching student profile
+   - Industry and match percentage filtering
+   - Company details with logos
+   - Save to favorites functionality
+   - Apply for internship capability
+   - Student feedback previews
+
+3. **Professional Development**
+   - Skill assessment tools
+   - Certification tracking
+   - Learning path recommendations
+
+4. **Networking Opportunities**
+   - Industry events
+   - Alumni connections
+   - Mentorship programs
+
+### Student Dashboard Features
+
+The Student Dashboard should include the following components:
+
+1. **Welcome Section**
+   - Personalized greeting
+   - Brief system introduction
+   - Profile completion indicator
+
+2. **Application Status**
+   - List of current applications
+   - Status indicators (Pending, Interview, Accepted, Rejected)
+   - Last update timestamps
+   - Next steps information
+
+3. **Profile Completion**
+   - Visual progress bar
+   - Checklist of completed and pending tasks
+   - Direct link to complete profile
+
+4. **Suggested Internships**
+   - Personalized recommendations based on profile
+   - Match percentage indicators
+   - Company information and logos
+   - Application deadlines
+   - Quick apply functionality
+
+5. **Upcoming Deadlines**
+   - Timeline of approaching deadlines
+   - Visual indicators for urgent items
+   - Direct links to application forms
+
 ### Responsive Design for Career Platform
 
 - Design for mobile-first, optimizing for on-the-go application checking
@@ -819,6 +669,40 @@ const AnimatedCard = styled.div`
 - Provide text alternatives for all non-text content
 - Ensure the platform is fully navigable by keyboard
 - Test with screen readers to ensure all content is accessible
+
+---
+
+## Recent Updates and Improvements
+
+### May 2025 Updates
+
+1. **Enhanced Dashboard Layouts**
+   - Implemented responsive grid layouts for both Student and PRO Student dashboards
+   - Fixed card overlapping issues in all dashboard views
+   - Improved spacing and alignment for better visual hierarchy
+
+2. **Improved Notification System**
+   - Added timeout-based notifications that automatically dismiss
+   - Implemented context-specific notification messages
+   - Enhanced visual feedback for user actions
+
+3. **Suggested Companies Component**
+   - Fixed Apply and Save button functionality
+   - Added visual feedback for saved companies
+   - Implemented filtering by industry and match percentage
+   - Enhanced company cards with match percentage badges
+
+4. **Student Dashboard Redesign**
+   - Created a professional, modern interface matching PRO Student dashboard
+   - Added application status tracking
+   - Implemented profile completion monitoring
+   - Added upcoming deadlines section with urgency indicators
+
+5. **Styling Consistency**
+   - Standardized card components across the application
+   - Implemented consistent color scheme and typography
+   - Used styled-components for better style management
+   - Enhanced responsive behavior for all screen sizes
 
 ---
 

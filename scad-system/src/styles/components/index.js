@@ -19,12 +19,43 @@ import {
   FormCheckboxGroup,
   FormCheckbox,
   FormRadioGroup,
-  FormRadio,
-  FormActions,
-  FormDivider,
-  FormFileInput,
-  FormSection
+  FormRadio
 } from './Form';
+import { 
+  CompanyCard,
+  CompanyHeader,
+  CompanyLogo,
+  CompanyLogoLarge,
+  CompanyInfo,
+  CompanyName,
+  CompanyIndustry,
+  CompanySize,
+  CompanyBody,
+  CompanyDescription,
+  InterestTagsContainer,
+  InterestTag,
+  CompanyFooter,
+  MatchPercentBadge
+} from './CompanyCard';
+import {
+  ModalOverlay,
+  ModalContent,
+  ModalHeader,
+  ModalTitle,
+  ModalSection,
+  SectionTitle,
+  CloseButton,
+  ModalFooter,
+  ActionButtons
+} from './Modal';
+import {
+  NotificationBar,
+  NotificationIcon,
+  NotificationContent,
+  NotificationTitle,
+  NotificationMessage,
+  NotificationCloseButton
+} from './Notification';
 import {
   Container,
   PageContainer,
@@ -39,10 +70,11 @@ import {
   Flex,
   Divider,
   Section,
-  SectionTitle
+  SectionTitle as LayoutSectionTitle
 } from './Layout';
 import StatusBadge from './StatusBadge';
 import Tag, { TagGroup } from './Tag';
+import AuthFooter from './AuthFooter';
 
 export {
   // Button
@@ -68,10 +100,41 @@ export {
   FormCheckbox,
   FormRadioGroup,
   FormRadio,
-  FormActions,
-  FormDivider,
-  FormFileInput,
-  FormSection,
+  
+  // Company Card
+  CompanyCard,
+  CompanyHeader,
+  CompanyLogo,
+  CompanyLogoLarge,
+  CompanyInfo,
+  CompanyName,
+  CompanyIndustry,
+  CompanySize,
+  CompanyBody,
+  CompanyDescription,
+  InterestTagsContainer,
+  InterestTag,
+  CompanyFooter,
+  MatchPercentBadge,
+  
+  // Modal
+  ModalOverlay,
+  ModalContent,
+  ModalHeader,
+  ModalTitle,
+  ModalSection,
+  SectionTitle,
+  CloseButton,
+  ModalFooter,
+  ActionButtons,
+  
+  // Notification
+  NotificationBar,
+  NotificationIcon,
+  NotificationContent,
+  NotificationTitle,
+  NotificationMessage,
+  NotificationCloseButton,
   
   // Layout
   Container,
@@ -87,12 +150,15 @@ export {
   Flex,
   Divider,
   Section,
-  SectionTitle,
+  LayoutSectionTitle,
   
-  // Status
+  // Status Badge
   StatusBadge,
   
-  // Tags
+  // Tag
   Tag,
-  TagGroup
+  TagGroup,
+  
+  // Auth
+  AuthFooter
 };

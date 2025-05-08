@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 
-const InternshipApplication = ({ internship, onClose }) => {
+const InternshipApplication = ({ internship, onClose, onSubmit }) => {
   const [formData, setFormData] = useState({
     coverLetter: '',
     availability: '',
@@ -92,6 +92,11 @@ const InternshipApplication = ({ internship, onClose }) => {
         
         // In a real application, you would submit the form data and documents to your backend
         console.log('Form submitted:', { formData, documents });
+        
+        // Call onSubmit if provided
+        if (onSubmit) {
+          onSubmit();
+        }
       }, 1500);
     }
   };

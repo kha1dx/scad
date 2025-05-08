@@ -1,14 +1,9 @@
 import React, { useState } from 'react';
 import { 
   Card, 
-  CardHeader, 
   CardBody, 
   CardFooter, 
-  CardTitle, 
   Container, 
-  PageContainer, 
-  PageHeader, 
-  PageTitle, 
   Button, 
   StatusBadge, 
   Tag, 
@@ -123,6 +118,7 @@ const CompanyLogo = styled.div`
   }
 `;
 
+// Modal component for displaying details
 const Modal = styled.div`
   position: fixed;
   top: 0;
@@ -138,28 +134,28 @@ const Modal = styled.div`
 
 const ModalContent = styled.div`
   background-color: white;
-  border-radius: 12px;
-  width: 90%;
+  border-radius: 8px;
+  padding: 2rem;
   max-width: 800px;
+  width: 90%;
   max-height: 90vh;
   overflow-y: auto;
-  padding: 2rem;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
   position: relative;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
 `;
 
 const CloseButton = styled.button`
   position: absolute;
   top: 1rem;
   right: 1rem;
-  background-color: transparent;
+  background: none;
   border: none;
-  color: ${props => props.theme.colors.textSecondary};
   font-size: 1.5rem;
   cursor: pointer;
+  color: #666;
   
   &:hover {
-    color: ${props => props.theme.colors.textPrimary};
+    color: #333;
   }
 `;
 
@@ -278,170 +274,168 @@ const StudentProfile = ({ studentId, onBack }) => {
   };
 
   return (
-    <PageContainer>
-      <Container>
-        <BackButton variant="outline" onClick={onBack}>
-          &larr; Back to Students List
-        </BackButton>
-        
-        <Card>
-          <CardBody>
-            <ProfileHeader>
-              <ProfileAvatar>
-                {student.image ? (
-                  <img src={student.image} alt={student.name} />
-                ) : (
-                  student.avatar
-                )}
-              </ProfileAvatar>
-              <ProfileInfo>
-                <ProfileName>{student.name}</ProfileName>
-                <ProfileId>{student.id} • {student.major}</ProfileId>
-                <div style={{ marginTop: '0.5rem' }}>
-                  {getStatusBadge(student.internshipStatus)}
+    <Container>
+      <BackButton variant="outline" onClick={onBack}>
+        &larr; Back to Students List
+      </BackButton>
+      
+      <Card>
+        <CardBody>
+          <ProfileHeader>
+            <ProfileAvatar>
+              {student.image ? (
+                <img src={student.image} alt={student.name} />
+              ) : (
+                student.avatar
+              )}
+            </ProfileAvatar>
+            <ProfileInfo>
+              <ProfileName>{student.name}</ProfileName>
+              <ProfileId>{student.id} • {student.major}</ProfileId>
+              <div style={{ marginTop: '0.5rem' }}>
+                {getStatusBadge(student.internshipStatus)}
+              </div>
+              <ProfileContact>
+                <div>
+                  <InfoLabel>Email</InfoLabel>
+                  <InfoValue>{student.email}</InfoValue>
                 </div>
-                <ProfileContact>
-                  <div>
-                    <InfoLabel>Email</InfoLabel>
-                    <InfoValue>{student.email}</InfoValue>
-                  </div>
-                  <div>
-                    <InfoLabel>Phone</InfoLabel>
-                    <InfoValue>{student.phone}</InfoValue>
-                  </div>
-                </ProfileContact>
-              </ProfileInfo>
-            </ProfileHeader>
-            
-            <TagGroup>
-              {student.skills.map((skill, index) => (
-                <Tag key={index} color="primary">{skill}</Tag>
-              ))}
-            </TagGroup>
-          </CardBody>
-        </Card>
-        
-        <Section>
-          <SectionTitle>Academic Information</SectionTitle>
-          <Grid columns={2} mobileColumns={1}>
-            <GridItem>
-              <InfoCard>
-                <CardBody>
-                  <InfoItem>
-                    <InfoLabel>Major</InfoLabel>
-                    <InfoValue>{student.major}</InfoValue>
-                  </InfoItem>
-                  <InfoItem>
-                    <InfoLabel>Current Semester</InfoLabel>
-                    <InfoValue>{student.semester}</InfoValue>
-                  </InfoItem>
-                  <InfoItem>
-                    <InfoLabel>GPA</InfoLabel>
-                    <InfoValue>{student.gpa}</InfoValue>
-                  </InfoItem>
-                  <InfoItem>
-                    <InfoLabel>Enrollment Date</InfoLabel>
-                    <InfoValue>{new Date(student.enrollmentDate).toLocaleDateString()}</InfoValue>
-                  </InfoItem>
-                  <InfoItem>
-                    <InfoLabel>Expected Graduation</InfoLabel>
-                    <InfoValue>{new Date(student.expectedGraduation).toLocaleDateString()}</InfoValue>
-                  </InfoItem>
-                </CardBody>
-              </InfoCard>
-            </GridItem>
-            <GridItem>
-              <InfoCard>
-                <CardBody>
-                  <InfoItem>
-                    <InfoLabel>Address</InfoLabel>
-                    <InfoValue>{student.address}</InfoValue>
-                  </InfoItem>
-                  <InfoItem>
-                    <InfoLabel>Date of Birth</InfoLabel>
-                    <InfoValue>{new Date(student.dateOfBirth).toLocaleDateString()}</InfoValue>
-                  </InfoItem>
-                  <InfoItem>
-                    <InfoLabel>Academic Advisor</InfoLabel>
-                    <InfoValue>{student.academicAdvisor}</InfoValue>
-                  </InfoItem>
-                </CardBody>
-              </InfoCard>
-            </GridItem>
-          </Grid>
-        </Section>
-        
-        {student.currentInternship && (
-          <Section>
-            <SectionTitle>Current Internship</SectionTitle>
-            <Card>
+                <div>
+                  <InfoLabel>Phone</InfoLabel>
+                  <InfoValue>{student.phone}</InfoValue>
+                </div>
+              </ProfileContact>
+            </ProfileInfo>
+          </ProfileHeader>
+          
+          <TagGroup>
+            {student.skills.map((skill, index) => (
+              <Tag key={index} color="primary">{skill}</Tag>
+            ))}
+          </TagGroup>
+        </CardBody>
+      </Card>
+      
+      <Section>
+        <SectionTitle>Academic Information</SectionTitle>
+        <Grid columns={2} mobileColumns={1}>
+          <GridItem>
+            <InfoCard>
               <CardBody>
-                <Flex alignItems="center" marginBottom="1rem">
-                  <CompanyLogo>
-                    <img src={student.currentInternship.companyLogo} alt={student.currentInternship.company} />
-                  </CompanyLogo>
-                  <div>
-                    <h3 style={{ margin: '0 0 0.25rem 0' }}>{student.currentInternship.position}</h3>
-                    <p style={{ margin: 0, color: '#666' }}>{student.currentInternship.company}</p>
-                  </div>
+                <InfoItem>
+                  <InfoLabel>Major</InfoLabel>
+                  <InfoValue>{student.major}</InfoValue>
+                </InfoItem>
+                <InfoItem>
+                  <InfoLabel>Current Semester</InfoLabel>
+                  <InfoValue>{student.semester}</InfoValue>
+                </InfoItem>
+                <InfoItem>
+                  <InfoLabel>GPA</InfoLabel>
+                  <InfoValue>{student.gpa}</InfoValue>
+                </InfoItem>
+                <InfoItem>
+                  <InfoLabel>Enrollment Date</InfoLabel>
+                  <InfoValue>{new Date(student.enrollmentDate).toLocaleDateString()}</InfoValue>
+                </InfoItem>
+                <InfoItem>
+                  <InfoLabel>Expected Graduation</InfoLabel>
+                  <InfoValue>{new Date(student.expectedGraduation).toLocaleDateString()}</InfoValue>
+                </InfoItem>
+              </CardBody>
+            </InfoCard>
+          </GridItem>
+          <GridItem>
+            <InfoCard>
+              <CardBody>
+                <InfoItem>
+                  <InfoLabel>Address</InfoLabel>
+                  <InfoValue>{student.address}</InfoValue>
+                </InfoItem>
+                <InfoItem>
+                  <InfoLabel>Date of Birth</InfoLabel>
+                  <InfoValue>{new Date(student.dateOfBirth).toLocaleDateString()}</InfoValue>
+                </InfoItem>
+                <InfoItem>
+                  <InfoLabel>Academic Advisor</InfoLabel>
+                  <InfoValue>{student.academicAdvisor}</InfoValue>
+                </InfoItem>
+              </CardBody>
+            </InfoCard>
+          </GridItem>
+        </Grid>
+      </Section>
+      
+      {student.currentInternship && (
+        <Section>
+          <SectionTitle>Current Internship</SectionTitle>
+          <Card>
+            <CardBody>
+              <Flex alignItems="center" marginBottom="1rem">
+                <CompanyLogo>
+                  <img src={student.currentInternship.companyLogo} alt={student.currentInternship.company} />
+                </CompanyLogo>
+                <div>
+                  <h3 style={{ margin: '0 0 0.25rem 0' }}>{student.currentInternship.position}</h3>
+                  <p style={{ margin: 0, color: '#666' }}>{student.currentInternship.company}</p>
+                </div>
+              </Flex>
+              <Grid columns={2} mobileColumns={1}>
+                <GridItem>
+                  <InfoItem>
+                    <InfoLabel>Duration</InfoLabel>
+                    <InfoValue>
+                      {new Date(student.currentInternship.startDate).toLocaleDateString()} - 
+                      {new Date(student.currentInternship.endDate).toLocaleDateString()}
+                    </InfoValue>
+                  </InfoItem>
+                </GridItem>
+                <GridItem>
+                  <InfoItem>
+                    <InfoLabel>Supervisor</InfoLabel>
+                    <InfoValue>{student.currentInternship.supervisor}</InfoValue>
+                  </InfoItem>
+                </GridItem>
+              </Grid>
+            </CardBody>
+            <CardFooter>
+              <Button variant="primary" onClick={handleViewInternshipDetails}>View Internship Details</Button>
+            </CardFooter>
+          </Card>
+        </Section>
+      )}
+      
+      {student.previousInternships && student.previousInternships.length > 0 && (
+        <Section>
+          <SectionTitle>Previous Internships</SectionTitle>
+          {student.previousInternships.map((internship, index) => (
+            <Card key={index} style={{ marginBottom: '1rem' }}>
+              <CardBody>
+                <Flex justifyContent="space-between" alignItems="flex-start">
+                  <Flex>
+                    <CompanyLogo>
+                      <img src={internship.companyLogo} alt={internship.company} />
+                    </CompanyLogo>
+                    <div>
+                      <h3 style={{ margin: '0 0 0.5rem 0' }}>{internship.position}</h3>
+                      <p style={{ margin: '0 0 0.5rem 0' }}>{internship.company}</p>
+                      <p style={{ margin: '0', color: '#666' }}>
+                        {new Date(internship.startDate).toLocaleDateString()} - 
+                        {new Date(internship.endDate).toLocaleDateString()}
+                      </p>
+                    </div>
+                  </Flex>
+                  <StatusBadge status="accepted">Completed</StatusBadge>
                 </Flex>
-                <Grid columns={2} mobileColumns={1}>
-                  <GridItem>
-                    <InfoItem>
-                      <InfoLabel>Duration</InfoLabel>
-                      <InfoValue>
-                        {new Date(student.currentInternship.startDate).toLocaleDateString()} - 
-                        {new Date(student.currentInternship.endDate).toLocaleDateString()}
-                      </InfoValue>
-                    </InfoItem>
-                  </GridItem>
-                  <GridItem>
-                    <InfoItem>
-                      <InfoLabel>Supervisor</InfoLabel>
-                      <InfoValue>{student.currentInternship.supervisor}</InfoValue>
-                    </InfoItem>
-                  </GridItem>
-                </Grid>
               </CardBody>
               <CardFooter>
-                <Button variant="primary" onClick={handleViewInternshipDetails}>View Internship Details</Button>
+                <Button variant="outline" onClick={() => handleViewReport(internship)}>View Report</Button>
               </CardFooter>
             </Card>
-          </Section>
-        )}
-        
-        {student.previousInternships && student.previousInternships.length > 0 && (
-          <Section>
-            <SectionTitle>Previous Internships</SectionTitle>
-            {student.previousInternships.map((internship, index) => (
-              <Card key={index} style={{ marginBottom: '1rem' }}>
-                <CardBody>
-                  <Flex justifyContent="space-between" alignItems="flex-start">
-                    <Flex>
-                      <CompanyLogo>
-                        <img src={internship.companyLogo} alt={internship.company} />
-                      </CompanyLogo>
-                      <div>
-                        <h3 style={{ margin: '0 0 0.5rem 0' }}>{internship.position}</h3>
-                        <p style={{ margin: '0 0 0.5rem 0' }}>{internship.company}</p>
-                        <p style={{ margin: '0', color: '#666' }}>
-                          {new Date(internship.startDate).toLocaleDateString()} - 
-                          {new Date(internship.endDate).toLocaleDateString()}
-                        </p>
-                      </div>
-                    </Flex>
-                    <StatusBadge status="accepted">Completed</StatusBadge>
-                  </Flex>
-                </CardBody>
-                <CardFooter>
-                  <Button variant="outline" onClick={() => handleViewReport(internship)}>View Report</Button>
-                </CardFooter>
-              </Card>
-            ))}
-          </Section>
-        )}
-      </Container>
-
+          ))}
+        </Section>
+      )}
+    
       {/* Internship Details Modal */}
       {showInternshipDetails && selectedInternship && (
         <Modal>
@@ -584,7 +578,7 @@ const StudentProfile = ({ studentId, onBack }) => {
           </ModalContent>
         </Modal>
       )}
-    </PageContainer>
+    </Container>
   );
 };
 

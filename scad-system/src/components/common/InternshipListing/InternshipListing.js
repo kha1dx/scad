@@ -7,7 +7,7 @@ const mockInternships = [
   {
     id: 1,
     company: "Tech Solutions Inc.",
-    companyLogo: "https://via.placeholder.com/50",
+    companyLogo: "https://images.unsplash.com/photo-1560179707-f14e90ef3623?ixlib=rb-1.2.1&auto=format&fit=crop&w=300&q=80",
     title: "Frontend Developer Intern",
     industry: "Technology",
     duration: "3 months",
@@ -20,7 +20,7 @@ const mockInternships = [
   {
     id: 2,
     company: "Financial Experts Corp",
-    companyLogo: "https://via.placeholder.com/50",
+    companyLogo: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?ixlib=rb-1.2.1&auto=format&fit=crop&w=300&q=80",
     title: "Financial Analyst Intern",
     industry: "Finance",
     duration: "6 months",
@@ -33,7 +33,7 @@ const mockInternships = [
   {
     id: 3,
     company: "Green Health",
-    companyLogo: "https://via.placeholder.com/50",
+    companyLogo:'https://images.unsplash.com/photo-1572044162444-ad60f128bdea?ixlib=rb-1.2.1&auto=format&fit=crop&w=300&q=80',
     title: "Healthcare Administration Intern",
     industry: "Healthcare",
     duration: "4 months",
@@ -46,7 +46,7 @@ const mockInternships = [
   {
     id: 4,
     company: "Global Education",
-    companyLogo: "https://via.placeholder.com/50",
+    companyLogo: "https://images.unsplash.com/photo-1542744173-8e7e53415bb0?ixlib=rb-1.2.1&auto=format&fit=crop&w=300&q=80",
     title: "Education Research Intern",
     industry: "Education",
     duration: "3 months",
@@ -59,7 +59,7 @@ const mockInternships = [
   {
     id: 5,
     company: "Tech Solutions Inc.",
-    companyLogo: "https://via.placeholder.com/50",
+    companyLogo:'https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?ixlib=rb-1.2.1&auto=format&fit=crop&w=300&q=80',
     title: "Backend Developer Intern",
     industry: "Technology",
     duration: "4 months",

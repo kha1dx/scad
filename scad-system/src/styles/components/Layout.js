@@ -36,7 +36,8 @@ export const Container = styled.div`
 export const PageContainer = styled.div`
   min-height: calc(100vh - 60px);
   padding: 2rem 0;
-  background-color: #F8F9FA;
+  position: relative;
+  z-index: 1;
   
   ${props => props.centered && css`
     display: flex;

@@ -40,7 +40,7 @@ const SuggestedCompanies = () => {
   const [showNotification, setShowNotification] = useState(false);
   const [notificationMessage, setNotificationMessage] = useState('');
   const [notificationType, setNotificationType] = useState('success');
-  const [showApplicationForm, setShowApplicationForm] = useState(false);
+  const [showApplicationModal, setShowApplicationModal] = useState(false);
 
   useEffect(() => {
     // Simulate API call
@@ -102,18 +102,13 @@ const SuggestedCompanies = () => {
 
   // Handle applying to an internship
   const handleApplyToInternship = (company) => {
-    setShowApplicationForm(true);
+    setShowApplicationModal(true);
   };
 
-  // Close application form
-  const closeApplicationForm = (submitted = false) => {
-    setShowApplicationForm(false);
+  // Close application modal
+  const closeApplicationModal = () => {
+    setShowApplicationModal(false);
     closeCompanyDetails();
-    
-    // Only show notification if the application was actually submitted
-    if (submitted) {
-      showNotificationMessage('Your application has been submitted successfully');
-    }
   };
 
   // Check if a company is saved
@@ -236,7 +231,7 @@ const SuggestedCompanies = () => {
         </CompaniesContainer>
       )}
 
-      {selectedCompany && !showApplicationForm && (
+      {selectedCompany && !showApplicationModal && (
         <CompanyDetailsModal>
           <ModalContent>
             <CloseButton onClick={closeCompanyDetails}>&times;</CloseButton>
@@ -319,25 +314,24 @@ const SuggestedCompanies = () => {
         </CompanyDetailsModal>
       )}
       
-      {/* Application Form Modal */}
-      {showApplicationForm && selectedCompany && (
+      {/* Application Modal */}
+      {showApplicationModal && selectedCompany && (
         <CompanyDetailsModal>
-          <ModalContent>
+          <ModalContent style={{ maxWidth: '850px', maxHeight: '90vh', overflow: 'auto' }}>
             <InternshipApplication 
               internship={{
-                id: selectedCompany.id,
-                title: `${selectedCompany.industry} Internship`,
+                title: `${selectedCompany.industry} Intern`,
                 company: selectedCompany.name,
-                location: 'Remote/On-site',
-                duration: '3 months',
+                logo: selectedCompany.logo,
+                location: selectedCompany.location || 'Not specified',
                 paid: true,
-                deadline: '2025-06-30',
-                description: selectedCompany.description,
-                requirements: selectedCompany.interests.join(', '),
-                logo: selectedCompany.logo
-              }} 
-              onClose={() => closeApplicationForm(false)}
-              onSubmit={() => closeApplicationForm(true)}
+                salary: 'Competitive'
+              }}
+              onClose={closeApplicationModal}
+              onSubmit={() => {
+                closeApplicationModal();
+                showNotificationMessage(`Application submitted to ${selectedCompany.name}`);
+              }}
             />
           </ModalContent>
         </CompanyDetailsModal>

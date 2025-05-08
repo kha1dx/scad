@@ -107,7 +107,7 @@ const CompanyModal = styled.div`
   display: flex;
   justify-content: center;
   align-items: center;
-  z-index: 1000;
+  z-index: 1200;
 `;
 
 const ModalContent = styled.div`
@@ -199,7 +199,7 @@ const Notification = styled.div`
       : props.theme.colors.primary};
   color: white;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-  z-index: 1100;
+  z-index: 1200;
   max-width: 350px;
   animation: slideIn 0.3s ease-out forwards;
   

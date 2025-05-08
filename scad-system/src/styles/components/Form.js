@@ -232,25 +232,26 @@ export const FormSection = styled.div`
   h3 {
     font-size: 1.1rem;
     margin-bottom: 1rem;
-    color: #333;
     font-weight: 600;
   }
 `;
 
-export default {
+const FormComponents = {
   FormGroup,
   FormLabel,
   FormInput,
   FormSelect,
   FormTextarea,
   FormError,
-  FormHint,
   FormCheckboxGroup,
   FormCheckbox,
   FormRadioGroup,
   FormRadio,
+  FormHint,
   FormActions,
   FormDivider,
   FormFileInput,
   FormSection
 };
+
+export default FormComponents;

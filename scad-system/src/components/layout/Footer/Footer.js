@@ -3,16 +3,31 @@ import { Link } from 'react-router-dom';
 import styled from 'styled-components';
 
 const FooterContainer = styled.footer`
-  background-color: ${props => props.theme.colors.secondaryDark};
+  background: linear-gradient(135deg, ${props => props.theme.colors.secondaryDark} 0%, #2C3E50 100%);
   color: white;
   padding: 3rem 0 1.5rem;
   margin-top: auto;
+  position: relative;
+  overflow: hidden;
+  z-index: -1; /* Lower z-index to ensure it stays behind modals and forms */
+  
+  &:before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(to right, transparent, rgba(255, 255, 255, 0.3), transparent);
+  }
 `;
 
 const FooterContent = styled.div`
   max-width: 1200px;
   margin: 0 auto;
   padding: 0 1.5rem;
+  position: relative;
+  z-index: 1;
 `;
 
 const FooterGrid = styled.div`
@@ -36,7 +51,7 @@ const FooterColumn = styled.div`
       left: 0;
       width: 40px;
       height: 2px;
-      background-color: ${props => props.theme.colors.primary};
+      background: linear-gradient(to right, ${props => props.theme.colors.primary}, transparent);
     }
   }
   
@@ -54,9 +69,9 @@ const FooterLogo = styled.div`
 `;
 
 const LogoImage = styled.div`
-  width: 40px;
-  height: 40px;
-  background-color: ${props => props.theme.colors.primary};
+  width: 36px;
+  height: 36px;
+  background: linear-gradient(135deg, ${props => props.theme.colors.primary} 0%, ${props => props.theme.colors.primaryDark} 100%);
   border-radius: 8px;
   margin-right: 0.75rem;
   display: flex;
@@ -64,7 +79,8 @@ const LogoImage = styled.div`
   justify-content: center;
   color: white;
   font-weight: bold;
-  font-size: 1.2rem;
+  font-size: 1rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
 `;
 
 const LogoText = styled.div`
@@ -76,36 +92,42 @@ const LogoText = styled.div`
   }
 `;
 
-const FooterList = styled.ul`
+const FooterLink = styled(Link)`
+  color: rgba(255, 255, 255, 0.7);
+  text-decoration: none;
+  display: block;
+  margin-bottom: 0.75rem;
+  transition: all 0.3s ease;
+  position: relative;
+  padding-left: 0;
+  
+  &:before {
+    content: '›';
+    position: absolute;
+    left: -10px;
+    opacity: 0;
+    transition: all 0.3s ease;
+  }
+  
+  &:hover {
+    color: white;
+    padding-left: 10px;
+    
+    &:before {
+      opacity: 1;
+      left: 0;
+    }
+  }
+`;
+
+const FooterLinkList = styled.ul`
   list-style: none;
   padding: 0;
   margin: 0;
 `;
 
-const FooterListItem = styled.li`
-  margin-bottom: 0.75rem;
-`;
-
-const FooterLink = styled(Link)`
-  color: rgba(255, 255, 255, 0.8);
-  text-decoration: none;
-  transition: all 0.2s;
-  
-  &:hover {
-    color: ${props => props.theme.colors.primary};
-    text-decoration: none;
-  }
-`;
-
-const ExternalLink = styled.a`
-  color: rgba(255, 255, 255, 0.8);
-  text-decoration: none;
-  transition: all 0.2s;
-  
-  &:hover {
-    color: ${props => props.theme.colors.primary};
-    text-decoration: none;
-  }
+const FooterLinkItem = styled.li`
+  margin-bottom: 0.5rem;
 `;
 
 const SocialLinks = styled.div`
@@ -161,38 +183,38 @@ const Footer = () => {
           
           <FooterColumn>
             <h3>Quick Links</h3>
-            <FooterList>
-              <FooterListItem>
+            <FooterLinkList>
+              <FooterLinkItem>
                 <FooterLink to="/">Home</FooterLink>
-              </FooterListItem>
-              <FooterListItem>
+              </FooterLinkItem>
+              <FooterLinkItem>
                 <FooterLink to="/internships">Internships</FooterLink>
-              </FooterListItem>
-              <FooterListItem>
+              </FooterLinkItem>
+              <FooterLinkItem>
                 <FooterLink to="/company-register">Company Registration</FooterLink>
-              </FooterListItem>
-              <FooterListItem>
+              </FooterLinkItem>
+              <FooterLinkItem>
                 <FooterLink to="/dashboard">Dashboard</FooterLink>
-              </FooterListItem>
-            </FooterList>
+              </FooterLinkItem>
+            </FooterLinkList>
           </FooterColumn>
           
           <FooterColumn>
             <h3>Resources</h3>
-            <FooterList>
-              <FooterListItem>
+            <FooterLinkList>
+              <FooterLinkItem>
                 <FooterLink to="/faq">FAQ</FooterLink>
-              </FooterListItem>
-              <FooterListItem>
+              </FooterLinkItem>
+              <FooterLinkItem>
                 <FooterLink to="/guidelines">Internship Guidelines</FooterLink>
-              </FooterListItem>
-              <FooterListItem>
+              </FooterLinkItem>
+              <FooterLinkItem>
                 <FooterLink to="/privacy-policy">Privacy Policy</FooterLink>
-              </FooterListItem>
-              <FooterListItem>
+              </FooterLinkItem>
+              <FooterLinkItem>
                 <FooterLink to="/terms">Terms of Service</FooterLink>
-              </FooterListItem>
-            </FooterList>
+              </FooterLinkItem>
+            </FooterLinkList>
           </FooterColumn>
           
           <FooterColumn>

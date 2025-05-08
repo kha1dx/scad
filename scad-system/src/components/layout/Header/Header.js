@@ -5,12 +5,23 @@ import NotificationSystem from '../../common/NotificationSystem/NotificationSyst
 import styled from 'styled-components';
 
 const HeaderContainer = styled.header`
-  background-color: white;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+  background-color: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.3);
   padding: 0.75rem 0;
   position: sticky;
   top: 0;
-  z-index: 1000;
+  z-index: 5;
+  transition: all 0.3s ease;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  
+  &:hover {
+    background-color: rgba(255, 255, 255, 0.95);
+  }
 `;
 
 const HeaderContent = styled.div`
@@ -18,6 +29,7 @@ const HeaderContent = styled.div`
   justify-content: space-between;
   align-items: center;
   max-width: 1200px;
+  width: 100%;
   margin: 0 auto;
   padding: 0 1.5rem;
 `;
@@ -29,6 +41,12 @@ const Logo = styled(Link)`
   color: ${props => props.theme.colors.primary};
   font-weight: 700;
   font-size: 1.5rem;
+  transition: transform 0.3s ease;
+  white-space: nowrap;
+  
+  &:hover {
+    transform: translateY(-2px);
+  }
   
   span {
     color: ${props => props.theme.colors.textPrimary};
@@ -38,8 +56,8 @@ const Logo = styled(Link)`
 const LogoImage = styled.div`
   width: 40px;
   height: 40px;
-  background-color: ${props => props.theme.colors.primary};
-  border-radius: 8px;
+  background: linear-gradient(135deg, ${props => props.theme.colors.primary} 0%, ${props => props.theme.colors.primaryDark} 100%);
+  border-radius: 12px;
   margin-right: 0.75rem;
   display: flex;
   align-items: center;
@@ -47,13 +65,19 @@ const LogoImage = styled.div`
   color: white;
   font-weight: bold;
   font-size: 1.2rem;
+  box-shadow: 0 4px 12px rgba(63, 81, 181, 0.2);
+  transition: all 0.3s ease;
+  
+  &:hover {
+    transform: rotate(5deg);
+  }
 `;
 
 const Nav = styled.nav`
   @media (max-width: 768px) {
     display: ${props => props.isOpen ? 'block' : 'none'};
     position: absolute;
-    top: 100%;
+    top: 60px;
     left: 0;
     right: 0;
     background-color: white;
@@ -67,7 +91,7 @@ const NavList = styled.ul`
   list-style: none;
   margin: 0;
   padding: 0;
-  gap: 1.5rem;
+  gap: 1.2rem;
   align-items: center;
   
   @media (max-width: 768px) {
@@ -78,34 +102,41 @@ const NavList = styled.ul`
 
 const NavItem = styled.li`
   position: relative;
+  white-space: nowrap;
 `;
 
 const NavLink = styled(Link)`
   color: ${props => props.active ? props.theme.colors.primary : props.theme.colors.textSecondary};
   text-decoration: none;
   font-weight: ${props => props.active ? '600' : '500'};
-  padding: 0.5rem 0;
-  transition: all 0.2s;
+  padding: 0.5rem 0.75rem;
+  transition: all 0.3s ease;
   display: inline-block;
   position: relative;
+  border-radius: 6px;
+  font-size: 0.95rem;
+  
+  &:hover {
+    color: ${props => props.theme.colors.primary};
+    background-color: rgba(63, 81, 181, 0.05);
+    transform: translateY(-2px);
+  }
   
   &:after {
     content: '';
     position: absolute;
-    width: ${props => props.active ? '100%' : '0'};
-    height: 2px;
-    bottom: 0;
-    left: 0;
+    width: ${props => props.active ? '30%' : '0'};
+    height: 3px;
+    bottom: -2px;
+    left: 50%;
+    transform: translateX(-50%);
     background-color: ${props => props.theme.colors.primary};
-    transition: width 0.3s;
+    transition: width 0.3s ease;
+    border-radius: 3px;
   }
   
-  &:hover {
-    color: ${props => props.theme.colors.primary};
-    
-    &:after {
-      width: 100%;
-    }
+  &:hover:after {
+    width: 50%;
   }
 `;
 
@@ -219,8 +250,6 @@ const Header = () => {
                     </NavItem>
                   </>
                 )}
-
-               
 
                 {/* Company specific links */}
                 {user.role === 'company' && (

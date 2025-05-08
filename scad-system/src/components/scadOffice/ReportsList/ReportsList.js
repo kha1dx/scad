@@ -1,10 +1,7 @@
 import React, { useState } from 'react';
 import { 
   Card, 
-  CardHeader, 
   CardBody, 
-  CardFooter, 
-  CardTitle, 
   Container, 
   PageContainer, 
   PageHeader, 
@@ -25,17 +22,6 @@ import {
 import styled from 'styled-components';
 
 // Styled components specific to this component
-const SearchContainer = styled.div`
-  display: flex;
-  gap: 1rem;
-  margin-bottom: 1.5rem;
-  flex-wrap: wrap;
-  
-  @media (max-width: 768px) {
-    flex-direction: column;
-  }
-`;
-
 const TableContainer = styled.div`
   overflow-x: auto;
   border-radius: 8px;
@@ -112,7 +98,7 @@ const ReportModal = styled.div`
   display: flex;
   justify-content: center;
   align-items: center;
-  z-index: 1000;
+  z-index: 1100;
 `;
 
 const ModalContent = styled.div`

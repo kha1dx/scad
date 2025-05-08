@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import styled from 'styled-components';
+import { Container } from '../../../styles/components/Layout';
+import { Card, CardHeader, CardBody, CardTitle } from '../../../styles/components/ModernCard';
 import { Link } from 'react-router-dom';
 import InternshipApplication from '../../../components/student/InternshipApplication/InternshipApplication';
 import { suggestedInternships, applicationStatus } from '../../../data/mock/studentInternships';
@@ -52,7 +54,7 @@ const StudentDashboard = () => {
   };
 
   return (
-    <DashboardContainer>
+    <Container>
       {/* Notification */}
       {notification && (
         <Notification 
@@ -65,7 +67,7 @@ const StudentDashboard = () => {
       {/* Application Modal */}
       {showApplicationModal && selectedInternship && (
         <ModalOverlay>
-          <ModalContent>
+          <ModalContent style={{ maxWidth: '850px', maxHeight: '90vh', overflow: 'auto' }}>
             <InternshipApplication 
               internship={selectedInternship} 
               onClose={handleCloseApplicationModal}
@@ -149,206 +151,183 @@ const StudentDashboard = () => {
         </ModalOverlay>
       )}
       
-      <WelcomeSection>
-        <h1>Student Dashboard</h1>
-        <WelcomeCard>
-          <h2>Welcome to SCAD System</h2>
-          <p>Find internships that match your interests and skills.</p>
-        </WelcomeCard>
-      </WelcomeSection>
+      <Card>
+        <CardHeader>
+          <CardTitle>Student Dashboard</CardTitle>
+        </CardHeader>
+        <CardBody>
+          <WelcomeCard>
+            <h2>Welcome to SCAD System</h2>
+            <p>Find internships that match your interests and skills.</p>
+          </WelcomeCard>
+        </CardBody>
+      </Card>
       
       <DashboardGrid>
         <GridColumn>
-          <DashboardCard>
+          <Card>
             <CardHeader>
-              <h3>Application Status</h3>
+              <CardTitle>Application Status</CardTitle>
               <ViewAllLink to="/applications">View All</ViewAllLink>
             </CardHeader>
-            
-            {applicationStatus.length > 0 ? (
-              <ApplicationsList>
-                {applicationStatus.map(application => (
-                  <ApplicationItem key={application.id}>
-                    <ApplicationLogo src={application.companyLogo} alt={application.company} />
-                    <ApplicationInfo>
-                      <ApplicationTitle>{application.position}</ApplicationTitle>
-                      <ApplicationCompany>{application.company}</ApplicationCompany>
-                      <ApplicationStatusRow>
-                        <StatusBadge status={application.status.toLowerCase()}>
-                          {application.status}
-                        </StatusBadge>
-                        <ApplicationDate>Updated: {application.lastUpdate}</ApplicationDate>
-                      </ApplicationStatusRow>
-                      <ApplicationNextStep>{application.nextStep}</ApplicationNextStep>
-                    </ApplicationInfo>
-                  </ApplicationItem>
-                ))}
-              </ApplicationsList>
-            ) : (
-              <EmptyState>
-                <p>You haven't applied to any internships yet.</p>
-                <LinkButton to="/internships">Browse Internships</LinkButton>
-              </EmptyState>
-            )}
-          </DashboardCard>
+            <CardBody>
+              {applicationStatus.length > 0 ? (
+                <ApplicationsList>
+                  {applicationStatus.map(application => (
+                    <ApplicationItem key={application.id}>
+                      <ApplicationLogo src={application.logo || application.companyLogo} alt={application.company} />
+                      <ApplicationInfo>
+                        <ApplicationTitle>{application.position}</ApplicationTitle>
+                        <ApplicationCompany>{application.company}</ApplicationCompany>
+                        <ApplicationStatusRow>
+                          <StatusBadge status={application.status.toLowerCase()}>
+                            {application.status}
+                          </StatusBadge>
+                          <ApplicationDate>Updated: {application.lastUpdate}</ApplicationDate>
+                        </ApplicationStatusRow>
+                        <ApplicationNextStep>{application.nextStep}</ApplicationNextStep>
+                      </ApplicationInfo>
+                    </ApplicationItem>
+                  ))}
+                </ApplicationsList>
+              ) : (
+                <EmptyState>
+                  <p>You haven't applied to any internships yet.</p>
+                  <LinkButton to="/internships">Browse Internships</LinkButton>
+                </EmptyState>
+              )}
+            </CardBody>
+          </Card>
           
-          <DashboardCard>
+          <Card>
             <CardHeader>
-              <h3>Profile Completion</h3>
+              <CardTitle>Profile Completion</CardTitle>
             </CardHeader>
-            <ProfileCompletion>
-              <ProgressBar>
-                <ProgressFill width="75%" />
-              </ProgressBar>
-              <ProgressText>75% Complete</ProgressText>
-              <ProfileTasks>
-                <ProfileTask completed>
-                  <TaskIcon completed>✓</TaskIcon>
-                  <TaskText completed>Basic Information</TaskText>
-                </ProfileTask>
-                <ProfileTask completed>
-                  <TaskIcon completed>✓</TaskIcon>
-                  <TaskText completed>Education Details</TaskText>
-                </ProfileTask>
-                <ProfileTask completed>
-                  <TaskIcon completed>✓</TaskIcon>
-                  <TaskText completed>Skills & Interests</TaskText>
-                </ProfileTask>
-                <ProfileTask>
-                  <TaskIcon>○</TaskIcon>
-                  <TaskText>Upload Resume</TaskText>
-                </ProfileTask>
-              </ProfileTasks>
-              <CompleteProfileButton to="/profile">Complete Profile</CompleteProfileButton>
-            </ProfileCompletion>
-          </DashboardCard>
+            <CardBody>
+              <ProfileCompletion>
+                <ProgressBar>
+                  <ProgressFill width="75%" />
+                </ProgressBar>
+                <ProgressText>75% Complete</ProgressText>
+                <ProfileTasks>
+                  <ProfileTask completed>
+                    <TaskIcon completed>✓</TaskIcon>
+                    <TaskText completed>Basic Information</TaskText>
+                  </ProfileTask>
+                  <ProfileTask completed>
+                    <TaskIcon completed>✓</TaskIcon>
+                    <TaskText completed>Education Details</TaskText>
+                  </ProfileTask>
+                  <ProfileTask completed>
+                    <TaskIcon completed>✓</TaskIcon>
+                    <TaskText completed>Skills & Interests</TaskText>
+                  </ProfileTask>
+                  <ProfileTask>
+                    <TaskIcon>○</TaskIcon>
+                    <TaskText>Upload Resume</TaskText>
+                  </ProfileTask>
+                </ProfileTasks>
+                <CompleteProfileButton to="/profile">Complete Profile</CompleteProfileButton>
+              </ProfileCompletion>
+            </CardBody>
+          </Card>
         </GridColumn>
         
         <GridColumn>
-          <DashboardCard>
+          <Card>
             <CardHeader>
-              <h3>Suggested Internships</h3>
+              <CardTitle>Suggested Internships</CardTitle>
               <ViewAllLink to="/internships">View All</ViewAllLink>
             </CardHeader>
-            
-            <InternshipsList>
-              {suggestedInternships.map(internship => (
-                <InternshipCard key={internship.id}>
-                  <InternshipHeader>
-                    <CompanyLogo src={internship.companyLogo} alt={internship.company} />
-                    <InternshipInfo>
-                      <InternshipTitle>{internship.title}</InternshipTitle>
-                      <InternshipCompany>{internship.company}</InternshipCompany>
-                      <InternshipLocation>{internship.location}</InternshipLocation>
-                    </InternshipInfo>
-                    <MatchBadge percentage={internship.matchPercentage}>
-                      {internship.matchPercentage}% Match
-                    </MatchBadge>
-                  </InternshipHeader>
-                  
-                  <InternshipDetails>
-                    <InternshipDetail>
-                      <DetailLabel>Duration:</DetailLabel>
-                      <DetailValue>{internship.duration}</DetailValue>
-                    </InternshipDetail>
-                    <InternshipDetail>
-                      <DetailLabel>Deadline:</DetailLabel>
-                      <DetailValue>{internship.deadline}</DetailValue>
-                    </InternshipDetail>
-                  </InternshipDetails>
-                  
-                  <InternshipActions>
-                    <ViewDetailsButton 
-                      to={`/internships/${internship.id}`}
-                      onClick={(e) => handleViewDetails(internship, e)}
-                    >
-                      View Details
-                    </ViewDetailsButton>
-                    <ApplyButton 
-                      to={`/apply/${internship.id}`}
-                      onClick={(e) => handleOpenApplicationModal(internship, e)}
-                    >
-                      Apply Now
-                    </ApplyButton>
-                  </InternshipActions>
-                </InternshipCard>
-              ))}
-            </InternshipsList>
-          </DashboardCard>
+            <CardBody>
+              <InternshipsList>
+                {suggestedInternships.map(internship => (
+                  <InternshipCard key={internship.id}>
+                    <InternshipHeader>
+                      <CompanyLogo src={internship.logo || internship.companyLogo} alt={internship.company} />
+                      <InternshipInfo>
+                        <InternshipTitle>{internship.title}</InternshipTitle>
+                        <InternshipCompany>{internship.company}</InternshipCompany>
+                        <InternshipLocation>{internship.location}</InternshipLocation>
+                      </InternshipInfo>
+                      <MatchBadge percentage={internship.matchPercentage}>
+                        {internship.matchPercentage}% Match
+                      </MatchBadge>
+                    </InternshipHeader>
+                    
+                    <InternshipDetails>
+                      <InternshipDetail>
+                        <DetailLabel>Duration:</DetailLabel>
+                        <DetailValue>{internship.duration}</DetailValue>
+                      </InternshipDetail>
+                      <InternshipDetail>
+                        <DetailLabel>Deadline:</DetailLabel>
+                        <DetailValue>{internship.deadline}</DetailValue>
+                      </InternshipDetail>
+                    </InternshipDetails>
+                    
+                    <InternshipActions>
+                      <ViewDetailsButton 
+                        to={`/internships/${internship.id}`}
+                        onClick={(e) => handleViewDetails(internship, e)}
+                      >
+                        View Details
+                      </ViewDetailsButton>
+                      <ApplyButton 
+                        to={`/apply/${internship.id}`}
+                        onClick={(e) => handleOpenApplicationModal(internship, e)}
+                      >
+                        Apply Now
+                      </ApplyButton>
+                    </InternshipActions>
+                  </InternshipCard>
+                ))}
+              </InternshipsList>
+            </CardBody>
+          </Card>
           
-          <DashboardCard>
+          <Card>
             <CardHeader>
-              <h3>Upcoming Deadlines</h3>
+              <CardTitle>Upcoming Deadlines</CardTitle>
             </CardHeader>
-            
-            <DeadlinesList>
-              <DeadlineItem urgent>
-                <DeadlineDate>May 15, 2025</DeadlineDate>
-                <DeadlineInfo>
-                  <DeadlineTitle>Frontend Developer Intern</DeadlineTitle>
-                  <DeadlineCompany>Tech Solutions Inc.</DeadlineCompany>
-                </DeadlineInfo>
-                <DeadlineTag urgent>2 days left</DeadlineTag>
-              </DeadlineItem>
-              
-              <DeadlineItem>
-                <DeadlineDate>May 20, 2025</DeadlineDate>
-                <DeadlineInfo>
-                  <DeadlineTitle>Data Analyst Intern</DeadlineTitle>
-                  <DeadlineCompany>Data Insights Co.</DeadlineCompany>
-                </DeadlineInfo>
-                <DeadlineTag>7 days left</DeadlineTag>
-              </DeadlineItem>
-              
-              <DeadlineItem>
-                <DeadlineDate>May 25, 2025</DeadlineDate>
-                <DeadlineInfo>
-                  <DeadlineTitle>Mobile App Developer Intern</DeadlineTitle>
-                  <DeadlineCompany>App Innovators</DeadlineCompany>
-                </DeadlineInfo>
-                <DeadlineTag>12 days left</DeadlineTag>
-              </DeadlineItem>
-            </DeadlinesList>
-          </DashboardCard>
+            <CardBody>
+              <DeadlinesList>
+                <DeadlineItem urgent>
+                  <DeadlineDate>May 15, 2025</DeadlineDate>
+                  <DeadlineInfo>
+                    <DeadlineTitle>Frontend Developer Intern</DeadlineTitle>
+                    <DeadlineCompany>Tech Solutions Inc.</DeadlineCompany>
+                  </DeadlineInfo>
+                  <DeadlineTag urgent>2 days left</DeadlineTag>
+                </DeadlineItem>
+                
+                <DeadlineItem>
+                  <DeadlineDate>May 20, 2025</DeadlineDate>
+                  <DeadlineInfo>
+                    <DeadlineTitle>Data Analyst Intern</DeadlineTitle>
+                    <DeadlineCompany>Data Insights Co.</DeadlineCompany>
+                  </DeadlineInfo>
+                  <DeadlineTag>7 days left</DeadlineTag>
+                </DeadlineItem>
+                
+                <DeadlineItem>
+                  <DeadlineDate>May 25, 2025</DeadlineDate>
+                  <DeadlineInfo>
+                    <DeadlineTitle>Mobile App Developer Intern</DeadlineTitle>
+                    <DeadlineCompany>App Innovators</DeadlineCompany>
+                  </DeadlineInfo>
+                  <DeadlineTag>12 days left</DeadlineTag>
+                </DeadlineItem>
+              </DeadlinesList>
+            </CardBody>
+          </Card>
         </GridColumn>
       </DashboardGrid>
-    </DashboardContainer>
+    </Container>
   );
 };
 
 // Styled Components
-const DashboardContainer = styled.div`
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 20px;
-`;
-
-const WelcomeSection = styled.div`
-  margin-bottom: 30px;
-  
-  h1 {
-    margin-bottom: 20px;
-    color: #333;
-  }
-`;
-
-const WelcomeCard = styled.div`
-  background-color: #fff;
-  border-radius: 10px;
-  padding: 20px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-  
-  h2 {
-    color: #2196f3;
-    margin-top: 0;
-  }
-  
-  p {
-    color: #666;
-    margin-bottom: 0;
-  }
-`;
-
 const DashboardGrid = styled.div`
   display: grid;
   grid-template-columns: 1fr 1.5fr;
@@ -365,33 +344,20 @@ const GridColumn = styled.div`
   gap: 20px;
 `;
 
-const DashboardCard = styled.div`
+const WelcomeCard = styled.div`
   background-color: #fff;
   border-radius: 10px;
   padding: 20px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-`;
-
-const CardHeader = styled.div`
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 20px;
   
-  h3 {
-    color: #333;
-    margin: 0;
+  h2 {
+    color: #2196f3;
+    margin-top: 0;
   }
-`;
-
-const ViewAllLink = styled(Link)`
-  color: #2196f3;
-  text-decoration: none;
-  font-size: 14px;
-  font-weight: 500;
   
-  &:hover {
-    text-decoration: underline;
+  p {
+    color: #666;
+    margin-bottom: 0;
   }
 `;
 
@@ -823,6 +789,17 @@ const PrimaryButton = styled.button`
   
   &:hover {
     background-color: #1976d2;
+  }
+`;
+
+const ViewAllLink = styled(Link)`
+  color: ${props => props.theme.colors.primary};
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 500;
+  
+  &:hover {
+    text-decoration: underline;
   }
 `;
 

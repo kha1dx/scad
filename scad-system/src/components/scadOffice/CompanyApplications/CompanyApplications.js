@@ -278,7 +278,7 @@ const CompanyApplications = () => {
               <ul>
                 {selectedCompany.documents.map((doc, index) => (
                   <li key={index} style={{ marginBottom: '0.5rem' }}>
-                    <a href="#" onClick={(e) => e.preventDefault()}>
+                    <a href={`/document/${selectedCompany.id}/${doc}`} onClick={(e) => e.preventDefault()}>
                       {doc} <span style={{ color: 'var(--primary-color)' }}>(View)</span>
                     </a>
                   </li>

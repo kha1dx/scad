@@ -61,6 +61,7 @@ const mockApplications = [
 ];
 
 const ApplicationsList = () => {
+  // eslint-disable-next-line no-unused-vars
   const [applications, setApplications] = useState(mockApplications);
   const [statusFilter, setStatusFilter] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
@@ -316,7 +317,7 @@ const ApplicationsList = () => {
                 <ul>
                   {selectedApplication.documents.map((doc, index) => (
                     <li key={index} style={{ marginBottom: '0.5rem' }}>
-                      <a href="#" onClick={(e) => e.preventDefault()}>
+                      <a href={`/documents/${selectedApplication.id}/${doc}`} onClick={(e) => e.preventDefault()}>
                         {doc} <span style={{ color: 'var(--primary-color)' }}>(View)</span>
                       </a>
                     </li>

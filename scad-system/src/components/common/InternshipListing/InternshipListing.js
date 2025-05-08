@@ -1,5 +1,5 @@
-import React, { useState, useContext } from 'react';
-import { AuthContext } from '../../../App';
+import React, { useState } from 'react';
+import { useAuth } from '../../../contexts/AuthContext';
 import InternshipApplication from '../../student/InternshipApplication/InternshipApplication';
 
 // Mock data for internships
@@ -72,7 +72,8 @@ const mockInternships = [
 ];
 
 const InternshipListing = () => {
-  const { user } = useContext(AuthContext);
+  const { user } = useAuth();
+  // eslint-disable-next-line no-unused-vars
   const [internships, setInternships] = useState(mockInternships);
   const [searchTerm, setSearchTerm] = useState('');
   const [industryFilter, setIndustryFilter] = useState('');

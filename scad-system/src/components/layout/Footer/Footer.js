@@ -56,13 +56,13 @@ const Footer = () => {
               gap: 'var(--spacing-md)', 
               marginTop: 'var(--spacing-md)' 
             }}>
-              <a href="#" style={{ color: 'var(--text-light)' }}>
+              <a href="https://facebook.com" aria-label="Facebook" style={{ color: 'var(--text-light)' }}>
                 <i className="fab fa-facebook"></i>
               </a>
-              <a href="#" style={{ color: 'var(--text-light)' }}>
+              <a href="https://twitter.com" aria-label="Twitter" style={{ color: 'var(--text-light)' }}>
                 <i className="fab fa-twitter"></i>
               </a>
-              <a href="#" style={{ color: 'var(--text-light)' }}>
+              <a href="https://linkedin.com" aria-label="LinkedIn" style={{ color: 'var(--text-light)' }}>
                 <i className="fab fa-linkedin"></i>
               </a>
             </div>

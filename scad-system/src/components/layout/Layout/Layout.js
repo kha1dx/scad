@@ -1,10 +1,10 @@
 import React from 'react';
 import Header from '../Header/Header';
 import Footer from '../Footer/Footer';
-import { AuthContext } from '../../../App';
+import { useAuth } from '../../../contexts/AuthContext';
 
 const Layout = ({ children }) => {
-  const { user } = React.useContext(AuthContext);
+  const { user } = useAuth();
   
   return (
     <div style={{

@@ -188,7 +188,7 @@ const SuggestedCompanies = () => {
                     <CompanyName>{company.name}</CompanyName>
                     <CompanyIndustry>{company.industry}</CompanyIndustry>
                     <CompanySize>
-                      {company.size} • {company.interests.length} matching interests
+                      {company.size} • {company.interests && company.interests.length} matching interests
                     </CompanySize>
                   </CompanyInfo>
                   <MatchPercentBadge matchPercentage={company.match}>
@@ -200,7 +200,7 @@ const SuggestedCompanies = () => {
                   <CompanyDescription>{company.description}</CompanyDescription>
                   
                   <InterestTagsContainer>
-                    {company.interests.slice(0, 3).map((interest, index) => (
+                    {company.interests && company.interests.slice(0, 3).map((interest, index) => (
                       <InterestTag key={index}>{interest}</InterestTag>
                     ))}
                   </InterestTagsContainer>
@@ -274,15 +274,18 @@ const SuggestedCompanies = () => {
             <ModalSection>
               <SectionTitle>Areas of Interest</SectionTitle>
               <InterestTagsContainer>
-                {selectedCompany.interests.map((interest, index) => (
+                {selectedCompany.interests && selectedCompany.interests.map((interest, index) => (
                   <InterestTag key={index}>{interest}</InterestTag>
                 ))}
               </InterestTagsContainer>
+              {(!selectedCompany.interests || selectedCompany.interests.length === 0) && (
+                <p>No specific areas of interest listed for this company.</p>
+              )}
             </ModalSection>
             
             <ModalSection>
               <SectionTitle>Student Recommendations</SectionTitle>
-              {selectedCompany.recommendations.map((rec, index) => (
+              {selectedCompany.recommendations && selectedCompany.recommendations.map((rec, index) => (
                 <RecommendationItem key={index}>
                   <RecommendationHeader>
                     <RecommendationName>{rec.studentName}</RecommendationName>
@@ -296,6 +299,9 @@ const SuggestedCompanies = () => {
                   <RecommendationText>"{rec.comment}"</RecommendationText>
                 </RecommendationItem>
               ))}
+              {(!selectedCompany.recommendations || selectedCompany.recommendations.length === 0) && (
+                <p>No student recommendations available for this company yet.</p>
+              )}
             </ModalSection>
             
             <ActionButtons>

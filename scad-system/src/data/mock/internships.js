@@ -9,7 +9,7 @@ export const internshipsData = [
     title: 'Software Engineering Intern',
     company: 'TechNova',
     companyId: 1,
-    logo: 'https://img.freepik.com/free-vector/gradient-technology-logo-template_23-2149008602.jpg',
+    logo: 'https://cdn-icons-png.flaticon.com/512/5968/5968705.png',
     location: 'Cairo, Egypt (Hybrid)',
     duration: '3 months',
     paid: true,
@@ -20,14 +20,25 @@ export const internshipsData = [
     requirements: 'Computer Science or related field, Knowledge of JavaScript/TypeScript, Experience with React is a plus',
     responsibilities: 'Develop and maintain web applications, Write clean and efficient code, Collaborate with the development team, Participate in code reviews',
     status: 'Open',
-    applicationsCount: 12
+    applicationsCount: 12,
+    industry: 'Software Development',
+    size: '500-1000 employees',
+    match: 95,
+    interests: ['Artificial Intelligence', 'Machine Learning', 'Cloud Computing', 'Web Development'],
+    recommendations: [
+      {
+        studentName: 'Ahmed Hassan',
+        rating: 4.8,
+        comment: 'Great work environment with challenging projects. Learned a lot during my internship.'
+      }
+    ]
   },
   {
     id: 102,
     title: 'Data Science Intern',
     company: 'GlobalFinance',
     companyId: 2,
-    logo: 'https://img.freepik.com/free-vector/gradient-finance-logo-template_23-2149284672.jpg',
+    logo: 'https://cdn-icons-png.flaticon.com/512/2830/2830284.png',
     location: 'Cairo, Egypt (On-site)',
     duration: '6 months',
     paid: true,
@@ -38,14 +49,25 @@ export const internshipsData = [
     requirements: 'Statistics, Mathematics, or Computer Science background, Knowledge of Python, Experience with data analysis libraries (Pandas, NumPy), Basic understanding of machine learning concepts',
     responsibilities: 'Clean and preprocess financial data, Develop and implement statistical models, Create visualizations to communicate findings, Collaborate with the analytics team',
     status: 'Open',
-    applicationsCount: 18
+    applicationsCount: 18,
+    industry: 'Financial Services',
+    size: '1000+ employees',
+    match: 85,
+    interests: ['Financial Technology', 'Data Analysis', 'Cybersecurity', 'Blockchain'],
+    recommendations: [
+      {
+        studentName: 'Omar Mahmoud',
+        rating: 4.2,
+        comment: 'Gained valuable experience in fintech and data analysis. The team was very supportive.'
+      }
+    ]
   },
   {
     id: 103,
     title: 'Environmental Engineer Intern',
     company: 'EcoSolutions',
     companyId: 3,
-    logo: 'https://img.freepik.com/free-vector/gradient-eco-logo-template_23-2149587971.jpg',
+    logo: 'https://cdn-icons-png.flaticon.com/512/6001/6001368.png',
     location: 'Alexandria, Egypt (On-site)',
     duration: '3 months',
     paid: true,
@@ -56,14 +78,25 @@ export const internshipsData = [
     requirements: 'Environmental Engineering or related field, Basic knowledge of sustainability principles, Interest in clean technology',
     responsibilities: 'Assist in designing sustainable systems, Collect and analyze environmental data, Participate in field tests, Contribute to research on new eco-friendly technologies',
     status: 'Open',
-    applicationsCount: 7
+    applicationsCount: 7,
+    industry: 'Environmental Technology',
+    size: '100-500 employees',
+    match: 78,
+    interests: ['Sustainability', 'Clean Energy', 'Environmental Engineering', 'IoT'],
+    recommendations: [
+      {
+        studentName: 'Laila Ibrahim',
+        rating: 4.7,
+        comment: 'Amazing company culture focused on sustainability. Great projects with real-world impact.'
+      }
+    ]
   },
   {
     id: 104,
     title: 'Healthcare Software Developer Intern',
     company: 'HealthTech',
     companyId: 4,
-    logo: 'https://img.freepik.com/free-vector/gradient-medical-logo-template_23-2149600982.jpg',
+    logo: 'https://cdn-icons-png.flaticon.com/512/5360/5360804.png',
     location: 'Cairo, Egypt (Remote)',
     duration: '4 months',
     paid: true,
@@ -74,14 +107,25 @@ export const internshipsData = [
     requirements: 'Computer Science or related field, Experience with at least one programming language, Interest in healthcare technology',
     responsibilities: 'Develop and test healthcare software applications, Implement features according to specifications, Debug and fix issues, Collaborate with the development and medical teams',
     status: 'Open',
-    applicationsCount: 15
+    applicationsCount: 15,
+    industry: 'Healthcare Technology',
+    size: '500-1000 employees',
+    match: 92,
+    interests: ['Medical Informatics', 'Bioinformatics', 'Mobile Health', 'AI in Healthcare'],
+    recommendations: [
+      {
+        studentName: 'Nour Hassan',
+        rating: 4.9,
+        comment: 'Exceptional internship experience working on AI applications in healthcare. Highly recommended!'
+      }
+    ]
   },
   {
     id: 105,
     title: 'UI/UX Design Intern',
     company: 'MediaWorks',
     companyId: 5,
-    logo: 'https://img.freepik.com/free-vector/gradient-creative-agency-logo-template_23-2149609049.jpg',
+    logo: 'https://cdn-icons-png.flaticon.com/512/5968/5968525.png',
     location: 'Giza, Egypt (Hybrid)',
     duration: '3 months',
     paid: true,
@@ -92,14 +136,25 @@ export const internshipsData = [
     requirements: 'Design, HCI, or related field, Familiarity with design tools (Figma, Adobe XD), Basic understanding of UI/UX principles',
     responsibilities: 'Create wireframes and prototypes, Conduct user research, Design user interfaces, Collaborate with developers to implement designs',
     status: 'Open',
-    applicationsCount: 20
+    applicationsCount: 20,
+    industry: 'Digital Media',
+    size: '100-500 employees',
+    match: 75,
+    interests: ['Digital Content', 'Streaming Technology', 'UI/UX Design', 'Mobile Development'],
+    recommendations: [
+      {
+        studentName: 'Hana Mohamed',
+        rating: 4.3,
+        comment: 'Great exposure to the digital media industry. Worked on exciting UI/UX projects.'
+      }
+    ]
   },
   {
     id: 106,
     title: 'Cloud Engineering Intern',
     company: 'InnovateTech',
     companyId: 6,
-    logo: 'https://img.freepik.com/free-vector/gradient-cloud-software-logo-template_23-2149277777.jpg',
+    logo: 'https://cdn-icons-png.flaticon.com/512/4365/4365271.png',
     location: 'Cairo, Egypt (Hybrid)',
     duration: '4 months',
     paid: true,
@@ -110,7 +165,18 @@ export const internshipsData = [
     requirements: 'Computer Science or related field, Basic understanding of cloud concepts, Familiarity with Linux systems',
     responsibilities: 'Assist in managing cloud infrastructure, Implement automation scripts, Help with deployment processes, Learn about scalable architecture',
     status: 'Open',
-    applicationsCount: 10
+    applicationsCount: 10,
+    industry: 'Technology Consulting',
+    size: '500-1000 employees',
+    match: 88,
+    interests: ['Digital Transformation', 'Cloud Migration', 'Enterprise Architecture', 'Data Strategy'],
+    recommendations: [
+      {
+        studentName: 'Amira Salah',
+        rating: 4.6,
+        comment: 'Excellent learning environment with exposure to multiple industries and technologies.'
+      }
+    ]
   }
 ];
 

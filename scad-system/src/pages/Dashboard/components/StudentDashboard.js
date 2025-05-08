@@ -13,6 +13,15 @@ const StudentDashboard = () => {
         <p>Based on your interests and major.</p>
         {/* Placeholder for internship list */}
       </div>
+      <div className="card">
+  <h3>What Internships Count?</h3>
+  <p>This video explains what types of internships are approved for your major.</p>
+  <video width="100%" controls>
+    <source src="/videos/internship-guidelines.mp4" type="video/mp4" />
+    Your browser does not support the video tag.
+  </video>
+</div>
+
     </div>
   );
 };

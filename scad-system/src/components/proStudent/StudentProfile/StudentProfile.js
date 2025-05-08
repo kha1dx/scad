@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import './StudentProfile.css';
 
 // Mock user profile data with enhanced internship, part-time job, and college activity examples
 const mockStudentProfile = {
@@ -524,6 +525,20 @@ const StudentProfile = ({ defaultTab = 'jobPreferences' }) => {
           </div>
           <div>
             <h2 style={{ margin: '0 0 0.5rem 0' }}>{profile.personalInfo.name}</h2>
+            {(() => {
+  const completedInternships = profile.experience.filter(exp => {
+    if (exp.type !== 'internship' || !exp.startDate || !exp.endDate) return false;
+    const start = new Date(exp.startDate);
+    const end = new Date(exp.endDate);
+    const durationMonths = (end.getFullYear() - start.getFullYear()) * 12 + (end.getMonth() - start.getMonth());
+    return durationMonths >= 3;
+  });
+
+  return completedInternships.length > 0 && (
+    <span className="pro-badge">PRO</span>
+  );
+})()}
+
             <p style={{ margin: '0 0 0.25rem 0', color: 'var(--text-secondary)' }}>
               {profile.academicInfo.major} • {profile.academicInfo.university}
             </p>
@@ -1847,3 +1862,4 @@ const StudentProfile = ({ defaultTab = 'jobPreferences' }) => {
 };
 
 export default StudentProfile;
+

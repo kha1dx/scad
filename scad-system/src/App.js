@@ -36,6 +36,7 @@ function App() {
       </NotificationProvider>
     </AuthProvider>
   );
+  
 }
 
 export default App;

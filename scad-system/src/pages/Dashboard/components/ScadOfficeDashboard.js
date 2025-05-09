@@ -3,10 +3,29 @@ const initialAppointments = [];
 
 
 const ScadOfficeDashboard = () => {
+const [acceptedMessage, setAcceptedMessage] = useState('');
+const [confirmationMessages, setConfirmationMessages] = useState([
+  { text: "Your appointment was accepted by Ahmed (Pro Student)", type: "accepted" },
+  { text: "Your appointment was rejected by Noura (Pro Student)", type: "rejected" }
+]);
+
+
+  const [callActive, setCallActive] = useState(false);
+const [videoEnabled, setVideoEnabled] = useState(true);
+const [micMuted, setMicMuted] = useState(false);
+const [screenShared, setScreenShared] = useState(false);
+const [otherUserLeft, setOtherUserLeft] = useState(false);
+
+  const [callStatus, setCallStatus] = useState('idle'); // idle, accepted, rejected
+  
+    const [isCalling, setIsCalling] = useState(false);
+const [incomingCall, setIncomingCall] = useState({ from: 'Ahmed (Pro Student)', status: 'ringing' }); // simulate call
   const [isOtherUserOnline, setIsOtherUserOnline] = useState(true); // hardcoded for now
 
   const [notification, setNotification] = useState('');
-  const [appointments, setAppointments] = useState(initialAppointments);
+const [appointments, setAppointments] = useState([
+  { id: 301, from: 'SCAD Office', to: 'Ahmed (Pro Student)', status: 'accepted' }
+]);
 const [appointmentDetails, setAppointmentDetails] = useState({ date: '', reason: '' });
 const [showForm, setShowForm] = useState(false);
 const [incomingRequests, setIncomingRequests] = useState([
@@ -31,6 +50,24 @@ useEffect(() => {
   }
   
 }, [notification]);
+
+useEffect(() => {
+  const accepted = incomingRequests.find(req => req.status === 'accepted');
+  const rejected = incomingRequests.find(req => req.status === 'rejected');
+  if (accepted) {
+    setNotification(`You accepted an appointment with ${accepted.from}`);
+    const timer = setTimeout(() => setNotification(""), 3000);
+    return () => clearTimeout(timer);
+  }
+  else if (rejected) {
+    setNotification(`You rejected an appointment with ${rejected.from}`);
+    const timer = setTimeout(() => setNotification(""), 3000);
+    return () => clearTimeout(timer);
+  }
+}, [incomingRequests]); 
+
+
+
 
 
   return (
@@ -83,6 +120,27 @@ useEffect(() => {
     <li>📈 Most Frequent Companies: Amazon, Vodafone, Microsoft</li>
   </ul>
 </div>
+
+<div style={{ marginBottom: '20px' }}>
+  {confirmationMessages.map((msg, index) => (
+    <div
+      key={index}
+      style={{
+        backgroundColor: msg.type === 'accepted' ? '#d4edda' : '#f8d7da',
+        color: msg.type === 'accepted' ? '#155724' : '#721c24',
+        border: '1px solid',
+        borderColor: msg.type === 'accepted' ? '#c3e6cb' : '#f5c6cb',
+        padding: '10px',
+        borderRadius: '5px',
+        marginBottom: '10px'
+      }}
+    >
+      {msg.text}
+    </div>
+  ))}
+</div>
+
+
 <div style={{ marginTop: '30px' }}>
   <h3>Request a Video Call Appointment</h3>
 
@@ -127,36 +185,91 @@ useEffect(() => {
   </div>
 )}
 
+
+
 </div>
 <div className="appointment-requests">
   <h3>Appointment Requests from Pro Students</h3>
   {incomingRequests.length === 0 && <p>No appointment requests.</p>}
   {incomingRequests.map(req => (
     <div key={req.id} style={{ border: '1px solid gray', padding: '10px', marginBottom: '10px' }}>
-      <p><strong>From:</strong> {req.from}</p>
+      <p><strong>From:</strong> {req.from} {isOtherUserOnline ? "🟢 Online" : "⚪ Offline"}</p>
       <p><strong>Status:</strong> {req.status}</p>
       {req.status === 'pending' && (
         <>
+     
           <button onClick={() => respondToRequest(req.id, 'accepted')}>Accept</button>
           <button onClick={() => respondToRequest(req.id, 'rejected')} style={{ marginLeft: '10px' }}>Reject</button>
         </>
       )}
+         {req.status === 'accepted' && (
+  <button onClick={() => setIncomingCall(req)}>Start Call</button>
+)}
+
     </div>
   ))}
 </div>
-{notification && (
-  <div className="notification-banner">
-    <p>{notification}</p>
+
+
+{incomingCall && (
+  <div style={{ backgroundColor: '#f0f8ff', padding: '15px', marginTop: '20px', border: '2px solid #007bff' }}>
+    <h4>📞 Incoming Call</h4>
+    <p>From: {incomingCall.from}</p>
+    <button onClick={() => {
+  setCallActive(true);
+  setIncomingCall(null);
+}}>Accept</button>
+
+    <button onClick={() => {
+      alert('Call rejected.');
+      setIncomingCall(null);
+    }} style={{ marginLeft: '10px' }}>Reject</button>
+  </div>
+)}
+{callActive && (
+  <div style={{ marginTop: '20px', padding: '15px', border: '2px solid green' }}>
+    <h4>🎥 Video Call In Progress</h4>
+    <p>Status: {videoEnabled ? "📹 Video On" : "📵 Video Off"}, {micMuted ? "🔇 Muted" : "🎤 Mic On"}, {screenShared ? "🖥 Sharing Screen" : "🛑 Not Sharing"}</p>
+    
+    <button onClick={() => setVideoEnabled(prev => !prev)}>
+      {videoEnabled ? "Disable Video" : "Enable Video"}
+    </button>
+
+    <button onClick={() => setMicMuted(prev => !prev)} style={{ marginLeft: '10px' }}>
+      {micMuted ? "Unmute Mic" : "Mute Mic"}
+    </button>
+
+    <button onClick={() => setScreenShared(prev => !prev)} style={{ marginLeft: '10px' }}>
+      {screenShared ? "Stop Screen Share" : "Share Screen"}
+    </button>
+
+    <button onClick={() => setCallActive(false)} style={{ marginLeft: '10px', backgroundColor: 'red', color: 'white' }}>
+      Leave Call
+    </button>
+
+    <button onClick={() => setOtherUserLeft(true)} style={{ marginLeft: '10px' }}>
+      Simulate Other User Leaving
+    </button>
+
+    {otherUserLeft && (
+      <div style={{ marginTop: '10px', color: 'orange' }}>
+        ⚠️ The other participant has left the call.
+      </div>
+    )}
   </div>
 )}
 
-{incomingRequests.map((req) => (
-  <div key={req.id}>
-    <p>Appointment with: {req.from}</p>
-    <p>Status: {req.status}</p>
-    <p>{isOtherUserOnline ? "🟢 Online" : "⚪ Offline"}</p>
-  </div>
-))}
+<button
+  onClick={() =>
+    setIncomingCall({
+      from: 'Ahmed (Pro Student)',
+      time: new Date().toLocaleTimeString(),
+      status: 'ringing' 
+    })
+  }
+>
+  Simulate Incoming Call
+</button>
 
 
     </div>

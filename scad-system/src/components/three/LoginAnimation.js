@@ -1,8 +1,10 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 
 const AnimationContainer = ({ className }) => {
   const containerRef = useRef(null);
+  const audioRef = useRef(null);
+  const [isMuted, setIsMuted] = useState(false);
 
   useEffect(() => {
     // Check if Three.js is available
@@ -51,13 +53,38 @@ const AnimationContainer = ({ className }) => {
     
     particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
     
-    // Updated tech colors - blue shades
+    // Create a circular texture for particles
+    const particleTexture = new THREE.Texture();
+    
+    // Create a canvas to draw the circle
+    const canvas = document.createElement('canvas');
+    canvas.width = 64;
+    canvas.height = 64;
+    const context = canvas.getContext('2d');
+    
+    // Draw a white circle on the canvas
+    const centerX = canvas.width / 2;
+    const centerY = canvas.height / 2;
+    const radius = canvas.width / 2;
+    
+    context.beginPath();
+    context.arc(centerX, centerY, radius, 0, 2 * Math.PI, false);
+    context.fillStyle = 'white';
+    context.fill();
+    
+    // Update the texture with the canvas content
+    particleTexture.image = canvas;
+    particleTexture.needsUpdate = true;
+    
+    // Updated tech colors - blue shades with circular texture
     const particlesMaterial = new THREE.PointsMaterial({
       size: 0.03,
+      map: particleTexture,
       color: new THREE.Color('#4285F4'), // Google blue
       transparent: true,
       opacity: 0.8,
-      blending: THREE.AdditiveBlending
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
     });
     
     // Create particles
@@ -234,6 +261,45 @@ const AnimationContainer = ({ className }) => {
     };
   }, []);
   
+  const toggleMute = () => {
+    if (audioRef.current) {
+      audioRef.current.muted = !audioRef.current.muted;
+      setIsMuted(!isMuted);
+    }
+  };
+  
+  // Initialize audio when component mounts
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (audio) {
+      // Set volume
+      audio.volume = 0.3;
+      
+      // Try to play audio automatically
+      const playPromise = audio.play();
+      
+      if (playPromise !== undefined) {
+        playPromise.catch(error => {
+          console.error('Auto-play was prevented:', error);
+          
+          // If autoplay is blocked, set up a one-time event listener for user interaction
+          const handleUserInteraction = () => {
+            audio.play().catch(e => console.error('Play failed:', e));
+            document.removeEventListener('click', handleUserInteraction);
+          };
+          
+          document.addEventListener('click', handleUserInteraction);
+        });
+      }
+      
+      // Cleanup
+      return () => {
+        audio.pause();
+        audio.currentTime = 0;
+      };
+    }
+  }, []);
+
   return (
     <div 
       ref={containerRef} 
@@ -247,7 +313,36 @@ const AnimationContainer = ({ className }) => {
         zIndex: 0,
         background: 'linear-gradient(to bottom right, #121212, #1E1E1E)'
       }}
-    />
+    >
+      <audio
+        ref={audioRef}
+        src="/assets/audio/thriller-background.mp3"
+        loop
+        preload="auto"
+      />
+      <button
+        onClick={toggleMute}
+        style={{
+          position: 'absolute',
+          bottom: '20px',
+          right: '20px',
+          zIndex: 10,
+          background: 'rgba(0, 0, 0, 0.5)',
+          border: 'none',
+          borderRadius: '50%',
+          width: '40px',
+          height: '40px',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          cursor: 'pointer',
+          color: 'white',
+          fontSize: '20px'
+        }}
+      >
+        {isMuted ? '🔇' : '🔊'}
+      </button>
+    </div>
   );
 };
 

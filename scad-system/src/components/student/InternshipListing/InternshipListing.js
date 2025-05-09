@@ -24,12 +24,12 @@ const InternshipListing = () => {
       const mockData = [
         {
           id: 1,
-          title: 'Frontend Developer Intern',
-          company: 'Tech Solutions Inc.',
-          companyLogo: 'https://images.unsplash.com/photo-1560179707-f14e90ef3623?ixlib=rb-1.2.1&auto=format&fit=crop&w=300&q=80',
+          title: 'Software Engineering Intern',
+          company: 'TechCorp',
+          companyLogo: 'https://via.placeholder.com/60',
           location: 'Cairo, Egypt',
           industry: 'Technology',
-          description: 'Join our team to develop responsive user interfaces using React and implement API integrations for our customer management system.',
+          description: 'Join our dynamic team to develop cutting-edge web applications using React, Node.js, and MongoDB.',
           requirements: [
             'Currently pursuing a degree in Computer Science or related field',
             'Knowledge of JavaScript and modern web frameworks',
@@ -44,12 +44,12 @@ const InternshipListing = () => {
         },
         {
           id: 2,
-          title: 'Data Analyst Intern',
-          company: 'Data Insights Co.',
-          companyLogo: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?ixlib=rb-1.2.1&auto=format&fit=crop&w=300&q=80',
+          title: 'Data Science Intern',
+          company: 'AnalyticsPro',
+          companyLogo: 'https://via.placeholder.com/60',
           location: 'Alexandria, Egypt',
           industry: 'Technology',
-          description: 'Work with our data science team to analyze customer data, create visualizations, and develop insights for business decision-making.',
+          description: 'Help us analyze large datasets and build predictive models to derive business insights.',
           requirements: [
             'Currently pursuing a degree in Data Science, Statistics, or Computer Science',
             'Experience with Python, R, or similar data analysis tools',
@@ -64,38 +64,38 @@ const InternshipListing = () => {
         },
         {
           id: 3,
-          title: 'Mobile App Developer Intern',
-          company: 'App Innovators',
-          companyLogo: 'https://images.unsplash.com/photo-1572044162444-ad60f128bdea?ixlib=rb-1.2.1&auto=format&fit=crop&w=300&q=80',
-          location: 'Cairo, Egypt',
-          industry: 'Technology',
-          description: 'Develop mobile applications for iOS and Android platforms using Flutter and implement backend integrations.',
-          requirements: [
-            'Currently pursuing a degree in Computer Science or related field',
-            'Knowledge of Flutter, Dart, and mobile development',
-            'Strong problem-solving skills',
-            'Ability to work in a team environment'
-          ],
-          duration: '3 months',
-          paid: false,
-          deadline: '2025-05-20',
-          postedDate: '2025-04-05'
-        },
-        {
-          id: 4,
           title: 'Marketing Intern',
-          company: 'Global Marketing',
-          companyLogo: 'https://images.unsplash.com/photo-1542744173-8e7e53415bb0?ixlib=rb-1.2.1&auto=format&fit=crop&w=300&q=80',
-          location: 'Giza, Egypt',
+          company: 'BrandWave',
+          companyLogo: 'https://via.placeholder.com/60',
+          location: 'Cairo, Egypt',
           industry: 'Marketing',
-          description: 'Assist in developing marketing campaigns, social media content, and analyzing campaign performance metrics.',
+          description: 'Assist in developing and implementing marketing strategies for various clients.',
           requirements: [
             'Currently pursuing a degree in Marketing, Business, or Communications',
             'Creative mindset and excellent communication skills',
             'Knowledge of social media platforms and digital marketing trends',
             'Ability to work under pressure and meet deadlines'
           ],
-          duration: '4 months',
+          duration: '2 months',
+          paid: false,
+          deadline: '2025-05-20',
+          postedDate: '2025-04-05'
+        },
+        {
+          id: 4,
+          title: 'Finance Intern',
+          company: 'EcoFinance',
+          companyLogo: 'https://via.placeholder.com/60',
+          location: 'Giza, Egypt',
+          industry: 'Finance',
+          description: 'Gain practical experience in financial analysis, reporting, and budgeting.',
+          requirements: [
+            'Currently pursuing a degree in Finance, Accounting, or Business Administration',
+            'Strong analytical skills and attention to detail',
+            'Proficiency in Excel and financial software',
+            'Knowledge of basic accounting principles'
+          ],
+          duration: '6 months',
           paid: true,
           salary: 'EGP 4,500/month',
           deadline: '2025-06-10',
@@ -103,22 +103,22 @@ const InternshipListing = () => {
         },
         {
           id: 5,
-          title: 'Software Engineering Intern',
-          company: 'Software Solutions',
-          companyLogo: 'https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?ixlib=rb-1.2.1&auto=format&fit=crop&w=300&q=80',
+          title: 'Graphic Design Intern',
+          company: 'VisualWorks',
+          companyLogo: 'https://via.placeholder.com/60',
           location: 'Cairo, Egypt',
-          industry: 'Technology',
-          description: 'Work on backend development using Java Spring Boot, implement microservices, and develop RESTful APIs.',
+          industry: 'Design',
+          description: 'Create engaging visual content for digital and print media.',
           requirements: [
-            'Currently pursuing a degree in Computer Science or related field',
-            'Knowledge of Java, Spring Boot, and RESTful APIs',
-            'Strong problem-solving skills',
-            'Ability to work in a team environment'
+            'Currently pursuing a degree in Graphic Design, Visual Arts, or related field',
+            'Proficiency in Adobe Creative Suite (Photoshop, Illustrator, InDesign)',
+            'Strong portfolio showcasing design skills',
+            'Eye for detail and creativity'
           ],
-          duration: '6 months',
+          duration: '3 months',
           paid: true,
-          salary: 'EGP 5,500/month',
-          deadline: '2025-06-05',
+          salary: 'EGP 4,000/month',
+          deadline: '2025-05-30',
           postedDate: '2025-04-12'
         }
       ];

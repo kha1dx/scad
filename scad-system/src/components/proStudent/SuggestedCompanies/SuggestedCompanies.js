@@ -1,66 +1,88 @@
 import React, { useState, useEffect } from 'react';
-import styled from 'styled-components';
-import InternshipApplication from '../../student/InternshipApplication/InternshipApplication';
-import { companiesData } from '../../../data/mock/companies';
-import { 
-  CompanyCard, 
-  CompanyHeader, 
-  CompanyLogo, 
-  CompanyInfo, 
-  CompanyName, 
-  CompanyIndustry, 
-  CompanySize, 
-  CompanyBody, 
-  CompanyDescription, 
-  InterestTagsContainer, 
-  InterestTag, 
-  CompanyFooter, 
-  MatchPercentBadge 
-} from '../../../styles/components/CompanyCard';
-import { 
-  NotificationBar 
-} from '../../../styles/components/Notification';
-import { 
-  ModalOverlay as CompanyDetailsModal, 
-  ModalContent, 
-  CloseButton, 
-  ModalHeader, 
-  ModalSection, 
-  SectionTitle, 
-  ActionButtons 
-} from '../../../styles/components/Modal';
+
+// Mock data for suggested companies
+const mockSuggestedCompanies = [
+  {
+    id: 1,
+    name: "Tech Solutions Inc.",
+    industry: "Technology",
+    logo: "https://via.placeholder.com/60",
+    match: 95,
+    description: "A leading technology firm specializing in web and mobile applications.",
+    interests: ["Web Development", "Mobile Development", "UI/UX Design"],
+    recommendations: [
+      { studentName: "Ali Hassan", comment: "Great mentorship program for interns!", rating: 4.8 },
+      { studentName: "Nada Ibrahim", comment: "Challenging projects and supportive team.", rating: 4.5 }
+    ]
+  },
+  {
+    id: 2,
+    name: "AnalyticsPro",
+    industry: "Data Analytics",
+    logo: "https://via.placeholder.com/60",
+    match: 88,
+    description: "Data analytics company providing insights for businesses across various sectors.",
+    interests: ["Data Analysis", "Machine Learning", "Business Intelligence"],
+    recommendations: [
+      { studentName: "Omar Ahmed", comment: "Learned advanced data visualization techniques.", rating: 4.6 }
+    ]
+  },
+  {
+    id: 3,
+    name: "BrandWave",
+    industry: "Marketing",
+    logo: "https://via.placeholder.com/60",
+    match: 82,
+    description: "Creative marketing agency working with local and international brands.",
+    interests: ["Marketing", "Social Media", "Content Creation"],
+    recommendations: [
+      { studentName: "Layla Mahmoud", comment: "Hands-on experience with real client projects.", rating: 4.7 }
+    ]
+  },
+  {
+    id: 4,
+    name: "EcoFinance",
+    industry: "Finance",
+    logo: "https://via.placeholder.com/60",
+    match: 78,
+    description: "Financial services company with a focus on sustainable investments.",
+    interests: ["Finance", "Banking", "Investment Analysis"],
+    recommendations: [
+      { studentName: "Yasmine Khalid", comment: "Excellent learning environment for finance students.", rating: 4.3 }
+    ]
+  },
+  {
+    id: 5,
+    name: "VisualWorks",
+    industry: "Design",
+    logo: "https://via.placeholder.com/60",
+    match: 75,
+    description: "Creative design studio working on branding and graphic design projects.",
+    interests: ["Graphic Design", "UI/UX Design", "Branding"],
+    recommendations: [
+      { studentName: "Mohamed Farid", comment: "Creative freedom and professional guidance.", rating: 4.9 }
+    ]
+  }
+];
 
 const SuggestedCompanies = () => {
   const [companies, setCompanies] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedCompany, setSelectedCompany] = useState(null);
   const [filterIndustry, setFilterIndustry] = useState('');
-  const [matchFilter, setMatchFilter] = useState('all');
-  const [savedCompanies, setSavedCompanies] = useState([]);
-  const [showNotification, setShowNotification] = useState(false);
-  const [notificationMessage, setNotificationMessage] = useState('');
-  const [notificationType, setNotificationType] = useState('success');
-  const [showApplicationModal, setShowApplicationModal] = useState(false);
 
   useEffect(() => {
     // Simulate API call
     setTimeout(() => {
-      setCompanies(companiesData);
+      setCompanies(mockSuggestedCompanies);
       setLoading(false);
     }, 800);
   }, []);
 
-  // Filter companies based on industry and match percentage
-  const filteredCompanies = companies.filter(company => {
-    const industryMatch = filterIndustry === '' || company.industry === filterIndustry;
-    const matchPercentMatch = 
-      matchFilter === 'all' || 
-      (matchFilter === 'high' && company.match >= 90) ||
-      (matchFilter === 'medium' && company.match >= 80 && company.match < 90) ||
-      (matchFilter === 'low' && company.match < 80);
-    
-    return industryMatch && matchPercentMatch;
-  });
+  // Filter companies based on industry
+  const filteredCompanies = companies.filter(company => 
+    filterIndustry === '' || company.industry === filterIndustry
+  );
 
   // Get unique industries
   const industries = [...new Set(companies.map(company => company.industry))];
@@ -75,546 +97,348 @@ const SuggestedCompanies = () => {
     setSelectedCompany(null);
   };
 
-  // Show notification
-  const showNotificationMessage = (message, type = 'success') => {
-    setNotificationMessage(message);
-    setNotificationType(type);
-    setShowNotification(true);
-    
-    // Hide notification after 3 seconds
-    setTimeout(() => {
-      setShowNotification(false);
-    }, 3000);
-  };
-
-  // Handle saving a company to favorites
-  const handleSaveCompany = (company) => {
-    const isSaved = savedCompanies.some(saved => saved.id === company.id);
-    
-    if (!isSaved) {
-      setSavedCompanies([...savedCompanies, company]);
-      showNotificationMessage(`${company.name} has been saved to your favorites`);
-    } else {
-      setSavedCompanies(savedCompanies.filter(saved => saved.id !== company.id));
-      showNotificationMessage(`${company.name} has been removed from your favorites`, 'info');
-    }
-  };
-
-  // Handle applying to an internship
-  const handleApplyToInternship = (company) => {
-    setShowApplicationModal(true);
-  };
-
-  // Close application modal
-  const closeApplicationModal = () => {
-    setShowApplicationModal(false);
-    closeCompanyDetails();
-  };
-
-  // Check if a company is saved
-  const isCompanySaved = (companyId) => {
-    return savedCompanies.some(company => company.id === companyId);
-  };
-
   return (
-    <PageContainer>
-      <PageHeader>
-        <HeaderContent>
-          <h1>Suggested Companies</h1>
-          <p>Based on your profile, skills, and career interests</p>
-        </HeaderContent>
-      </PageHeader>
+    <div className="suggested-companies">
+      <div className="header">
+        <h2>Suggested Companies</h2>
+        <p>Based on your job interests, industry preferences, and recommendations from past interns</p>
+      </div>
 
-      <FilterSection>
-        <FilterCard>
-          <FilterHeader>
-            <h3>Filter Companies</h3>
-            {(filterIndustry !== '' || matchFilter !== 'all') && (
-              <ClearButton onClick={() => {
-                setFilterIndustry('');
-                setMatchFilter('all');
-              }}>
-                Clear Filters
-              </ClearButton>
-            )}
-          </FilterHeader>
-          
-          <FilterGroup>
-            <FilterLabel>Industry</FilterLabel>
-            <FilterSelect 
-              value={filterIndustry} 
-              onChange={(e) => setFilterIndustry(e.target.value)}
-            >
-              <option value="">All Industries</option>
-              {industries.map((industry, index) => (
-                <option key={index} value={industry}>{industry}</option>
-              ))}
-            </FilterSelect>
-          </FilterGroup>
-          
-          <FilterGroup>
-            <FilterLabel>Match Percentage</FilterLabel>
-            <FilterSelect 
-              value={matchFilter} 
-              onChange={(e) => setMatchFilter(e.target.value)}
-            >
-              <option value="all">All Matches</option>
-              <option value="high">High Match (90%+)</option>
-              <option value="medium">Medium Match (80-89%)</option>
-              <option value="low">Low Match (Below 80%)</option>
-            </FilterSelect>
-          </FilterGroup>
-        </FilterCard>
-      </FilterSection>
+      <div className="filters card" style={{ marginBottom: '1.5rem', padding: '1.5rem' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
+          <h3 style={{ margin: 0 }}>Filter Companies</h3>
+          <button 
+            onClick={() => setFilterIndustry('')}
+            className="btn-secondary"
+            style={{ padding: '0.25rem 0.75rem' }}
+          >
+            Clear Filter
+          </button>
+        </div>
+        
+        <div>
+          <label htmlFor="industry">Industry</label>
+          <select 
+            id="industry" 
+            value={filterIndustry}
+            onChange={(e) => setFilterIndustry(e.target.value)}
+          >
+            <option value="">All Industries</option>
+            {industries.map(industry => (
+              <option key={industry} value={industry}>{industry}</option>
+            ))}
+          </select>
+        </div>
+      </div>
 
       {loading ? (
-        <LoadingContainer>
-          <LoadingSpinner />
-          <p>Loading suggested companies...</p>
-        </LoadingContainer>
+        <div style={{ textAlign: 'center', padding: '2rem' }}>
+          <p>Loading recommended companies...</p>
+        </div>
       ) : (
-        <CompaniesContainer>
-          {filteredCompanies.length > 0 ? (
-            filteredCompanies.map(company => (
-              <CompanyCard key={company.id} matchPercentage={company.match}>
-                <CompanyHeader>
-                  <CompanyLogo src={company.logo} alt={`${company.name} logo`} />
-                  <CompanyInfo>
-                    <CompanyName>{company.name}</CompanyName>
-                    <CompanyIndustry>{company.industry}</CompanyIndustry>
-                    <CompanySize>
-                      {company.size} • {company.interests && company.interests.length} matching interests
-                    </CompanySize>
-                  </CompanyInfo>
-                  <MatchPercentBadge matchPercentage={company.match}>
-                    {company.match}% Match
-                  </MatchPercentBadge>
-                </CompanyHeader>
-                
-                <CompanyBody>
-                  <CompanyDescription>{company.description}</CompanyDescription>
-                  
-                  <InterestTagsContainer>
-                    {company.interests && company.interests.slice(0, 3).map((interest, index) => (
-                      <InterestTag key={index}>{interest}</InterestTag>
-                    ))}
-                  </InterestTagsContainer>
-                </CompanyBody>
-                
-                <CompanyFooter>
-                  <ViewDetailsButton onClick={() => handleViewCompany(company)}>
-                    View Details
-                  </ViewDetailsButton>
-                  <SaveButton 
-                    onClick={() => handleSaveCompany(company)}
-                    saved={isCompanySaved(company.id)}
-                  >
-                    <SaveIcon>{isCompanySaved(company.id) ? '♥' : '♡'}</SaveIcon> 
-                    {isCompanySaved(company.id) ? 'Saved' : 'Save'}
-                  </SaveButton>
-                </CompanyFooter>
-              </CompanyCard>
-            ))
+        <div className="companies-list">
+          {filteredCompanies.length === 0 ? (
+            <div className="card" style={{ textAlign: 'center', padding: '2rem' }}>
+              <p>No companies match your filter criteria.</p>
+              <button 
+                onClick={() => setFilterIndustry('')}
+                className="btn-primary"
+                style={{ marginTop: '1rem' }}
+              >
+                View All Companies
+              </button>
+            </div>
           ) : (
-            <NoResultsContainer>
-              <NoResultsIcon>🔍</NoResultsIcon>
-              <h3>No companies match your filter criteria</h3>
-              <p>Try adjusting your filters or view all available companies</p>
-              <ResetButton onClick={() => {
-                setFilterIndustry('');
-                setMatchFilter('all');
-              }}>
-                Reset Filters
-              </ResetButton>
-            </NoResultsContainer>
+            filteredCompanies.map(company => (
+              <div 
+                key={company.id} 
+                className="card"
+                style={{ 
+                  marginBottom: '1.5rem', 
+                  padding: '1.5rem',
+                  position: 'relative',
+                  borderLeft: `4px solid ${company.match > 90 ? 'var(--success-color)' : 'var(--primary-color)'}`
+                }}
+              >
+                <div style={{ 
+                  position: 'absolute', 
+                  top: '15px', 
+                  right: '15px',
+                  backgroundColor: company.match > 90 ? 'var(--success-color)' : 'var(--primary-color)',
+                  color: 'white',
+                  padding: '0.25rem 0.75rem',
+                  borderRadius: '9999px',
+                  fontSize: '0.875rem',
+                  fontWeight: 'bold'
+                }}>
+                  {company.match}% Match
+                </div>
+                
+                <div style={{ display: 'flex', gap: '1.5rem', marginBottom: '1rem' }}>
+                  <div style={{ flexShrink: 0 }}>
+                    <img 
+                      src={company.logo} 
+                      alt={`${company.name} logo`} 
+                      style={{ width: '80px', height: '80px', borderRadius: '8px' }}
+                    />
+                  </div>
+                  <div>
+                    <h3 style={{ margin: '0 0 0.5rem 0' }}>{company.name}</h3>
+                    <p style={{ 
+                      margin: '0 0 0.5rem 0',
+                      display: 'inline-block',
+                      backgroundColor: 'var(--light-color)', 
+                      padding: '0.15rem 0.5rem', 
+                      borderRadius: '4px',
+                      fontSize: '0.875rem'
+                    }}>
+                      {company.industry}
+                    </p>
+                    <p style={{ margin: '0.5rem 0 0 0' }}>{company.description}</p>
+                  </div>
+                </div>
+                
+                <div style={{ marginBottom: '1rem' }}>
+                  <h4 style={{ margin: '0 0 0.5rem 0', fontSize: '1rem' }}>Matches Your Interests:</h4>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
+                    {company.interests.map((interest, index) => (
+                      <span 
+                        key={index}
+                        style={{
+                          backgroundColor: 'var(--light-color)',
+                          padding: '0.25rem 0.5rem',
+                          borderRadius: '4px',
+                          fontSize: '0.875rem'
+                        }}
+                      >
+                        {interest}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+                
+                {company.recommendations.length > 0 && (
+                  <div style={{ marginBottom: '1rem' }}>
+                    <h4 style={{ margin: '0 0 0.5rem 0', fontSize: '1rem' }}>Intern Recommendations:</h4>
+                    <div style={{ 
+                      padding: '0.75rem',
+                      backgroundColor: 'rgba(var(--primary-rgb), 0.05)',
+                      borderRadius: '4px'
+                    }}>
+                      <div style={{ 
+                        display: 'flex', 
+                        justifyContent: 'space-between', 
+                        alignItems: 'center', 
+                        marginBottom: '0.25rem' 
+                      }}>
+                        <p style={{ margin: 0, fontWeight: 'bold' }}>
+                          {company.recommendations[0].studentName}
+                        </p>
+                        <div style={{ 
+                          color: '#f8c51b', 
+                          fontWeight: 'bold',
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '0.25rem'
+                        }}>
+                          {company.recommendations[0].rating}
+                          <span>★</span>
+                        </div>
+                      </div>
+                      <p style={{ margin: 0, fontSize: '0.9rem', fontStyle: 'italic' }}>
+                        "{company.recommendations[0].comment}"
+                      </p>
+                    </div>
+                    {company.recommendations.length > 1 && (
+                      <button 
+                        onClick={() => handleViewCompany(company)}
+                        style={{ 
+                          backgroundColor: 'transparent',
+                          border: 'none',
+                          color: 'var(--primary-color)',
+                          padding: 0,
+                          margin: '0.5rem 0 0 0',
+                          cursor: 'pointer',
+                          fontSize: '0.9rem',
+                          textAlign: 'left'
+                        }}
+                      >
+                        +{company.recommendations.length - 1} more recommendations
+                      </button>
+                    )}
+                  </div>
+                )}
+                
+                <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+                  <button 
+                    onClick={() => handleViewCompany(company)}
+                    className="btn-primary"
+                  >
+                    View Details
+                  </button>
+                </div>
+              </div>
+            ))
           )}
-        </CompaniesContainer>
+        </div>
       )}
 
-      {selectedCompany && !showApplicationModal && (
-        <CompanyDetailsModal>
-          <ModalContent>
-            <CloseButton onClick={closeCompanyDetails}>&times;</CloseButton>
-            
-            <ModalHeader>
-              <CompanyLogoLarge src={selectedCompany.logo} alt={`${selectedCompany.name} logo`} />
-              <ModalCompanyInfo>
-                <h2>{selectedCompany.name}</h2>
-                <DetailsContainer>
-                  <DetailItem>
-                    <DetailLabel>Industry:</DetailLabel>
-                    <DetailValue>{selectedCompany.industry}</DetailValue>
-                  </DetailItem>
-                  <DetailItem>
-                    <DetailLabel>Size:</DetailLabel>
-                    <DetailValue>{selectedCompany.size}</DetailValue>
-                  </DetailItem>
-                  <DetailItem>
-                    <DetailLabel>Match:</DetailLabel>
-                    <DetailValue>
-                      <MatchPercentBadge matchPercentage={selectedCompany.match}>
-                        {selectedCompany.match}%
-                      </MatchPercentBadge>
-                    </DetailValue>
-                  </DetailItem>
-                </DetailsContainer>
-              </ModalCompanyInfo>
-            </ModalHeader>
-            
-            <ModalSection>
-              <SectionTitle>About</SectionTitle>
-              <p>{selectedCompany.description}</p>
-            </ModalSection>
-            
-            <ModalSection>
-              <SectionTitle>Areas of Interest</SectionTitle>
-              <InterestTagsContainer>
-                {selectedCompany.interests && selectedCompany.interests.map((interest, index) => (
-                  <InterestTag key={index}>{interest}</InterestTag>
-                ))}
-              </InterestTagsContainer>
-              {(!selectedCompany.interests || selectedCompany.interests.length === 0) && (
-                <p>No specific areas of interest listed for this company.</p>
-              )}
-            </ModalSection>
-            
-            <ModalSection>
-              <SectionTitle>Student Recommendations</SectionTitle>
-              {selectedCompany.recommendations && selectedCompany.recommendations.map((rec, index) => (
-                <RecommendationItem key={index}>
-                  <RecommendationHeader>
-                    <RecommendationName>{rec.studentName}</RecommendationName>
-                    <RatingContainer>
-                      {Array(5).fill().map((_, i) => (
-                        <Star key={i} filled={i < Math.floor(rec.rating)}>★</Star>
-                      ))}
-                      <RatingText>{rec.rating.toFixed(1)}</RatingText>
-                    </RatingContainer>
-                  </RecommendationHeader>
-                  <RecommendationText>"{rec.comment}"</RecommendationText>
-                </RecommendationItem>
-              ))}
-              {(!selectedCompany.recommendations || selectedCompany.recommendations.length === 0) && (
-                <p>No student recommendations available for this company yet.</p>
-              )}
-            </ModalSection>
-            
-            <ActionButtons>
-              <PrimaryButton onClick={() => handleApplyToInternship(selectedCompany)}>
-                Apply for Internship
-              </PrimaryButton>
-              <SecondaryButton 
-                onClick={() => handleSaveCompany(selectedCompany)}
-                saved={isCompanySaved(selectedCompany.id)}
+      {/* Company Details Modal */}
+      {selectedCompany && (
+        <div style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          backgroundColor: 'rgba(0, 0, 0, 0.5)',
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center',
+          zIndex: 1000
+        }}>
+          <div style={{
+            backgroundColor: 'white',
+            borderRadius: '8px',
+            padding: '2rem',
+            maxWidth: '800px',
+            width: '90%',
+            maxHeight: '90vh',
+            overflow: 'auto'
+          }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '1.5rem' }}>
+              <div style={{ display: 'flex', gap: '1.5rem', alignItems: 'center' }}>
+                <img 
+                  src={selectedCompany.logo} 
+                  alt={`${selectedCompany.name} logo`} 
+                  style={{ width: '100px', height: '100px', borderRadius: '8px' }}
+                />
+                <div>
+                  <h2 style={{ margin: '0 0 0.5rem 0' }}>{selectedCompany.name}</h2>
+                  <p style={{ 
+                    margin: '0',
+                    display: 'inline-block',
+                    backgroundColor: 'var(--light-color)', 
+                    padding: '0.15rem 0.5rem', 
+                    borderRadius: '4px',
+                    fontSize: '0.875rem'
+                  }}>
+                    {selectedCompany.industry}
+                  </p>
+                  <div style={{ 
+                    marginTop: '0.75rem',
+                    backgroundColor: selectedCompany.match > 90 ? 'var(--success-color)' : 'var(--primary-color)',
+                    color: 'white',
+                    padding: '0.25rem 0.75rem',
+                    borderRadius: '4px',
+                    display: 'inline-block',
+                    fontSize: '0.875rem',
+                    fontWeight: 'bold'
+                  }}>
+                    {selectedCompany.match}% Match with your profile
+                  </div>
+                </div>
+              </div>
+              <button 
+                onClick={closeCompanyDetails}
+                style={{ 
+                  backgroundColor: 'transparent', 
+                  color: 'var(--text-primary)',
+                  fontSize: '1.5rem',
+                  border: 'none',
+                  cursor: 'pointer'
+                }}
               >
-                {isCompanySaved(selectedCompany.id) ? 'Remove from Favorites' : 'Save to Favorites'}
-              </SecondaryButton>
-            </ActionButtons>
-          </ModalContent>
-        </CompanyDetailsModal>
+                &times;
+              </button>
+            </div>
+            
+            <div className="card" style={{ marginBottom: '1.5rem' }}>
+              <h3>About the Company</h3>
+              <p>{selectedCompany.description}</p>
+            </div>
+            
+            <div className="card" style={{ marginBottom: '1.5rem' }}>
+              <h3>Why This Matches Your Interests</h3>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '1rem' }}>
+                {selectedCompany.interests.map((interest, index) => (
+                  <span 
+                    key={index}
+                    style={{
+                      backgroundColor: 'var(--primary-bg-color)',
+                      color: 'var(--primary-color)',
+                      padding: '0.25rem 0.75rem',
+                      borderRadius: '9999px',
+                      fontSize: '0.95rem',
+                      fontWeight: '500'
+                    }}
+                  >
+                    {interest}
+                  </span>
+                ))}
+              </div>
+              <p>These areas align with your profile's indicated interests and skill set.</p>
+            </div>
+            
+            <div className="card" style={{ marginBottom: '1.5rem' }}>
+              <h3>Intern Recommendations</h3>
+              {selectedCompany.recommendations.map((rec, index) => (
+                <div 
+                  key={index}
+                  style={{ 
+                    padding: '1rem',
+                    backgroundColor: index % 2 === 0 ? 'rgba(var(--primary-rgb), 0.05)' : 'transparent',
+                    borderRadius: '4px',
+                    marginBottom: index < selectedCompany.recommendations.length - 1 ? '1rem' : 0
+                  }}
+                >
+                  <div style={{ 
+                    display: 'flex', 
+                    justifyContent: 'space-between', 
+                    alignItems: 'center', 
+                    marginBottom: '0.5rem' 
+                  }}>
+                    <p style={{ margin: 0, fontWeight: 'bold', fontSize: '1rem' }}>
+                      {rec.studentName}
+                    </p>
+                    <div style={{ 
+                      color: '#f8c51b', 
+                      fontWeight: 'bold',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '0.25rem'
+                    }}>
+                      {rec.rating}
+                      <span>★</span>
+                    </div>
+                  </div>
+                  <p style={{ margin: 0, fontSize: '1rem', fontStyle: 'italic' }}>
+                    "{rec.comment}"
+                  </p>
+                </div>
+              ))}
+            </div>
+            
+            <div style={{ display: 'flex', justifyContent: 'center', gap: '1rem' }}>
+              <a 
+                href={`/internships?company=${selectedCompany.name}`} 
+                className="btn-primary"
+                style={{ textDecoration: 'none' }}
+              >
+                View Open Internships
+              </a>
+              <button 
+                onClick={closeCompanyDetails}
+                className="btn-secondary"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
       )}
-      
-      {/* Application Modal */}
-      {showApplicationModal && selectedCompany && (
-        <CompanyDetailsModal>
-          <ModalContent style={{ maxWidth: '850px', maxHeight: '90vh', overflow: 'auto' }}>
-            <InternshipApplication 
-              internship={{
-                title: `${selectedCompany.industry} Intern`,
-                company: selectedCompany.name,
-                logo: selectedCompany.logo,
-                location: selectedCompany.location || 'Not specified',
-                paid: true,
-                salary: 'Competitive'
-              }}
-              onClose={closeApplicationModal}
-              onSubmit={() => {
-                closeApplicationModal();
-                showNotificationMessage(`Application submitted to ${selectedCompany.name}`);
-              }}
-            />
-          </ModalContent>
-        </CompanyDetailsModal>
-      )}
-      
-      {showNotification && (
-        <NotificationBar type={notificationType}>
-          {notificationMessage}
-        </NotificationBar>
-      )}
-    </PageContainer>
+    </div>
   );
 };
-
-// Styled Components
-const PageContainer = styled.div`
-  max-width: 1200px;
-  margin: 40px auto;
-  padding: 20px;
-  background-color: #fff;
-  border-radius: 10px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-`;
-
-const PageHeader = styled.div`
-  background-color: #f7f7f7;
-  padding: 20px;
-  border-bottom: 1px solid #ddd;
-`;
-
-const HeaderContent = styled.div`
-  max-width: 800px;
-  margin: 0 auto;
-  text-align: center;
-`;
-
-const FilterSection = styled.div`
-  margin-top: 20px;
-`;
-
-const FilterCard = styled.div`
-  background-color: #fff;
-  padding: 20px;
-  border: 1px solid #ddd;
-  border-radius: 10px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-`;
-
-const FilterHeader = styled.div`
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 20px;
-`;
-
-const ClearButton = styled.button`
-  background-color: #fff;
-  border: none;
-  padding: 10px 20px;
-  font-size: 16px;
-  cursor: pointer;
-`;
-
-const FilterGroup = styled.div`
-  margin-bottom: 20px;
-`;
-
-const FilterLabel = styled.label`
-  display: block;
-  margin-bottom: 10px;
-  font-weight: bold;
-`;
-
-const FilterSelect = styled.select`
-  width: 100%;
-  padding: 10px;
-  font-size: 16px;
-  border: 1px solid #ccc;
-  border-radius: 5px;
-`;
-
-const LoadingContainer = styled.div`
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 40px;
-`;
-
-const LoadingSpinner = styled.div`
-  border: 8px solid rgba(0, 0, 0, 0.1);
-  border-top: 8px solid #3498db;
-  border-radius: 50%;
-  width: 60px;
-  height: 60px;
-  animation: spin 2s linear infinite;
-  
-  @keyframes spin {
-    0% {
-      transform: rotate(0deg);
-    }
-    100% {
-      transform: rotate(360deg);
-    }
-  }
-`;
-
-const CompaniesContainer = styled.div`
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 20px;
-  margin-top: 20px;
-`;
-
-const ViewDetailsButton = styled.button`
-  background-color: #2196f3;
-  color: white;
-  border: none;
-  border-radius: 4px;
-  padding: 8px 16px;
-  font-size: 14px;
-  cursor: pointer;
-  transition: background-color 0.3s;
-  
-  &:hover {
-    background-color: #0d8bf2;
-  }
-`;
-
-const SaveButton = styled.button`
-  background-color: ${props => props.saved ? '#e3f2fd' : 'white'};
-  color: #2196f3;
-  border: 1px solid #2196f3;
-  border-radius: 4px;
-  padding: 8px 16px;
-  font-size: 14px;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  
-  &:hover {
-    background-color: #e3f2fd;
-  }
-`;
-
-const SaveIcon = styled.span`
-  margin-right: 4px;
-`;
-
-const NoResultsContainer = styled.div`
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 40px;
-`;
-
-const NoResultsIcon = styled.span`
-  font-size: 48px;
-  margin-bottom: 16px;
-`;
-
-const ResetButton = styled.button`
-  background-color: #2196f3;
-  color: white;
-  border: none;
-  border-radius: 4px;
-  padding: 8px 16px;
-  font-size: 14px;
-  cursor: pointer;
-  transition: background-color 0.2s ease;
-  
-  &:hover {
-    background-color: #1976d2;
-  }
-`;
-
-const ModalCompanyInfo = styled.div`
-  flex: 1;
-  margin-left: 20px;
-`;
-
-const RecommendationItem = styled.div`
-  background-color: #f5f5f5;
-  border-radius: 8px;
-  padding: 16px;
-  margin-bottom: 12px;
-`;
-
-const RecommendationName = styled.span`
-  font-weight: bold;
-  color: #333;
-`;
-
-const RatingContainer = styled.div`
-  display: flex;
-  align-items: center;
-`;
-
-const RatingText = styled.span`
-  font-weight: bold;
-  color: #ffc107;
-  margin-left: 4px;
-`;
-
-const RecommendationText = styled.p`
-  font-style: italic;
-  color: #666;
-  margin: 0;
-`;
-
-const CompanyLogoLarge = styled.img`
-  width: 100px;
-  height: 100px;
-  border-radius: 50%;
-  object-fit: cover;
-  border: 3px solid #fff;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-`;
-
-const DetailsContainer = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-top: 12px;
-`;
-
-const DetailItem = styled.div`
-  display: flex;
-  align-items: center;
-`;
-
-const DetailLabel = styled.span`
-  font-weight: 600;
-  color: #666;
-  width: 80px;
-`;
-
-const DetailValue = styled.span`
-  color: #333;
-`;
-
-const RecommendationHeader = styled.div`
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 8px;
-`;
-
-const Star = styled.span`
-  color: ${props => props.filled ? '#ffc107' : '#e0e0e0'};
-  margin-right: 2px;
-`;
-
-const PrimaryButton = styled.button`
-  background-color: #4285F4;
-  color: white;
-  border: none;
-  border-radius: 4px;
-  padding: 10px 20px;
-  font-size: 16px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: background-color 0.2s ease;
-  
-  &:hover {
-    background-color: #3367d6;
-  }
-`;
-
-const SecondaryButton = styled.button`
-  background-color: ${props => props.saved ? '#e8f0fe' : 'white'};
-  color: #4285F4;
-  border: 1px solid #4285F4;
-  border-radius: 4px;
-  padding: 10px 20px;
-  font-size: 16px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  
-  &:hover {
-    background-color: #e8f0fe;
-  }
-`;
 
 export default SuggestedCompanies;

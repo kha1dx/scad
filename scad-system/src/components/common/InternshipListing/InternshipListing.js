@@ -7,7 +7,7 @@ const mockInternships = [
   {
     id: 1,
     company: "Tech Solutions Inc.",
-    logo: "https://images.unsplash.com/photo-1560179707-f14e90ef3623?ixlib=rb-1.2.1&auto=format&fit=crop&w=300&q=80",
+    companyLogo: "https://via.placeholder.com/50",
     title: "Frontend Developer Intern",
     industry: "Technology",
     duration: "3 months",
@@ -20,7 +20,7 @@ const mockInternships = [
   {
     id: 2,
     company: "Financial Experts Corp",
-    logo: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?ixlib=rb-1.2.1&auto=format&fit=crop&w=300&q=80",
+    companyLogo: "https://via.placeholder.com/50",
     title: "Financial Analyst Intern",
     industry: "Finance",
     duration: "6 months",
@@ -33,7 +33,7 @@ const mockInternships = [
   {
     id: 3,
     company: "Green Health",
-    logo:'https://images.unsplash.com/photo-1572044162444-ad60f128bdea?ixlib=rb-1.2.1&auto=format&fit=crop&w=300&q=80',
+    companyLogo: "https://via.placeholder.com/50",
     title: "Healthcare Administration Intern",
     industry: "Healthcare",
     duration: "4 months",
@@ -46,7 +46,7 @@ const mockInternships = [
   {
     id: 4,
     company: "Global Education",
-    logo: "https://images.unsplash.com/photo-1542744173-8e7e53415bb0?ixlib=rb-1.2.1&auto=format&fit=crop&w=300&q=80",
+    companyLogo: "https://via.placeholder.com/50",
     title: "Education Research Intern",
     industry: "Education",
     duration: "3 months",
@@ -59,7 +59,7 @@ const mockInternships = [
   {
     id: 5,
     company: "Tech Solutions Inc.",
-    logo:'https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?ixlib=rb-1.2.1&auto=format&fit=crop&w=300&q=80',
+    companyLogo: "https://via.placeholder.com/50",
     title: "Backend Developer Intern",
     industry: "Technology",
     duration: "4 months",
@@ -219,9 +219,9 @@ const InternshipListing = () => {
               <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
                 <div style={{ flexShrink: 0 }}>
                   <img 
-                    src={internship.logo || internship.companyLogo} 
+                    src={internship.companyLogo} 
                     alt={`${internship.company} logo`} 
-                    style={{ width: '50px', height: '50px', borderRadius: '4px', objectFit: 'contain', backgroundColor: '#f5f5f5' }}
+                    style={{ width: '50px', height: '50px', borderRadius: '4px' }}
                   />
                 </div>
                 <div style={{ flex: 1 }}>
@@ -279,9 +279,9 @@ const InternshipListing = () => {
             
             <div style={{ display: 'flex', gap: '1rem', alignItems: 'center', marginBottom: '1rem' }}>
               <img 
-                src={selectedInternship.logo || selectedInternship.companyLogo} 
+                src={selectedInternship.companyLogo} 
                 alt={`${selectedInternship.company} logo`} 
-                style={{ width: '80px', height: '80px', borderRadius: '4px', objectFit: 'contain', backgroundColor: '#f5f5f5' }}
+                style={{ width: '80px', height: '80px', borderRadius: '4px' }}
               />
               <div>
                 <h3>{selectedInternship.company}</h3>

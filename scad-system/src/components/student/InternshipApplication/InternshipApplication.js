@@ -1,6 +1,14 @@
 import React, { useState } from 'react';
+import styled from 'styled-components';
 
-const InternshipApplication = ({ internship, onClose }) => {
+const ApplicationContainer = styled.div`
+  width: 100%;
+  max-width: 100%;
+  position: relative;
+  padding: 10px;
+`;
+
+const InternshipApplication = ({ internship, onClose, onSubmit }) => {
   const [formData, setFormData] = useState({
     coverLetter: '',
     availability: '',
@@ -92,6 +100,11 @@ const InternshipApplication = ({ internship, onClose }) => {
         
         // In a real application, you would submit the form data and documents to your backend
         console.log('Form submitted:', { formData, documents });
+        
+        // Call onSubmit if provided
+        if (onSubmit) {
+          onSubmit();
+        }
       }, 1500);
     }
   };
@@ -108,7 +121,7 @@ const InternshipApplication = ({ internship, onClose }) => {
   };
   
   return (
-    <div className="internship-application">
+    <ApplicationContainer className="internship-application">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
         <h2>Apply for {internship.title}</h2>
         <button 
@@ -143,9 +156,9 @@ const InternshipApplication = ({ internship, onClose }) => {
             <h3>Company & Internship Details</h3>
             <div style={{ display: 'flex', gap: '1rem', alignItems: 'center', marginBottom: '1rem' }}>
               <img 
-                src={internship.companyLogo} 
+                src={internship.logo} 
                 alt={`${internship.company} logo`} 
-                style={{ width: '60px', height: '60px', borderRadius: '4px' }}
+                style={{ width: '60px', height: '60px', borderRadius: '4px', objectFit: 'contain', backgroundColor: '#f5f5f5' }}
               />
               <div>
                 <h4 style={{ margin: '0 0 0.25rem 0' }}>{internship.company}</h4>
@@ -420,7 +433,7 @@ const InternshipApplication = ({ internship, onClose }) => {
           </div>
         </form>
       )}
-    </div>
+    </ApplicationContainer>
   );
 };
 

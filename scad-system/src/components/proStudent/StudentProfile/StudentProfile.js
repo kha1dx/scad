@@ -9,15 +9,18 @@ const mockStudentProfile = {
     phoneNumber: "+20 100 123 4567",
     dateOfBirth: "1999-05-15",
     gender: "Male",
-    profileImage: "https://via.placeholder.com/150"
+    profileImage: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?ixlib=rb-1.2.1&auto=format&fit=crop&w=300&q=80"
   },
   academicInfo: {
-    university: "Cairo University",
-    faculty: "Faculty of Engineering",
-    major: "Computer Engineering",
+    university: "German University in Cairo",
+    faculty: "Faculty of Media Engineering and Technology",
+    major: "Computer Science and Engineering",
+    minors: ["Data Science", "Business Administration"],
+    concentrations: ["Software Systems", "Artificial Intelligence"],
     semester: 6,
     graduationYear: "2026",
-    gpa: "3.7"
+    gpa: "3.7",
+    academicStatus: "Good Standing"
   },
   jobPreferences: {
     interests: ["Web Development", "Mobile Apps", "UI/UX Design"],
@@ -540,7 +543,7 @@ const StudentProfile = ({ defaultTab = 'jobPreferences' }) => {
 })()}
 
             <p style={{ margin: '0 0 0.25rem 0', color: 'var(--text-secondary)' }}>
-              {profile.academicInfo.major} • {profile.academicInfo.university}
+              {profile.academicInfo.major} • {profile.academicInfo.minors && profile.academicInfo.minors.length > 0 ? ` (${profile.academicInfo.minors.join(', ')})` : ''} • {profile.academicInfo.concentrations && profile.academicInfo.concentrations.length > 0 ? ` (${profile.academicInfo.concentrations.join(', ')})` : ''} • {profile.academicInfo.university}
             </p>
             <p style={{ margin: '0 0 0.25rem 0' }}>
               <strong>Email:</strong> {profile.personalInfo.email}

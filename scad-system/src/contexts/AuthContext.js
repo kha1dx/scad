@@ -1,4 +1,4 @@
-import React, { createContext, useState, useContext } from 'react';
+import React, { createContext, useState, useContext, useEffect } from 'react';
 
 // Create the authentication context
 export const AuthContext = createContext();
@@ -8,15 +8,31 @@ export const useAuth = () => useContext(AuthContext);
 
 // Auth Provider component
 export const AuthProvider = ({ children }) => {
-  const [user, setUser] = useState(null);
+  const [user, setUser] = useState(() => {
+    // Check if user data exists in localStorage
+    const savedUser = localStorage.getItem('scadUser');
+    return savedUser ? JSON.parse(savedUser) : null;
+  });
+
+  // Update localStorage whenever user changes
+  useEffect(() => {
+    if (user) {
+      localStorage.setItem('scadUser', JSON.stringify(user));
+    } else {
+      localStorage.removeItem('scadUser');
+    }
+  }, [user]);
 
   const login = (email, role) => {
     // Simulating login without actual backend authentication
-    setUser({ email, role });
+    const userData = { email, role };
+    setUser(userData);
+    localStorage.setItem('scadUser', JSON.stringify(userData));
   };
 
   const logout = () => {
     setUser(null);
+    localStorage.removeItem('scadUser');
   };
 
   // Value to be provided to consumers

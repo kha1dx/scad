@@ -1,7 +1,4 @@
-import React, { useState,useEffect } from 'react';
-const initialAppointments = []; 
-
-
+import React from 'react';
 
 const ProStudentDashboard = () => {
 const [confirmationMessages, setConfirmationMessages] = useState([
@@ -77,7 +74,6 @@ useEffect(() => {
 
 
   return (
-    
     <div className="container">
       <h1>PRO Student Dashboard</h1>
       <div className="card">
@@ -94,182 +90,172 @@ useEffect(() => {
         <p>Schedule appointments with career counselors.</p>
         {/* Placeholder for appointment scheduling */}
       </div>
-      <div className="card">
-  <h3>What Internships Count?</h3>
-  <p>This video explains what types of internships are approved for your major.</p>
-  <video width="100%" controls>
-    <source src="/videos/internship-guidelines.mp4" type="video/mp4" />
-    Your browser does not support the video tag.
-  </video>
-</div>
-
-<div className="card" style={{ marginTop: '30px' }}>
-  <h3>Companies That Viewed Your Profile</h3>
-  {viewingCompanies.length === 0 ? (
-    <p>No companies have viewed your profile yet.</p>
-  ) : (
-    <ul>
-      {viewingCompanies.map((company, index) => (
-        <li key={index}>
-          🏢 <strong>{company.name}</strong> – Viewed on: {company.viewedAt}
-        </li>
-      ))}
-    </ul>
-  )}
-</div>
-<div style={{ marginBottom: '20px' }}>
-  {confirmationMessages.map((msg, index) => (
-    <div
-      key={index}
-      style={{
-        backgroundColor: msg.type === 'accepted' ? '#d4edda' : '#f8d7da',
-        color: msg.type === 'accepted' ? '#155724' : '#721c24',
-        border: '1px solid',
-        borderColor: msg.type === 'accepted' ? '#c3e6cb' : '#f5c6cb',
-        padding: '10px',
-        borderRadius: '5px',
-        marginBottom: '10px'
-      }}
-    >
-      {msg.text}
-    </div>
-  ))}
-</div>
-
-
-<div style={{ marginTop: '30px' }}>
-  <h3>Request a Video Call Appointment</h3>
-
-  {!showForm ? (
-    <button onClick={() => setShowForm(true)}>Request Appointment</button>
-  ) : (
-    <div style={{ marginTop: '10px' }}>
-      <input
-        type="datetime-local"
-        value={appointmentDetails.date}
-        onChange={(e) => setAppointmentDetails({ ...appointmentDetails, date: e.target.value })}
-        required
-      />
-      <input
-        type="text"
-        placeholder="Reason"
-        value={appointmentDetails.reason}
-        onChange={(e) => setAppointmentDetails({ ...appointmentDetails, reason: e.target.value })}
-        required
-        style={{ marginLeft: '10px' }}
-      />
-      <button
-        style={{ marginLeft: '10px' }}
-        onClick={() => {
-          if (appointmentDetails.date && appointmentDetails.reason) {
-            setAppointments([...appointments, appointmentDetails]);
-            setAppointmentDetails({ date: '', reason: '' });
-            setShowForm(false);
-            alert('Appointment requested successfully!');
-          } else {
-            alert('Please fill all fields.');
-          }
-        }}
-      >
-        Submit
-      </button>
-    </div>
-  )}
-  {notification && (
-  <div style={{ backgroundColor: '#dff0d8', padding: '10px', marginBottom: '15px', borderRadius: '5px' }}>
-    {notification}
-  </div>
-)}
-
-</div>
-<div className="appointments-section">
-  <h3>Incoming Appointment Requests</h3>
-  {incomingRequests.length === 0 && <p>No pending requests.</p>}
-  {incomingRequests.map(app => (
-    <div key={app.id} style={{ border: '1px solid #ccc', padding: '10px', marginBottom: '10px' }}>
-      <p><strong>From:</strong> {app.from} {isOtherUserOnline ? "🟢 Online" : "⚪ Offline"}</p>
-      <p><strong>Status:</strong> {app.status}</p>
-      {app.status === 'pending' && (
-        <>
-
-          <button onClick={() => respondToRequest(app.id, 'accepted')}>Accept</button>
-          <button onClick={() => respondToRequest(app.id, 'rejected')} style={{ marginLeft: '10px' }}>Reject</button>
-        </>
-      )}
-      {app.status === 'accepted' && (
-  <button onClick={() => setIncomingCall(app)}>Start Call</button>
-)}
-    </div>
-  ))}
-</div>
-
-
-
-{incomingCall && (
-  <div style={{ backgroundColor: '#f0f8ff', padding: '15px', marginTop: '20px', border: '2px solid #007bff' }}>
-    <h4>📞 Incoming Call</h4>
-    <p>From: {incomingCall.from}</p>
-    <button onClick={() => {
-  setCallActive(true);
-  setIncomingCall(null);
-}}>Accept</button>
-
-    <button onClick={() => {
-      alert('Call rejected.');
-      setIncomingCall(null);
-    }} style={{ marginLeft: '10px' }}>Reject</button>
-  </div>
-)}
-
-{callActive && (
-  <div style={{ marginTop: '20px', padding: '15px', border: '2px solid green' }}>
-    <h4>🎥 Video Call In Progress</h4>
-    <p>Status: {videoEnabled ? "📹 Video On" : "📵 Video Off"}, {micMuted ? "🔇 Muted" : "🎤 Mic On"}, {screenShared ? "🖥 Sharing Screen" : "🛑 Not Sharing"}</p>
-    
-    <button onClick={() => setVideoEnabled(prev => !prev)}>
-      {videoEnabled ? "Disable Video" : "Enable Video"}
-    </button>
-
-    <button onClick={() => setMicMuted(prev => !prev)} style={{ marginLeft: '10px' }}>
-      {micMuted ? "Unmute Mic" : "Mute Mic"}
-    </button>
-
-    <button onClick={() => setScreenShared(prev => !prev)} style={{ marginLeft: '10px' }}>
-      {screenShared ? "Stop Screen Share" : "Share Screen"}
-    </button>
-
-    <button onClick={() => setCallActive(false)} style={{ marginLeft: '10px', backgroundColor: 'red', color: 'white' }}>
-      Leave Call
-    </button>
-
-    <button onClick={() => setOtherUserLeft(true)} style={{ marginLeft: '10px' }}>
-      Simulate Other User Leaving
-    </button>
-
-    {otherUserLeft && (
-      <div style={{ marginTop: '10px', color: 'orange' }}>
-        ⚠️ The other participant has left the call.
-      </div>
-    )}
-  </div>
-)}
-
-
-<button
-  onClick={() =>
-    setIncomingCall({
-      from: 'Scad Office',
-      time: new Date().toLocaleTimeString(),
-      status: 'ringing' // ✅ This is required for the conditional render to work
-    })
-  }
->
-  Simulate Incoming Call
-</button>
-
-
     </div>
   );
 };
+
+// Styled Components
+const DashboardContainer = styled.div`
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px;
+`;
+
+const WelcomeSection = styled.div`
+  margin-bottom: 30px;
+  
+  h1 {
+    margin-bottom: 20px;
+    color: #333;
+  }
+`;
+
+const WelcomeCard = styled.div`
+  background-color: #fff;
+  border-radius: 10px;
+  padding: 20px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  
+  h2 {
+    color: #2196f3;
+    margin-top: 0;
+  }
+  
+  p {
+    color: #666;
+    margin-bottom: 0;
+  }
+`;
+
+const DashboardGrid = styled.div`
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 20px;
+  
+  @media (max-width: 1200px) {
+    grid-template-columns: 1fr;
+  }
+`;
+
+const GridColumn = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+`;
+
+const DashboardCard = styled.div`
+  background-color: #fff;
+  border-radius: 10px;
+  padding: 20px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  
+  h3 {
+    color: #333;
+    margin-top: 0;
+    margin-bottom: 10px;
+  }
+  
+  p {
+    color: #666;
+    margin-bottom: 20px;
+  }
+`;
+
+const WorkshopsList = styled.div`
+  margin-bottom: 20px;
+`;
+
+const WorkshopItem = styled.div`
+  padding: 15px;
+  border-bottom: 1px solid #eee;
+  
+  &:last-child {
+    border-bottom: none;
+  }
+`;
+
+const WorkshopDate = styled.div`
+  font-size: 14px;
+  color: #2196f3;
+  font-weight: bold;
+`;
+
+const WorkshopTitle = styled.div`
+  font-size: 16px;
+  font-weight: bold;
+  margin: 5px 0;
+`;
+
+const WorkshopLocation = styled.div`
+  font-size: 14px;
+  color: #666;
+`;
+
+const ViewAllButton = styled.button`
+  background-color: transparent;
+  color: #2196f3;
+  border: none;
+  padding: 0;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  text-decoration: underline;
+`;
+
+const CounselorsList = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+`;
+
+const CounselorItem = styled.div`
+  display: flex;
+  align-items: center;
+  padding: 10px;
+  border-radius: 8px;
+  background-color: #f5f5f5;
+`;
+
+const CounselorImage = styled.img`
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  object-fit: cover;
+  margin-right: 15px;
+`;
+
+const CounselorInfo = styled.div`
+  flex: 1;
+`;
+
+const CounselorName = styled.div`
+  font-weight: bold;
+  margin-bottom: 5px;
+`;
+
+const CounselorSpecialty = styled.div`
+  font-size: 14px;
+  color: #666;
+  margin-bottom: 10px;
+`;
+
+const ScheduleButton = styled.button`
+  background-color: #2196f3;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  padding: 5px 10px;
+  font-size: 14px;
+  cursor: pointer;
+  
+  &:hover {
+    background-color: #1976d2;
+  }
+`;
+
+const SuggestedCompaniesSection = styled.div`
+  width: 100%;
+  overflow: hidden;
+`;
 
 export default ProStudentDashboard;

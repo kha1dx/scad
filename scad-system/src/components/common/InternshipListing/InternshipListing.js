@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useAuth } from '../../../contexts/AuthContext';
 import InternshipApplication from '../../student/InternshipApplication/InternshipApplication';
+import { PageHeader, PageTitle } from '../../../styles/components';
 
 // Mock data for internships
 const mockInternships = [
@@ -129,7 +130,10 @@ const InternshipListing = () => {
 
   return (
     <div className="container">
-      <h1>Available Internships</h1>
+      
+      <PageHeader>
+        <PageTitle>Available Internships</PageTitle>
+      </PageHeader>
       
       {/* Search and Filter Section */}
       <div className="card">

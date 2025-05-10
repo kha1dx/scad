@@ -322,7 +322,7 @@ const FilterActions = styled.div`
 
 const ClearButton = styled.button`
   padding: 0.6rem 1.2rem;
-  background-color: transparent;
+  background-color: rgba(63, 81, 181, 0.1);
   color: ${props => props.theme.colors.primary};
   border: 1px solid ${props => props.theme.colors.primary};
   border-radius: 6px;
@@ -330,10 +330,35 @@ const ClearButton = styled.button`
   font-weight: 500;
   cursor: pointer;
   transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+  backdrop-filter: blur(4px);
+  
+  &:before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(45deg, transparent, rgba(63, 81, 181, 0.1), transparent);
+    transform: translateX(-100%);
+    transition: 0.6s;
+  }
   
   &:hover {
-    background-color: rgba(63, 81, 181, 0.05);
+    background-color: rgba(63, 81, 181, 0.15);
     transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(63, 81, 181, 0.15);
+    
+    &:before {
+      transform: translateX(100%);
+    }
+  }
+  
+  &:focus {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(63, 81, 181, 0.3);
   }
 `;
 
@@ -386,19 +411,50 @@ const EmptyStateText = styled.p`
 
 const ViewAllButton = styled.button`
   padding: 0.75rem 1.5rem;
-  background-color: ${props => props.theme.colors.primary};
+  background-color: rgba(63, 81, 181, 0.85);
   color: white;
-  border: none;
+  border: 1px solid rgba(63, 81, 181, 0.3);
   border-radius: 6px;
   font-size: 1rem;
   font-weight: 500;
   cursor: pointer;
   transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+  backdrop-filter: blur(4px);
+  box-shadow: 0 4px 6px rgba(63, 81, 181, 0.1);
+  
+  &:before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+    transform: translateX(-100%);
+    transition: 0.6s;
+  }
   
   &:hover {
-    background-color: ${props => props.theme.colors.primaryDark};
+    background-color: rgba(63, 81, 181, 0.95);
     transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(63, 81, 181, 0.2);
+    box-shadow: 0 6px 16px rgba(63, 81, 181, 0.25);
+    
+    &:before {
+      transform: translateX(100%);
+    }
+  }
+  
+  &:focus {
+    outline: none;
+    animation: pulse 1.5s infinite;
+  }
+  
+  @keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(63, 81, 181, 0.7); }
+    70% { box-shadow: 0 0 0 10px rgba(63, 81, 181, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(63, 81, 181, 0); }
   }
 `;
 
@@ -456,18 +512,43 @@ const MajorCardFooter = styled.div`
 const ViewDetailsButton = styled.button`
   width: 100%;
   padding: 0.75rem;
-  background-color: ${props => props.theme.colors.primary};
+  background-color: rgba(63, 81, 181, 0.85);
   color: white;
-  border: none;
+  border: 1px solid rgba(63, 81, 181, 0.3);
   border-radius: 6px;
   font-size: 0.95rem;
   font-weight: 500;
   cursor: pointer;
   transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+  backdrop-filter: blur(4px);
+  
+  &:before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+    transform: translateX(-100%);
+    transition: 0.6s;
+  }
   
   &:hover {
-    background-color: ${props => props.theme.colors.primaryDark};
+    background-color: rgba(63, 81, 181, 0.95);
     transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(63, 81, 181, 0.25);
+    
+    &:before {
+      transform: translateX(100%);
+    }
+  }
+  
+  &:focus {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(63, 81, 181, 0.3);
   }
 `;
 
@@ -536,18 +617,44 @@ const ModalActions = styled.div`
 
 const CloseModalButton = styled.button`
   padding: 0.75rem 1.5rem;
-  background-color: ${props => props.theme.colors.primary};
+  background-color: rgba(63, 81, 181, 0.85);
   color: white;
-  border: none;
+  border: 1px solid rgba(63, 81, 181, 0.3);
   border-radius: 6px;
   font-size: 1rem;
   font-weight: 500;
   cursor: pointer;
   transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+  backdrop-filter: blur(4px);
+  box-shadow: 0 4px 6px rgba(63, 81, 181, 0.1);
+  
+  &:before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+    transform: translateX(-100%);
+    transition: 0.6s;
+  }
   
   &:hover {
-    background-color: ${props => props.theme.colors.primaryDark};
+    background-color: rgba(63, 81, 181, 0.95);
     transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(63, 81, 181, 0.25);
+    
+    &:before {
+      transform: translateX(100%);
+    }
+  }
+  
+  &:focus {
+    outline: none;
+    animation: pulse 1.5s infinite;
   }
 `;
 

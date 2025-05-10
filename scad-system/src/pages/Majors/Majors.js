@@ -2,13 +2,9 @@ import React from 'react';
 import MajorsList from '../../components/proStudent/MajorsList/MajorsList';
 import { Container, PageContainer } from '../../styles/components/Layout';
 import styled from 'styled-components';
+import { PageHeader, PageTitle } from '../../styles/components';
 
-const MajorsPageTitle = styled.h1`
-  margin-bottom: 1.5rem;
-  color: ${props => props.theme.colors.textPrimary};
-  font-size: 2rem;
-  font-weight: 600;
-`;
+
 
 const MajorsPageDescription = styled.p`
   margin-bottom: 2rem;
@@ -21,7 +17,9 @@ const MajorsPage = () => {
   return (
     <PageContainer>
       <Container>
-        <MajorsPageTitle>Academic Majors</MajorsPageTitle>
+       <PageHeader>
+        <PageTitle>Academic Majors</PageTitle>
+       </PageHeader>
         <MajorsPageDescription>
           Explore various academic majors and their details to help you make informed decisions about your educational path.
         </MajorsPageDescription>

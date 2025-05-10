@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { PageHeader, PageTitle } from '../../../styles/components';
 
 // Mock data for company job posts
 const mockJobPosts = [
@@ -276,7 +277,9 @@ const JobPostManagement = () => {
   return (
     <div className="container">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
-        <h1>Manage Job Posts</h1>
+        <PageHeader>
+          <PageTitle>Manage Job Posts</PageTitle>
+        </PageHeader>
         <button onClick={handleCreateJobPost} className="btn-primary">Create New Job Post</button>
       </div>
       

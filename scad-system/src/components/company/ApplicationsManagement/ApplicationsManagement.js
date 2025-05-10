@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNotifications } from '../../../contexts/NotificationContext';
+import { PageHeader, PageTitle } from '../../../styles/components';
 
 // Mock data for applications
 const mockApplications = [
@@ -228,7 +229,9 @@ const ApplicationsManagement = () => {
   return (
     <div className="container">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
-        <h1>Applications Management</h1>
+        <PageHeader>
+          <PageTitle>Applications Management</PageTitle>
+        </PageHeader>
         <button onClick={simulateNewApplication} style={{ padding: '0.5rem 1rem' }}>
           Simulate New Application
         </button>

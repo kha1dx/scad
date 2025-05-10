@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import './StudentProfile.css';
+import { PageHeader, PageTitle } from '../../../styles/components';
 
 // Mock user profile data with enhanced internship, part-time job, and college activity examples
 const mockStudentProfile = {
@@ -500,7 +501,9 @@ const StudentProfile = ({ defaultTab = 'jobPreferences' }) => {
     <div className="container">
       <div style={{ marginBottom: '2rem' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <h1>My Profile</h1>
+          <PageHeader>
+            <PageTitle>My Profile</PageTitle>
+          </PageHeader>
           <button
             className="btn-primary"
             onClick={handleEditToggle}

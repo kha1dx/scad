@@ -8,7 +8,6 @@ import {
   PageTitle, 
   FormSelect, 
   FormGroup, 
-  FormLabel, 
   FormInput, 
   Button, 
   StatusBadge, 
@@ -17,57 +16,209 @@ import {
   Flex,
   Divider
 } from '../../../styles/components';
-import styled from 'styled-components';
+import styled, { keyframes } from 'styled-components';
+
+// Space-themed animation keyframes
+const glowPulse = keyframes`
+  0% { box-shadow: 0 0 10px rgba(99, 102, 241, 0.3), inset 0 0 5px rgba(99, 102, 241, 0.1); }
+  50% { box-shadow: 0 0 15px rgba(99, 102, 241, 0.5), inset 0 0 8px rgba(99, 102, 241, 0.2); }
+  100% { box-shadow: 0 0 10px rgba(99, 102, 241, 0.3), inset 0 0 5px rgba(99, 102, 241, 0.1); }
+`;
+
+const floatAnimation = keyframes`
+  0% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+  100% { transform: translateY(0); }
+`;
+
+// Enhanced Page Container with space background
+const SpacePageContainer = styled(PageContainer)`
+  background: transparent;
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  
+  &:before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: -1;
+    opacity: 0.15;
+    background-image: 
+      radial-gradient(2px 2px at 40px 60px, rgba(255, 255, 255, 0.9), rgba(0, 0, 0, 0)),
+      radial-gradient(2px 2px at 100px 150px, rgba(255, 255, 255, 0.9), rgba(0, 0, 0, 0)),
+      radial-gradient(1px 1px at 200px 80px, rgba(255, 255, 255, 0.8), rgba(0, 0, 0, 0)),
+      radial-gradient(2px 2px at 300px 250px, rgba(255, 255, 255, 0.9), rgba(0, 0, 0, 0)),
+      radial-gradient(1px 1px at 400px 100px, rgba(255, 255, 255, 0.8), rgba(0, 0, 0, 0)),
+      radial-gradient(1px 1px at 500px 200px, rgba(255, 255, 255, 0.7), rgba(0, 0, 0, 0)),
+      radial-gradient(1px 1px at 50px 300px, rgba(255, 255, 255, 0.8), rgba(0, 0, 0, 0)),
+      radial-gradient(1px 1px at 250px 350px, rgba(255, 255, 255, 0.7), rgba(0, 0, 0, 0)),
+      radial-gradient(1px 1px at 550px 350px, rgba(255, 255, 255, 0.8), rgba(0, 0, 0, 0));
+  }
+`;
+
+// Space-themed container
+const GlassContainer = styled(Container)`
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  background: rgba(15, 23, 42, 0.25);
+  border-radius: 16px;
+  border: 1px solid rgba(99, 102, 241, 0.15);
+  padding: 1.5rem;
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.2);
+`;
+
+// Glowing page title
+const GlowingPageTitle = styled(PageTitle)`
+  color: #fff;
+  text-shadow: 0 0 10px rgba(99, 102, 241, 0.7);
+  position: relative;
+  margin-bottom: 1.5rem;
+  font-weight: 700;
+  
+  &:after {
+    content: '';
+    position: absolute;
+    bottom: -10px;
+    left: 0;
+    width: 100px;
+    height: 3px;
+    background: linear-gradient(90deg, rgba(99, 102, 241, 0.8), rgba(124, 58, 237, 0.8));
+    border-radius: 3px;
+    animation: ${glowPulse} 3s ease-in-out infinite;
+  }
+`;
 
 // Styled components specific to this component
-const FilterGroup = styled.div`
+const FilterBar = styled.div`
   display: flex;
   gap: 1rem;
-  flex-wrap: wrap;
   margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+  background: rgba(15, 23, 42, 0.4);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-radius: 12px;
+  padding: 1rem;
+  border: 1px solid rgba(99, 102, 241, 0.15);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
   
   @media (max-width: 768px) {
     flex-direction: column;
   }
 `;
 
+const SearchInput = styled(FormInput)`
+  background: rgba(15, 23, 42, 0.4);
+  border: 1px solid rgba(99, 102, 241, 0.3);
+  color: rgba(255, 255, 255, 0.9);
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  transition: all 0.3s ease;
+  
+  &:focus {
+    background: rgba(15, 23, 42, 0.6);
+    border: 1px solid rgba(99, 102, 241, 0.6);
+    box-shadow: 0 0 15px rgba(99, 102, 241, 0.3);
+    outline: none;
+  }
+  
+  &::placeholder {
+    color: rgba(255, 255, 255, 0.5);
+  }
+`;
+
+const StatusFilter = styled(FormSelect)`
+  background: rgba(15, 23, 42, 0.4);
+  border: 1px solid rgba(99, 102, 241, 0.3);
+  color: rgba(255, 255, 255, 0.9);
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  transition: all 0.3s ease;
+  
+  &:focus {
+    background: rgba(15, 23, 42, 0.6);
+    border: 1px solid rgba(99, 102, 241, 0.6);
+    box-shadow: 0 0 15px rgba(99, 102, 241, 0.3);
+    outline: none;
+  }
+  
+  option {
+    background: rgba(15, 23, 42, 0.95);
+    color: rgba(255, 255, 255, 0.9);
+  }
+`;
+
 const TableContainer = styled.div`
   overflow-x: auto;
-  border-radius: 8px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.6);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(99, 102, 241, 0.2);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
 `;
 
 const Table = styled.table`
   width: 100%;
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 0;
 `;
 
 const TableHead = styled.thead`
-  background-color: ${props => props.theme.colors.primaryLight};
+  background: linear-gradient(90deg, rgba(79, 70, 229, 0.2) 0%, rgba(99, 102, 241, 0.1) 100%);
   
   th {
-    padding: 1rem;
+    padding: 1.2rem 1rem;
     text-align: left;
     font-weight: 600;
-    color: ${props => props.theme.colors.primary};
-    border-bottom: 1px solid ${props => props.theme.colors.divider};
+    color: rgba(255, 255, 255, 0.95);
+    border-bottom: 1px solid rgba(99, 102, 241, 0.2);
+    position: relative;
+    
+    &:after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 1px;
+      background: linear-gradient(90deg, 
+        rgba(99, 102, 241, 0.5), 
+        rgba(124, 58, 237, 0.5)
+      );
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.3s ease;
+    }
+    
+    &:hover:after {
+      transform: scaleX(1);
+    }
   }
 `;
 
 const TableBody = styled.tbody`
   tr {
+    transition: all 0.3s ease;
+    
     &:hover {
-      background-color: rgba(0, 0, 0, 0.02);
+      background: rgba(99, 102, 241, 0.08);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
     }
     
     &:not(:last-child) {
-      border-bottom: 1px solid ${props => props.theme.colors.divider};
+      border-bottom: 1px solid rgba(99, 102, 241, 0.1);
     }
   }
   
   td {
-    padding: 1rem;
-    color: ${props => props.theme.colors.textPrimary};
+    padding: 1.2rem 1rem;
+    color: rgba(255, 255, 255, 0.9);
   }
 `;
 
@@ -76,24 +227,38 @@ const Pagination = styled.div`
   justify-content: center;
   gap: 0.5rem;
   margin-top: 1.5rem;
+  padding: 0.5rem;
+  background: rgba(15, 23, 42, 0.4);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-radius: 10px;
+  border: 1px solid rgba(99, 102, 241, 0.15);
+  display: inline-flex;
+  position: relative;
+  left: 50%;
+  transform: translateX(-50%);
 `;
 
 const PageButton = styled.button`
-  padding: 0.5rem 0.8rem;
-  background-color: ${props => props.active ? props.theme.colors.primary : 'transparent'};
-  color: ${props => props.active ? 'white' : props.theme.colors.primary};
-  border: 1px solid ${props => props.theme.colors.primary};
-  border-radius: 4px;
+  padding: 0.6rem 1rem;
+  background: ${props => props.active ? 'rgba(79, 70, 229, 0.8)' : 'rgba(15, 23, 42, 0.6)'};
+  color: ${props => props.active ? 'white' : 'rgba(255, 255, 255, 0.8)'};
+  border: 1px solid ${props => props.active ? 'rgba(99, 102, 241, 0.5)' : 'rgba(99, 102, 241, 0.2)'};
+  border-radius: 8px;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
   
   &:hover {
-    background-color: ${props => props.active ? props.theme.colors.primaryDark : props.theme.colors.primaryLight};
+    background: ${props => props.active ? 'rgba(79, 70, 229, 0.9)' : 'rgba(99, 102, 241, 0.3)'};
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
   }
   
   &:disabled {
     opacity: 0.5;
     cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
   }
 `;
 
@@ -103,37 +268,58 @@ const CompanyModal = styled.div`
   left: 0;
   right: 0;
   bottom: 0;
-  background-color: rgba(0, 0, 0, 0.5);
+  background-color: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
   display: flex;
   justify-content: center;
   align-items: center;
   z-index: 1200;
 `;
 
-const ModalContent = styled.div`
-  background-color: white;
-  border-radius: 12px;
+const ModalCard = styled(Card)`
   width: 90%;
   max-width: 800px;
   max-height: 90vh;
   overflow-y: auto;
-  padding: 2rem;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
-  position: relative;
+  background: rgba(15, 23, 42, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(99, 102, 241, 0.3);
+  border-radius: 16px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3), 
+              0 0 20px rgba(99, 102, 241, 0.2);
+  
+  animation: ${floatAnimation} 4s infinite ease-in-out;
+`;
+
+const ModalHeader = styled.div`
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.5rem;
+  border-bottom: 1px solid rgba(99, 102, 241, 0.2);
+  
+  h2 {
+    margin: 0;
+    color: #fff;
+    text-shadow: 0 0 10px rgba(99, 102, 241, 0.5);
+  }
 `;
 
 const CloseButton = styled.button`
-  position: absolute;
-  top: 1rem;
-  right: 1rem;
-  background-color: transparent;
-  border: none;
-  color: ${props => props.theme.colors.textSecondary};
-  font-size: 1.5rem;
+  background: rgba(99, 102, 241, 0.2);
+  color: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(99, 102, 241, 0.3);
+  border-radius: 8px;
+  padding: 0.5rem 0.8rem;
   cursor: pointer;
+  transition: all 0.3s ease;
   
   &:hover {
-    color: ${props => props.theme.colors.textPrimary};
+    background: rgba(99, 102, 241, 0.3);
+    box-shadow: 0 0 15px rgba(99, 102, 241, 0.4);
+    transform: translateY(-2px);
   }
 `;
 
@@ -145,12 +331,19 @@ const CompanyLogo = styled.div`
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: ${props => props.theme.colors.primaryLight};
+  border: 1px solid rgba(99, 102, 241, 0.3);
+  box-shadow: 0 0 10px rgba(99, 102, 241, 0.2);
+  transition: all 0.3s ease;
   
   img {
     width: 100%;
     height: 100%;
     object-fit: cover;
+  }
+  
+  &:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 15px rgba(99, 102, 241, 0.4);
   }
 `;
 
@@ -160,30 +353,45 @@ const DetailItem = styled.div`
   strong {
     display: inline-block;
     min-width: 150px;
-    color: ${props => props.theme.colors.textSecondary};
+    color: rgba(255, 255, 255, 0.7);
+  }
+  
+  span {
+    color: rgba(255, 255, 255, 0.9);
   }
 `;
 
 const DocumentCard = styled.div`
-  background-color: ${props => props.theme.colors.primaryLight};
-  border-radius: 8px;
+  background: rgba(15, 23, 42, 0.5);
+  border-radius: 12px;
   padding: 1rem;
   margin-bottom: 1rem;
   display: flex;
   align-items: center;
   gap: 1rem;
+  border: 1px solid rgba(99, 102, 241, 0.2);
+  transition: all 0.3s ease;
+  
+  &:hover {
+    transform: translateY(-2px);
+    background: rgba(15, 23, 42, 0.6);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    border-color: rgba(99, 102, 241, 0.4);
+  }
 `;
 
 const DocumentIcon = styled.div`
   width: 40px;
   height: 40px;
-  background-color: ${props => props.theme.colors.primary};
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.8), rgba(79, 70, 229, 0.8));
   border-radius: 8px;
   display: flex;
   align-items: center;
   justify-content: center;
   color: white;
   font-size: 1.2rem;
+  box-shadow: 0 0 10px rgba(99, 102, 241, 0.3);
+  animation: ${glowPulse} 3s infinite ease-in-out;
 `;
 
 const Notification = styled.div`
@@ -192,26 +400,54 @@ const Notification = styled.div`
   right: 20px;
   padding: 1rem;
   border-radius: 8px;
-  background-color: ${props => props.type === 'success' 
-    ? props.theme.colors.success 
-    : props.type === 'error' 
-      ? props.theme.colors.error 
-      : props.theme.colors.primary};
+  background: ${props => props.type === 'success' 
+    ? 'rgba(16, 185, 129, 0.9)' 
+    : props.type === 'error'
+      ? 'rgba(239, 68, 68, 0.9)'
+      : 'rgba(79, 70, 229, 0.9)'};
   color: white;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-  z-index: 1200;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+  backdrop-filter: blur(10px);
+  border: 1px solid ${props => props.type === 'success' 
+    ? 'rgba(16, 185, 129, 0.5)' 
+    : props.type === 'error'
+      ? 'rgba(239, 68, 68, 0.5)'
+      : 'rgba(79, 70, 229, 0.5)'};
+  z-index: 1300;
   max-width: 350px;
-  animation: slideIn 0.3s ease-out forwards;
+  animation: ${floatAnimation} 3s infinite ease-in-out;
+`;
+
+const ActionButton = styled(Button)`
+  background: rgba(79, 70, 229, 0.7);
+  color: white;
+  border: 1px solid rgba(99, 102, 241, 0.3);
+  border-radius: 8px;
+  padding: 0.6rem 1rem;
+  transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
   
-  @keyframes slideIn {
-    from {
-      transform: translateX(100%);
-      opacity: 0;
-    }
-    to {
-      transform: translateX(0);
-      opacity: 1;
-    }
+  &:hover {
+    background: rgba(79, 70, 229, 0.9);
+    transform: translateY(-2px);
+    box-shadow: 0 0 15px rgba(99, 102, 241, 0.4);
+  }
+  
+  &:active {
+    transform: translateY(0);
+  }
+`;
+
+const CompanyCard = styled(Card)`
+  background: rgba(15, 23, 42, 0.6);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(99, 102, 241, 0.2);
+  transition: all 0.3s ease;
+  margin-bottom: 1rem;
+  
+  &:hover {
+    transform: translateY(-4px) scale(1.01);
+    box-shadow: 0 8px 25px rgba(99, 102, 241, 0.25);
   }
 `;
 
@@ -409,213 +645,218 @@ const CompaniesList = ({ onViewCompany }) => {
   };
 
   return (
-    <PageContainer>
-      <Container>
+    <SpacePageContainer>
+      <GlassContainer>
         <PageHeader>
-          <PageTitle>Company Applications</PageTitle>
+          <GlowingPageTitle>Companies</GlowingPageTitle>
         </PageHeader>
         
-        <Card>
-          <CardBody>
-            <FilterGroup>
-              <FormGroup style={{ flex: 2 }}>
-                <FormLabel>Search</FormLabel>
-                <FormInput 
-                  type="text" 
-                  placeholder="Search by company name or email..." 
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                />
-              </FormGroup>
-              
-              <FormGroup style={{ flex: 1 }}>
-                <FormLabel>Industry</FormLabel>
-                <FormSelect
-                  value={industryFilter}
-                  onChange={(e) => setIndustryFilter(e.target.value)}
-                >
-                  <option value="all">All Industries</option>
-                  {uniqueIndustries.map(industry => (
-                    <option key={industry} value={industry}>{industry}</option>
-                  ))}
-                </FormSelect>
-              </FormGroup>
-              
-              <FormGroup style={{ flex: 1 }}>
-                <FormLabel>Status</FormLabel>
-                <FormSelect
-                  value={statusFilter}
-                  onChange={(e) => setStatusFilter(e.target.value)}
-                >
-                  <option value="all">All Statuses</option>
-                  <option value="pending">Pending</option>
-                  <option value="approved">Approved</option>
-                  <option value="rejected">Rejected</option>
-                </FormSelect>
-              </FormGroup>
-            </FilterGroup>
-            
-            {currentCompanies.length > 0 ? (
-              <TableContainer>
-                <Table>
-                  <TableHead>
-                    <tr>
-                      <th></th>
-                      <th>Company Name</th>
-                      <th>Industry</th>
-                      <th>Size</th>
-                      <th>Application Date</th>
-                      <th>Status</th>
-                      <th>Actions</th>
-                    </tr>
-                  </TableHead>
-                  <TableBody>
-                    {currentCompanies.map(company => (
-                      <tr key={company.id}>
-                        <td>
-                          <CompanyLogo>
-                            <img src={company.logo} alt={company.name} />
-                          </CompanyLogo>
-                        </td>
-                        <td>{company.name}</td>
-                        <td>{company.industry}</td>
-                        <td>{company.size}</td>
-                        <td>{new Date(company.applicationDate).toLocaleDateString()}</td>
-                        <td>{getStatusBadge(company.status)}</td>
-                        <td>
-                          <Button 
-                            variant="primary" 
-                            size="small" 
-                            onClick={() => openCompanyDetails(company)}
-                          >
-                            View
-                          </Button>
-                        </td>
-                      </tr>
-                    ))}
-                  </TableBody>
-                </Table>
-              </TableContainer>
-            ) : (
-              <div style={{ textAlign: 'center', padding: '2rem' }}>
-                <h3>No companies found</h3>
-                <p>Try adjusting your search filters</p>
-              </div>
-            )}
-            
-            {totalPages > 1 && (
-              <Pagination>
-                <PageButton 
-                  onClick={prevPage} 
-                  disabled={currentPage === 1}
-                >
-                  &laquo;
-                </PageButton>
-                
-                {[...Array(totalPages).keys()].map(number => (
-                  <PageButton
-                    key={number + 1}
-                    active={currentPage === number + 1}
-                    onClick={() => paginate(number + 1)}
-                  >
-                    {number + 1}
-                  </PageButton>
+        <FilterBar>
+          <FormGroup style={{ flex: 2 }}>
+            <SearchInput 
+              type="text" 
+              placeholder="Search companies by name or email..." 
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+            />
+          </FormGroup>
+          
+          <FormGroup style={{ flex: 1 }}>
+            <StatusFilter
+              value={industryFilter}
+              onChange={(e) => setIndustryFilter(e.target.value)}
+            >
+              <option value="all">All Industries</option>
+              {uniqueIndustries.map(industry => (
+                <option key={industry} value={industry}>{industry}</option>
+              ))}
+            </StatusFilter>
+          </FormGroup>
+          
+          <FormGroup style={{ flex: 1 }}>
+            <StatusFilter
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+            >
+              <option value="all">All Statuses</option>
+              <option value="pending">Pending</option>
+              <option value="approved">Approved</option>
+              <option value="rejected">Rejected</option>
+            </StatusFilter>
+          </FormGroup>
+        </FilterBar>
+        
+        {currentCompanies.length > 0 ? (
+          <TableContainer>
+            <Table>
+              <TableHead>
+                <tr>
+                  <th></th>
+                  <th>Company Name</th>
+                  <th>Industry</th>
+                  <th>Size</th>
+                  <th>Application Date</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </TableHead>
+              <TableBody>
+                {currentCompanies.map(company => (
+                  <tr key={company.id}>
+                    <td>
+                      <CompanyLogo>
+                        <img src={company.logo} alt={company.name} />
+                      </CompanyLogo>
+                    </td>
+                    <td>{company.name}</td>
+                    <td>{company.industry}</td>
+                    <td>{company.size}</td>
+                    <td>{new Date(company.applicationDate).toLocaleDateString()}</td>
+                    <td>{getStatusBadge(company.status)}</td>
+                    <td>
+                      <ActionButton 
+                        size="small" 
+                        onClick={() => openCompanyDetails(company)}
+                      >
+                        View
+                      </ActionButton>
+                    </td>
+                  </tr>
                 ))}
-                
-                <PageButton 
-                  onClick={nextPage} 
-                  disabled={currentPage === totalPages}
-                >
-                  &raquo;
-                </PageButton>
-              </Pagination>
-            )}
-          </CardBody>
-        </Card>
-      </Container>
+              </TableBody>
+            </Table>
+          </TableContainer>
+        ) : (
+          <CompanyCard>
+            <CardBody>
+              <div style={{ textAlign: 'center', padding: '2rem' }}>
+                <h3 style={{ color: 'rgba(255, 255, 255, 0.9)', textShadow: '0 0 8px rgba(99, 102, 241, 0.4)' }}>No companies found</h3>
+                <p style={{ color: 'rgba(255, 255, 255, 0.7)' }}>Try adjusting your search filters</p>
+              </div>
+            </CardBody>
+          </CompanyCard>
+        )}
+        
+        {totalPages > 1 && (
+          <Pagination>
+            <PageButton 
+              onClick={prevPage} 
+              disabled={currentPage === 1}
+            >
+              &laquo;
+            </PageButton>
+            
+            {[...Array(totalPages).keys()].map(number => (
+              <PageButton
+                key={number + 1}
+                active={currentPage === number + 1}
+                onClick={() => paginate(number + 1)}
+              >
+                {number + 1}
+              </PageButton>
+            ))}
+            
+            <PageButton 
+              onClick={nextPage} 
+              disabled={currentPage === totalPages}
+            >
+              &raquo;
+            </PageButton>
+          </Pagination>
+        )}
+      </GlassContainer>
       
       {isModalOpen && selectedCompany && (
         <CompanyModal>
-          <ModalContent>
-            <CloseButton onClick={closeModal}>&times;</CloseButton>
-            
-            <Flex alignItems="center" gap="1rem" marginBottom="1.5rem">
-              <CompanyLogo style={{ width: '80px', height: '80px' }}>
-                <img src={selectedCompany.logo} alt={selectedCompany.name} />
-              </CompanyLogo>
-              <div>
-                <h2 style={{ margin: '0 0 0.5rem 0' }}>{selectedCompany.name}</h2>
-                <p style={{ margin: 0, color: '#666' }}>{selectedCompany.industry} • {selectedCompany.size}</p>
-              </div>
-            </Flex>
-            
-            <Grid columns={2} mobileColumns={1}>
-              <GridItem>
-                <DetailItem>
-                  <strong>Company ID:</strong> {selectedCompany.id}
-                </DetailItem>
-                <DetailItem>
-                  <strong>Email:</strong> {selectedCompany.email}
-                </DetailItem>
-                <DetailItem>
-                  <strong>Application Date:</strong> {new Date(selectedCompany.applicationDate).toLocaleDateString()}
-                </DetailItem>
-              </GridItem>
-              <GridItem>
-                <DetailItem>
-                  <strong>Industry:</strong> {selectedCompany.industry}
-                </DetailItem>
-                <DetailItem>
-                  <strong>Size:</strong> {selectedCompany.size}
-                </DetailItem>
-                <DetailItem>
-                  <strong>Current Status:</strong> {getStatusBadge(selectedCompany.status)}
-                </DetailItem>
-              </GridItem>
-            </Grid>
-            
-            <Divider margin="1.5rem 0" />
-            
-            <h3>Company Description</h3>
-            <p>{selectedCompany.description}</p>
-            
-            <h3>Submitted Documents</h3>
-            {selectedCompany.documents.map((doc, index) => (
-              <DocumentCard key={index}>
-                <DocumentIcon>
-                  <span>📄</span>
-                </DocumentIcon>
-                <div style={{ flex: 1 }}>
-                  <div style={{ fontWeight: 500 }}>{doc.name}</div>
-                  <div style={{ fontSize: '0.9rem', color: '#666' }}>{doc.type} • {doc.size}</div>
+          <ModalCard>
+            <ModalHeader>
+              <h2>{selectedCompany.name}</h2>
+              <CloseButton onClick={closeModal}>Close</CloseButton>
+            </ModalHeader>
+            <CardBody>
+              <Flex alignItems="center" gap="1rem" marginBottom="1.5rem">
+                <CompanyLogo style={{ width: '80px', height: '80px' }}>
+                  <img src={selectedCompany.logo} alt={selectedCompany.name} />
+                </CompanyLogo>
+                <div>
+                  <h3 style={{ margin: '0 0 0.5rem 0', color: '#fff' }}>{selectedCompany.name}</h3>
+                  <p style={{ margin: 0, color: 'rgba(255, 255, 255, 0.7)' }}>{selectedCompany.industry} • {selectedCompany.size}</p>
                 </div>
-                <Button variant="outline" size="small">View</Button>
-                <Button variant="outline" size="small">Download</Button>
-              </DocumentCard>
-            ))}
-            
-            <Divider margin="1.5rem 0" />
-            
-            <h3>Application Decision</h3>
-            <p>Review the company's application and make a decision.</p>
-            
-            <Flex gap="1rem" marginTop="1rem">
-              <Button 
-                variant="accent" 
-                onClick={() => handleStatusChange('approved')}
-                disabled={selectedCompany.status === 'approved'}
-              >
-                Approve Application
-              </Button>
-              <Button 
-                variant="danger" 
-                onClick={() => handleStatusChange('rejected')}
-                disabled={selectedCompany.status === 'rejected'}
-              >
-                Reject Application
-              </Button>
-            </Flex>
-          </ModalContent>
+              </Flex>
+              
+              <Grid columns={2} mobileColumns={1}>
+                <GridItem>
+                  <DetailItem>
+                    <strong>Company ID:</strong> <span>{selectedCompany.id}</span>
+                  </DetailItem>
+                  <DetailItem>
+                    <strong>Email:</strong> <span>{selectedCompany.email}</span>
+                  </DetailItem>
+                  <DetailItem>
+                    <strong>Application Date:</strong> <span>{new Date(selectedCompany.applicationDate).toLocaleDateString()}</span>
+                  </DetailItem>
+                </GridItem>
+                <GridItem>
+                  <DetailItem>
+                    <strong>Industry:</strong> <span>{selectedCompany.industry}</span>
+                  </DetailItem>
+                  <DetailItem>
+                    <strong>Size:</strong> <span>{selectedCompany.size}</span>
+                  </DetailItem>
+                  <DetailItem>
+                    <strong>Current Status:</strong> <span>{getStatusBadge(selectedCompany.status)}</span>
+                  </DetailItem>
+                </GridItem>
+              </Grid>
+              
+              <Divider style={{ margin: '1.5rem 0', background: 'rgba(99, 102, 241, 0.2)' }} />
+              
+              <h3 style={{ color: '#fff', marginBottom: '1rem' }}>Company Description</h3>
+              <p style={{ color: 'rgba(255, 255, 255, 0.9)', lineHeight: '1.6' }}>{selectedCompany.description}</p>
+              
+              <h3 style={{ color: '#fff', marginTop: '1.5rem', marginBottom: '1rem' }}>Submitted Documents</h3>
+              {selectedCompany.documents.map((doc, index) => (
+                <DocumentCard key={index}>
+                  <DocumentIcon>
+                    <span>📄</span>
+                  </DocumentIcon>
+                  <div style={{ flex: 1 }}>
+                    <div style={{ fontWeight: 600, color: 'rgba(255, 255, 255, 0.9)' }}>{doc.name}</div>
+                    <div style={{ fontSize: '0.8rem', color: 'rgba(255, 255, 255, 0.7)' }}>{doc.type} • {doc.size}</div>
+                  </div>
+                  <ActionButton size="small">Download</ActionButton>
+                </DocumentCard>
+              ))}
+              
+              <Divider style={{ margin: '1.5rem 0', background: 'rgba(99, 102, 241, 0.2)' }} />
+              
+              <h3 style={{ color: '#fff', marginBottom: '1rem' }}>Application Decision</h3>
+              <p style={{ color: 'rgba(255, 255, 255, 0.8)' }}>Review the company's application and make a decision.</p>
+              
+              <Flex gap="1rem" marginTop="1rem">
+                <ActionButton
+                  style={{
+                    background: 'rgba(16, 185, 129, 0.7)',
+                    borderColor: 'rgba(16, 185, 129, 0.5)'
+                  }}
+                  onClick={() => handleStatusChange('approved')}
+                  disabled={selectedCompany.status === 'approved'}
+                >
+                  Approve Application
+                </ActionButton>
+                <ActionButton 
+                  style={{
+                    background: 'rgba(239, 68, 68, 0.7)',
+                    borderColor: 'rgba(239, 68, 68, 0.5)'
+                  }}
+                  onClick={() => handleStatusChange('rejected')}
+                  disabled={selectedCompany.status === 'rejected'}
+                >
+                  Reject Application
+                </ActionButton>
+              </Flex>
+            </CardBody>
+          </ModalCard>
         </CompanyModal>
       )}
       
@@ -624,7 +865,7 @@ const CompaniesList = ({ onViewCompany }) => {
           {notification.message}
         </Notification>
       )}
-    </PageContainer>
+    </SpacePageContainer>
   );
 };
 

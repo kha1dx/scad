@@ -531,7 +531,8 @@ const StudentProfile = ({ defaultTab = 'jobPreferences' }) => {
           </div>
           <div>
             <h2 style={{ margin: '0 0 0.5rem 0' }}>{profile.personalInfo.name}</h2>
-            {(() => {
+            {/* Only show PRO badge if this component is used in a PRO student context */}
+            {window.location.pathname.includes('/pro/') && (() => {
   const completedInternships = profile.experience.filter(exp => {
     if (exp.type !== 'internship' || !exp.startDate || !exp.endDate) return false;
     const start = new Date(exp.startDate);

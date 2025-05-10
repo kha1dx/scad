@@ -8,57 +8,159 @@ import {
   PageTitle, 
   FormSelect, 
   FormGroup, 
-  FormLabel, 
   FormInput, 
   Button, 
   StatusBadge, 
   Tag, 
-  TagGroup,
   Grid,
   GridItem,
   Flex,
   Divider
 } from '../../../styles/components';
-import styled from 'styled-components';
+import styled, { keyframes } from 'styled-components';
+
+// Space-themed animation keyframes
+const glowPulse = keyframes`
+  0% { box-shadow: 0 0 10px rgba(99, 102, 241, 0.3), inset 0 0 5px rgba(99, 102, 241, 0.1); }
+  50% { box-shadow: 0 0 15px rgba(99, 102, 241, 0.5), inset 0 0 8px rgba(99, 102, 241, 0.2); }
+  100% { box-shadow: 0 0 10px rgba(99, 102, 241, 0.3), inset 0 0 5px rgba(99, 102, 241, 0.1); }
+`;
+
+const floatAnimation = keyframes`
+  0% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+  100% { transform: translateY(0); }
+`;
+
+// Enhanced Page Container with space background
+const SpacePageContainer = styled(PageContainer)`
+  background: transparent;
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  
+  &:before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: -1;
+    opacity: 0.15;
+    background-image: 
+      radial-gradient(2px 2px at 40px 60px, rgba(255, 255, 255, 0.9), rgba(0, 0, 0, 0)),
+      radial-gradient(2px 2px at 100px 150px, rgba(255, 255, 255, 0.9), rgba(0, 0, 0, 0)),
+      radial-gradient(1px 1px at 200px 80px, rgba(255, 255, 255, 0.8), rgba(0, 0, 0, 0)),
+      radial-gradient(2px 2px at 300px 250px, rgba(255, 255, 255, 0.9), rgba(0, 0, 0, 0)),
+      radial-gradient(1px 1px at 400px 100px, rgba(255, 255, 255, 0.8), rgba(0, 0, 0, 0)),
+      radial-gradient(1px 1px at 500px 200px, rgba(255, 255, 255, 0.7), rgba(0, 0, 0, 0)),
+      radial-gradient(1px 1px at 50px 300px, rgba(255, 255, 255, 0.8), rgba(0, 0, 0, 0)),
+      radial-gradient(1px 1px at 250px 350px, rgba(255, 255, 255, 0.7), rgba(0, 0, 0, 0)),
+      radial-gradient(1px 1px at 550px 350px, rgba(255, 255, 255, 0.8), rgba(0, 0, 0, 0));
+  }
+`;
+
+// Space-themed container
+const GlassContainer = styled(Container)`
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  background: rgba(15, 23, 42, 0.25);
+  border-radius: 16px;
+  border: 1px solid rgba(99, 102, 241, 0.15);
+  padding: 1.5rem;
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.2);
+`;
+
+// Glowing page title
+const GlowingPageTitle = styled(PageTitle)`
+  color: #fff;
+  text-shadow: 0 0 10px rgba(99, 102, 241, 0.7);
+  position: relative;
+  margin-bottom: 1.5rem;
+  font-weight: 700;
+  
+  &:after {
+    content: '';
+    position: absolute;
+    bottom: -10px;
+    left: 0;
+    width: 100px;
+    height: 3px;
+    background: linear-gradient(90deg, rgba(99, 102, 241, 0.8), rgba(124, 58, 237, 0.8));
+    border-radius: 3px;
+    animation: ${glowPulse} 3s ease-in-out infinite;
+  }
+`;
 
 // Styled components specific to this component
 const TableContainer = styled.div`
   overflow-x: auto;
-  border-radius: 8px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.6);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(99, 102, 241, 0.2);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
 `;
 
 const Table = styled.table`
   width: 100%;
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 0;
 `;
 
 const TableHead = styled.thead`
-  background-color: ${props => props.theme.colors.primaryLight};
+  background: linear-gradient(90deg, rgba(79, 70, 229, 0.2) 0%, rgba(99, 102, 241, 0.1) 100%);
   
   th {
-    padding: 1rem;
+    padding: 1.2rem 1rem;
     text-align: left;
     font-weight: 600;
-    color: ${props => props.theme.colors.primary};
-    border-bottom: 1px solid ${props => props.theme.colors.divider};
+    color: rgba(255, 255, 255, 0.95);
+    border-bottom: 1px solid rgba(99, 102, 241, 0.2);
+    position: relative;
+    
+    &:after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 1px;
+      background: linear-gradient(90deg, 
+        rgba(99, 102, 241, 0.5), 
+        rgba(124, 58, 237, 0.5)
+      );
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.3s ease;
+    }
+    
+    &:hover:after {
+      transform: scaleX(1);
+    }
   }
 `;
 
 const TableBody = styled.tbody`
   tr {
+    transition: all 0.3s ease;
+    
     &:hover {
-      background-color: rgba(0, 0, 0, 0.02);
+      background: rgba(99, 102, 241, 0.08);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
     }
     
     &:not(:last-child) {
-      border-bottom: 1px solid ${props => props.theme.colors.divider};
+      border-bottom: 1px solid rgba(99, 102, 241, 0.1);
     }
   }
   
   td {
-    padding: 1rem;
-    color: ${props => props.theme.colors.textPrimary};
+    padding: 1.2rem 1rem;
+    color: rgba(255, 255, 255, 0.9);
   }
 `;
 
@@ -67,24 +169,38 @@ const Pagination = styled.div`
   justify-content: center;
   gap: 0.5rem;
   margin-top: 1.5rem;
+  padding: 0.5rem;
+  background: rgba(15, 23, 42, 0.4);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-radius: 10px;
+  border: 1px solid rgba(99, 102, 241, 0.15);
+  display: inline-flex;
+  position: relative;
+  left: 50%;
+  transform: translateX(-50%);
 `;
 
 const PageButton = styled.button`
-  padding: 0.5rem 0.8rem;
-  background-color: ${props => props.active ? props.theme.colors.primary : 'transparent'};
-  color: ${props => props.active ? 'white' : props.theme.colors.primary};
-  border: 1px solid ${props => props.theme.colors.primary};
-  border-radius: 4px;
+  padding: 0.6rem 1rem;
+  background: ${props => props.active ? 'rgba(79, 70, 229, 0.8)' : 'rgba(15, 23, 42, 0.6)'};
+  color: ${props => props.active ? 'white' : 'rgba(255, 255, 255, 0.8)'};
+  border: 1px solid ${props => props.active ? 'rgba(99, 102, 241, 0.5)' : 'rgba(99, 102, 241, 0.2)'};
+  border-radius: 8px;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
   
   &:hover {
-    background-color: ${props => props.active ? props.theme.colors.primaryDark : props.theme.colors.primaryLight};
+    background: ${props => props.active ? 'rgba(79, 70, 229, 0.9)' : 'rgba(99, 102, 241, 0.3)'};
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
   }
   
   &:disabled {
     opacity: 0.5;
     cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
   }
 `;
 
@@ -94,37 +210,200 @@ const ReportModal = styled.div`
   left: 0;
   right: 0;
   bottom: 0;
-  background-color: rgba(0, 0, 0, 0.5);
+  background-color: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
   display: flex;
   justify-content: center;
   align-items: center;
   z-index: 1100;
 `;
 
-const ModalContent = styled.div`
-  background-color: white;
-  border-radius: 12px;
+const ModalCard = styled(Card)`
   width: 90%;
-  max-width: 800px;
+  max-width: 700px;
   max-height: 90vh;
   overflow-y: auto;
-  padding: 2rem;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
-  position: relative;
+  background: rgba(15, 23, 42, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(99, 102, 241, 0.3);
+  border-radius: 16px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3), 
+              0 0 20px rgba(99, 102, 241, 0.2);
+  
+  animation: ${floatAnimation} 4s infinite ease-in-out;
+`;
+
+const ModalHeader = styled.div`
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.5rem;
+  border-bottom: 1px solid rgba(99, 102, 241, 0.2);
+  
+  h2 {
+    margin: 0;
+    color: #fff;
+    text-shadow: 0 0 10px rgba(99, 102, 241, 0.5);
+  }
 `;
 
 const CloseButton = styled.button`
-  position: absolute;
-  top: 1rem;
-  right: 1rem;
-  background-color: transparent;
-  border: none;
-  color: ${props => props.theme.colors.textSecondary};
-  font-size: 1.5rem;
+  background: rgba(99, 102, 241, 0.2);
+  color: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(99, 102, 241, 0.3);
+  border-radius: 8px;
+  padding: 0.5rem 0.8rem;
   cursor: pointer;
+  transition: all 0.3s ease;
   
   &:hover {
-    color: ${props => props.theme.colors.textPrimary};
+    background: rgba(99, 102, 241, 0.3);
+    box-shadow: 0 0 15px rgba(99, 102, 241, 0.4);
+    transform: translateY(-2px);
+  }
+`;
+
+const SearchInput = styled(FormInput)`
+  background: rgba(15, 23, 42, 0.4);
+  border: 1px solid rgba(99, 102, 241, 0.3);
+  color: rgba(255, 255, 255, 0.9);
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  transition: all 0.3s ease;
+  
+  &:focus {
+    background: rgba(15, 23, 42, 0.6);
+    border: 1px solid rgba(99, 102, 241, 0.6);
+    box-shadow: 0 0 15px rgba(99, 102, 241, 0.3);
+    outline: none;
+  }
+  
+  &::placeholder {
+    color: rgba(255, 255, 255, 0.5);
+  }
+`;
+
+const StatusFilter = styled(FormSelect)`
+  background: rgba(15, 23, 42, 0.4);
+  border: 1px solid rgba(99, 102, 241, 0.3);
+  color: rgba(255, 255, 255, 0.9);
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  transition: all 0.3s ease;
+  
+  &:focus {
+    background: rgba(15, 23, 42, 0.6);
+    border: 1px solid rgba(99, 102, 241, 0.6);
+    box-shadow: 0 0 15px rgba(99, 102, 241, 0.3);
+    outline: none;
+  }
+  
+  option {
+    background: rgba(15, 23, 42, 0.95);
+    color: rgba(255, 255, 255, 0.9);
+  }
+`;
+
+const FilterBar = styled.div`
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+  background: rgba(15, 23, 42, 0.4);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-radius: 12px;
+  padding: 1rem;
+  border: 1px solid rgba(99, 102, 241, 0.15);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  
+  @media (max-width: 768px) {
+    flex-direction: column;
+  }
+`;
+
+const ActionButton = styled(Button)`
+  background: rgba(79, 70, 229, 0.7);
+  color: white;
+  border: 1px solid rgba(99, 102, 241, 0.3);
+  border-radius: 8px;
+  padding: 0.6rem 1rem;
+  transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+  
+  &:hover {
+    background: rgba(79, 70, 229, 0.9);
+    transform: translateY(-2px);
+    box-shadow: 0 0 15px rgba(99, 102, 241, 0.4);
+  }
+  
+  &:active {
+    transform: translateY(0);
+  }
+`;
+
+const CompanyLogo = styled.div`
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  overflow: hidden;
+  background-color: ${props => props.theme.colors.primaryLight};
+  
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+`;
+
+// Student Card component for empty state
+const StudentCard = styled(Card)`
+  transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+  background: rgba(15, 23, 42, 0.6);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(99, 102, 241, 0.2);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+`;
+
+// Enhanced Status Badge for space theme
+const SpaceStatusBadge = styled(StatusBadge)`
+  padding: 0.35rem 0.8rem;
+  border-radius: 6px;
+  font-weight: 600;
+  text-shadow: 0 0 5px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+`;
+
+// Enhanced Tag component
+const SpaceTag = styled(Tag)`
+  background: rgba(99, 102, 241, 0.15);
+  color: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(99, 102, 241, 0.3);
+  border-radius: 6px;
+  padding: 0.3rem 0.6rem;
+  font-size: 0.8rem;
+  transition: all 0.3s ease;
+  
+  &:hover {
+    background: rgba(99, 102, 241, 0.25);
+    box-shadow: 0 0 10px rgba(99, 102, 241, 0.3);
+  }
+`;
+
+const StudentAvatar = styled.div`
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  overflow: hidden;
+  background-color: ${props => props.theme.colors.primaryLight};
+  
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
   }
 `;
 
@@ -160,90 +439,6 @@ const CommentTextarea = styled.textarea`
     outline: none;
     border-color: ${props => props.theme.colors.primary};
     box-shadow: 0 0 0 2px ${props => props.theme.colors.primaryLight};
-  }
-`;
-
-const FilterGroup = styled.div`
-  display: flex;
-  gap: 1rem;
-  flex-wrap: wrap;
-  
-  @media (max-width: 768px) {
-    flex-direction: column;
-  }
-`;
-
-const DetailItem = styled.div`
-  margin-bottom: 1rem;
-  
-  strong {
-    display: inline-block;
-    min-width: 150px;
-    color: ${props => props.theme.colors.textSecondary};
-  }
-`;
-
-const SupervisorCard = styled.div`
-  background-color: ${props => props.theme.colors.primaryLight};
-  border-radius: 8px;
-  padding: 1rem;
-  margin-bottom: 1.5rem;
-`;
-
-const NotificationToast = styled.div`
-  position: fixed;
-  top: 20px;
-  right: 20px;
-  padding: 1rem;
-  border-radius: 8px;
-  background-color: ${props => props.type === 'success' 
-    ? props.theme.colors.success 
-    : props.type === 'error' 
-      ? props.theme.colors.error 
-      : props.theme.colors.primary};
-  color: white;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-  z-index: 1100;
-  max-width: 350px;
-  animation: slideIn 0.3s ease-out forwards;
-  
-  @keyframes slideIn {
-    from {
-      transform: translateX(100%);
-      opacity: 0;
-    }
-    to {
-      transform: translateX(0);
-      opacity: 1;
-    }
-  }
-`;
-
-const StudentAvatar = styled.div`
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  overflow: hidden;
-  background-color: ${props => props.theme.colors.primaryLight};
-  
-  img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-`;
-
-const CompanyLogo = styled.div`
-  width: 40px;
-  height: 40px;
-  border-radius: 8px;
-  overflow: hidden;
-  background-color: ${props => props.theme.colors.primaryLight};
-  
-  img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
   }
 `;
 
@@ -530,289 +725,323 @@ const ReportsList = () => {
   };
 
   return (
-    <PageContainer>
-      <Container>
+    <SpacePageContainer>
+      <GlassContainer>
         <PageHeader>
-          <PageTitle>Submitted Reports</PageTitle>
+          <GlowingPageTitle>Submitted Reports</GlowingPageTitle>
         </PageHeader>
         
-        <Card>
-          <CardBody>
-            <FilterGroup>
-              <FormGroup style={{ flex: 2 }}>
-                <FormLabel>Search</FormLabel>
-                <FormInput 
-                  type="text" 
-                  placeholder="Search by title, student name, or company..." 
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                />
-              </FormGroup>
-              
-              <FormGroup style={{ flex: 1 }}>
-                <FormLabel>Status</FormLabel>
-                <FormSelect
-                  value={statusFilter}
-                  onChange={(e) => setStatusFilter(e.target.value)}
-                >
-                  <option value="all">All Statuses</option>
-                  <option value="pending">Pending</option>
-                  <option value="flagged">Flagged</option>
-                  <option value="accepted">Accepted</option>
-                  <option value="rejected">Rejected</option>
-                </FormSelect>
-              </FormGroup>
-              
-              <FormGroup style={{ flex: 1 }}>
-                <FormLabel>Major</FormLabel>
-                <FormSelect
-                  value={majorFilter}
-                  onChange={(e) => setMajorFilter(e.target.value)}
-                >
-                  <option value="all">All Majors</option>
-                  {uniqueMajors.map(major => (
-                    <option key={major} value={major}>{major}</option>
-                  ))}
-                </FormSelect>
-              </FormGroup>
-            </FilterGroup>
-            
-            {currentReports.length > 0 ? (
-              <TableContainer>
-                <Table>
-                  <TableHead>
-                    <tr>
-                      <th>Student</th>
-                      <th>Title</th>
-                      <th>Company</th>
-                      <th>Major</th>
-                      <th>Submission Date</th>
-                      <th>Status</th>
-                      <th>Actions</th>
-                    </tr>
-                  </TableHead>
-                  <TableBody>
-                    {currentReports.map(report => (
-                      <tr key={report.id}>
-                        <td>
-                          <Flex alignItems="center" gap="0.5rem">
-                            <StudentAvatar>
-                              <img src={report.studentImage} alt={report.studentName} />
-                            </StudentAvatar>
-                            <div>
-                              <div style={{ fontWeight: 500 }}>{report.studentName}</div>
-                              <div style={{ fontSize: '0.8rem', color: '#666' }}>{report.studentId}</div>
-                            </div>
-                          </Flex>
-                        </td>
-                        <td>{report.title}</td>
-                        <td>
-                          <Flex alignItems="center" gap="0.5rem">
-                            <CompanyLogo>
-                              <img src={report.companyLogo} alt={report.company} />
-                            </CompanyLogo>
-                            <span>{report.company}</span>
-                          </Flex>
-                        </td>
-                        <td>{report.studentMajor}</td>
-                        <td>{new Date(report.submissionDate).toLocaleDateString()}</td>
-                        <td>{getStatusBadge(report.status)}</td>
-                        <td>
-                          <Button 
-                            variant="primary" 
-                            size="small" 
-                            onClick={() => openReportDetails(report)}
-                          >
-                            View
-                          </Button>
-                        </td>
-                      </tr>
-                    ))}
-                  </TableBody>
-                </Table>
-              </TableContainer>
-            ) : (
-              <div style={{ textAlign: 'center', padding: '2rem' }}>
-                <h3>No reports found</h3>
-                <p>Try adjusting your search filters</p>
-              </div>
-            )}
-            
-            {totalPages > 1 && (
-              <Pagination>
-                <PageButton 
-                  onClick={prevPage} 
-                  disabled={currentPage === 1}
-                >
-                  &laquo;
-                </PageButton>
-                
-                {[...Array(totalPages).keys()].map(number => (
-                  <PageButton
-                    key={number + 1}
-                    active={currentPage === number + 1}
-                    onClick={() => paginate(number + 1)}
-                  >
-                    {number + 1}
-                  </PageButton>
+        <FilterBar>
+          <FormGroup style={{ flex: 2 }}>
+            <SearchInput 
+              type="text" 
+              placeholder="Search by title, student name, or company..." 
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+            />
+          </FormGroup>
+          
+          <FormGroup style={{ flex: 1 }}>
+            <StatusFilter
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+            >
+              <option value="all">All Statuses</option>
+              <option value="pending">Pending</option>
+              <option value="flagged">Flagged</option>
+              <option value="accepted">Accepted</option>
+              <option value="rejected">Rejected</option>
+            </StatusFilter>
+          </FormGroup>
+          
+          <FormGroup style={{ flex: 1 }}>
+            <StatusFilter
+              value={majorFilter}
+              onChange={(e) => setMajorFilter(e.target.value)}
+            >
+              <option value="all">All Majors</option>
+              {uniqueMajors.map(major => (
+                <option key={major} value={major}>{major}</option>
+              ))}
+            </StatusFilter>
+          </FormGroup>
+        </FilterBar>
+        
+        {currentReports.length > 0 ? (
+          <TableContainer>
+            <Table>
+              <TableHead>
+                <tr>
+                  <th>Student</th>
+                  <th>Title</th>
+                  <th>Company</th>
+                  <th>Major</th>
+                  <th>Submission Date</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </TableHead>
+              <TableBody>
+                {currentReports.map(report => (
+                  <tr key={report.id}>
+                    <td>
+                      <Flex alignItems="center" gap="0.5rem">
+                        <StudentAvatar>
+                          <img src={report.studentImage} alt={report.studentName} />
+                        </StudentAvatar>
+                        <div>
+                          <div style={{ fontWeight: 600, color: 'rgba(255, 255, 255, 0.95)' }}>{report.studentName}</div>
+                          <div style={{ fontSize: '0.8rem', color: 'rgba(255, 255, 255, 0.6)' }}>{report.studentId}</div>
+                        </div>
+                      </Flex>
+                    </td>
+                    <td>{report.title}</td>
+                    <td>
+                      <Flex alignItems="center" gap="0.5rem">
+                        <CompanyLogo>
+                          <img src={report.companyLogo} alt={report.company} />
+                        </CompanyLogo>
+                        <span>{report.company}</span>
+                      </Flex>
+                    </td>
+                    <td>{report.studentMajor}</td>
+                    <td>{new Date(report.submissionDate).toLocaleDateString()}</td>
+                    <td>{getStatusBadge(report.status)}</td>
+                    <td>
+                      <ActionButton 
+                        size="small" 
+                        onClick={() => openReportDetails(report)}
+                      >
+                        View
+                      </ActionButton>
+                    </td>
+                  </tr>
                 ))}
-                
-                <PageButton 
-                  onClick={nextPage} 
-                  disabled={currentPage === totalPages}
-                >
-                  &raquo;
-                </PageButton>
-              </Pagination>
-            )}
-          </CardBody>
-        </Card>
-      </Container>
+              </TableBody>
+            </Table>
+          </TableContainer>
+        ) : (
+          <StudentCard>
+            <CardBody>
+              <div style={{ textAlign: 'center', padding: '2rem' }}>
+                <h3 style={{ color: 'rgba(255, 255, 255, 0.9)', textShadow: '0 0 8px rgba(99, 102, 241, 0.4)' }}>No reports found</h3>
+                <p style={{ color: 'rgba(255, 255, 255, 0.7)' }}>Try adjusting your search filters</p>
+              </div>
+            </CardBody>
+          </StudentCard>
+        )}
+        
+        {totalPages > 1 && (
+          <Pagination>
+            <PageButton 
+              onClick={prevPage} 
+              disabled={currentPage === 1}
+            >
+              &laquo;
+            </PageButton>
+            
+            {[...Array(totalPages).keys()].map(number => (
+              <PageButton
+                key={number + 1}
+                active={currentPage === number + 1}
+                onClick={() => paginate(number + 1)}
+              >
+                {number + 1}
+              </PageButton>
+            ))}
+            
+            <PageButton 
+              onClick={nextPage} 
+              disabled={currentPage === totalPages}
+            >
+              &raquo;
+            </PageButton>
+          </Pagination>
+        )}
+      </GlassContainer>
       
       {isModalOpen && selectedReport && (
         <ReportModal>
-          <ModalContent>
-            <CloseButton onClick={closeModal}>&times;</CloseButton>
-            
-            <h2 style={{ marginBottom: '1rem' }}>{selectedReport.title}</h2>
-            
-            <Flex alignItems="center" gap="1rem" marginBottom="1.5rem">
-              <StudentAvatar style={{ width: '60px', height: '60px' }}>
-                <img src={selectedReport.studentImage} alt={selectedReport.studentName} />
-              </StudentAvatar>
-              <div>
-                <h3 style={{ margin: '0 0 0.5rem 0' }}>{selectedReport.studentName}</h3>
-                <p style={{ margin: 0, color: '#666' }}>{selectedReport.studentId} • {selectedReport.studentMajor}</p>
-              </div>
-            </Flex>
-            
-            <Grid columns={2} mobileColumns={1}>
-              <GridItem>
-                <DetailItem>
-                  <strong>Report ID:</strong> {selectedReport.id}
-                </DetailItem>
-                <DetailItem>
-                  <Flex alignItems="center" gap="0.5rem">
-                    <strong>Company:</strong> 
-                    <CompanyLogo>
-                      <img src={selectedReport.companyLogo} alt={selectedReport.company} />
-                    </CompanyLogo>
-                    {selectedReport.company}
-                  </Flex>
-                </DetailItem>
-                <DetailItem>
-                  <strong>Type:</strong> {selectedReport.type.charAt(0).toUpperCase() + selectedReport.type.slice(1)} Report
-                </DetailItem>
-              </GridItem>
-              <GridItem>
-                <DetailItem>
-                  <strong>Submission Date:</strong> {new Date(selectedReport.submissionDate).toLocaleDateString()}
-                </DetailItem>
-                <DetailItem>
-                  <strong>Internship Period:</strong> {new Date(selectedReport.internshipDates.startDate).toLocaleDateString()} to {new Date(selectedReport.internshipDates.endDate).toLocaleDateString()}
-                </DetailItem>
-                <DetailItem>
-                  <strong>Current Status:</strong> {getStatusBadge(selectedReport.status)}
-                </DetailItem>
-              </GridItem>
-            </Grid>
-            
-            <Divider margin="1.5rem 0" />
-            
-            <h3>Company Supervisor</h3>
-            <SupervisorCard>
-              <Flex alignItems="center" gap="1rem" marginBottom="1rem">
-                <StudentAvatar>
-                  <img src={selectedReport.supervisor.image} alt={selectedReport.supervisor.name} />
+          <ModalCard>
+            <ModalHeader>
+              <h2>{selectedReport.title}</h2>
+              <CloseButton onClick={closeModal}>Close</CloseButton>
+            </ModalHeader>
+            <CardBody>
+              <Flex alignItems="center" gap="1rem" marginBottom="1.5rem">
+                <StudentAvatar style={{ width: '60px', height: '60px' }}>
+                  <img src={selectedReport.studentImage} alt={selectedReport.studentName} />
                 </StudentAvatar>
                 <div>
-                  <h4 style={{ margin: '0 0 0.25rem 0' }}>{selectedReport.supervisor.name}</h4>
-                  <p style={{ margin: 0, color: '#666' }}>{selectedReport.supervisor.position}</p>
+                  <h3 style={{ margin: '0 0 0.5rem 0', color: '#fff' }}>{selectedReport.studentName}</h3>
+                  <p style={{ margin: 0, color: 'rgba(255, 255, 255, 0.7)' }}>{selectedReport.studentId} • {selectedReport.studentMajor}</p>
                 </div>
               </Flex>
+              
               <Grid columns={2} mobileColumns={1}>
                 <GridItem>
-                  <DetailItem>
-                    <strong>Email:</strong> {selectedReport.supervisor.email}
-                  </DetailItem>
+                  <div style={{ marginBottom: '1rem' }}>
+                    <strong style={{ display: 'inline-block', minWidth: '150px', color: 'rgba(255, 255, 255, 0.7)' }}>Report ID:</strong> 
+                    <span style={{ color: 'rgba(255, 255, 255, 0.9)' }}>{selectedReport.id}</span>
+                  </div>
+                  <div style={{ marginBottom: '1rem' }}>
+                    <strong style={{ display: 'inline-block', minWidth: '150px', color: 'rgba(255, 255, 255, 0.7)' }}>Company:</strong> 
+                    <Flex alignItems="center" gap="0.5rem" display="inline-flex">
+                      <CompanyLogo>
+                        <img src={selectedReport.companyLogo} alt={selectedReport.company} />
+                      </CompanyLogo>
+                      <span style={{ color: 'rgba(255, 255, 255, 0.9)' }}>{selectedReport.company}</span>
+                    </Flex>
+                  </div>
+                  <div style={{ marginBottom: '1rem' }}>
+                    <strong style={{ display: 'inline-block', minWidth: '150px', color: 'rgba(255, 255, 255, 0.7)' }}>Type:</strong> 
+                    <span style={{ color: 'rgba(255, 255, 255, 0.9)' }}>{selectedReport.type.charAt(0).toUpperCase() + selectedReport.type.slice(1)} Report</span>
+                  </div>
                 </GridItem>
                 <GridItem>
-                  <DetailItem>
-                    <strong>Phone:</strong> {selectedReport.supervisor.phone}
-                  </DetailItem>
+                  <div style={{ marginBottom: '1rem' }}>
+                    <strong style={{ display: 'inline-block', minWidth: '150px', color: 'rgba(255, 255, 255, 0.7)' }}>Submission:</strong> 
+                    <span style={{ color: 'rgba(255, 255, 255, 0.9)' }}>{new Date(selectedReport.submissionDate).toLocaleDateString()}</span>
+                  </div>
+                  <div style={{ marginBottom: '1rem' }}>
+                    <strong style={{ display: 'inline-block', minWidth: '150px', color: 'rgba(255, 255, 255, 0.7)' }}>Internship:</strong> 
+                    <span style={{ color: 'rgba(255, 255, 255, 0.9)' }}>{new Date(selectedReport.internshipDates.startDate).toLocaleDateString()} to {new Date(selectedReport.internshipDates.endDate).toLocaleDateString()}</span>
+                  </div>
+                  <div style={{ marginBottom: '1rem' }}>
+                    <strong style={{ display: 'inline-block', minWidth: '150px', color: 'rgba(255, 255, 255, 0.7)' }}>Status:</strong> 
+                    <SpaceStatusBadge status={selectedReport.status}>
+                      {selectedReport.status.charAt(0).toUpperCase() + selectedReport.status.slice(1)}
+                    </SpaceStatusBadge>
+                  </div>
                 </GridItem>
               </Grid>
-            </SupervisorCard>
-            
-            <h3>Evaluation Summary</h3>
-            <p>
-              <strong>Overall Score:</strong> {selectedReport.evaluationScore}/100
-            </p>
-            
-            <h4>Skills Demonstrated</h4>
-            <TagGroup>
-              {selectedReport.skills.map((skill, index) => (
-                <Tag key={index}>{skill}</Tag>
-              ))}
-            </TagGroup>
-            
-            <Divider margin="1.5rem 0" />
-            
-            <div style={{ marginTop: '1rem' }}>
-              <h3>Report Content</h3>
-              <p style={{ marginTop: '0.5rem' }}>
-                This is a placeholder for the report content. In a real application, the actual report content would be displayed here.
-              </p>
               
-              <div style={{ marginTop: '1.5rem' }}>
-                <h3>Change Status</h3>
-                <StatusButtonGroup>
-                  <StatusButton 
-                    variant={selectedReport.status === 'accepted' ? 'accent' : 'outline'}
-                    onClick={() => handleStatusChange('accepted')}
-                  >
-                    Accept
-                  </StatusButton>
-                  <StatusButton 
-                    variant={selectedReport.status === 'flagged' ? 'warning' : 'outline'}
-                    onClick={() => handleStatusChange('flagged')}
-                  >
-                    Flag
-                  </StatusButton>
-                  <StatusButton 
-                    variant={selectedReport.status === 'rejected' ? 'danger' : 'outline'}
-                    onClick={() => handleStatusChange('rejected')}
-                  >
-                    Reject
-                  </StatusButton>
-                </StatusButtonGroup>
+              <Divider style={{ margin: '1.5rem 0', background: 'rgba(99, 102, 241, 0.2)' }} />
+              
+              <h3 style={{ color: '#fff', marginBottom: '1rem' }}>Company Supervisor</h3>
+              <div style={{ 
+                background: 'rgba(15, 23, 42, 0.5)',
+                borderRadius: '12px',
+                padding: '1.2rem',
+                marginBottom: '1.5rem',
+                border: '1px solid rgba(99, 102, 241, 0.2)',
+                boxShadow: '0 0 15px rgba(0, 0, 0, 0.1)',
+              }}>
+                <Flex alignItems="center" gap="1rem" marginBottom="1rem">
+                  <StudentAvatar>
+                    <img src={selectedReport.supervisor.image} alt={selectedReport.supervisor.name} />
+                  </StudentAvatar>
+                  <div>
+                    <h4 style={{ margin: '0 0 0.25rem 0', color: '#fff' }}>{selectedReport.supervisor.name}</h4>
+                    <p style={{ margin: 0, color: 'rgba(255, 255, 255, 0.7)' }}>{selectedReport.supervisor.position}</p>
+                  </div>
+                </Flex>
+                <Grid columns={2} mobileColumns={1}>
+                  <GridItem>
+                    <div style={{ marginBottom: '0.5rem' }}>
+                      <strong style={{ display: 'inline-block', minWidth: '80px', color: 'rgba(255, 255, 255, 0.7)' }}>Email:</strong> 
+                      <span style={{ color: 'rgba(255, 255, 255, 0.9)' }}>{selectedReport.supervisor.email}</span>
+                    </div>
+                  </GridItem>
+                  <GridItem>
+                    <div style={{ marginBottom: '0.5rem' }}>
+                      <strong style={{ display: 'inline-block', minWidth: '80px', color: 'rgba(255, 255, 255, 0.7)' }}>Phone:</strong> 
+                      <span style={{ color: 'rgba(255, 255, 255, 0.9)' }}>{selectedReport.supervisor.phone}</span>
+                    </div>
+                  </GridItem>
+                </Grid>
               </div>
               
-              <CommentSection>
-                <h3>Feedback</h3>
-                <CommentTextarea
-                  placeholder="Enter your feedback or comments here..."
-                  value={feedbackComment}
-                  onChange={(e) => setFeedbackComment(e.target.value)}
-                />
-                <Button 
-                  variant="primary"
-                  onClick={submitFeedback}
-                >
-                  Submit Feedback
-                </Button>
-              </CommentSection>
-            </div>
-          </ModalContent>
+              <h3 style={{ color: '#fff', marginBottom: '1rem' }}>Evaluation Summary</h3>
+              <p style={{ color: 'rgba(255, 255, 255, 0.9)', marginBottom: '1.2rem' }}>
+                <strong style={{ color: 'rgba(255, 255, 255, 0.7)' }}>Overall Score:</strong> {selectedReport.evaluationScore}/100
+              </p>
+              
+              <h4 style={{ color: '#fff', marginBottom: '0.8rem' }}>Skills Demonstrated</h4>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '1.5rem' }}>
+                {selectedReport.skills.map((skill, index) => (
+                  <SpaceTag key={index}>{skill}</SpaceTag>
+                ))}
+              </div>
+              
+              <Divider style={{ margin: '1.5rem 0', background: 'rgba(99, 102, 241, 0.2)' }} />
+              
+              <div style={{ marginTop: '1rem' }}>
+                <h3 style={{ color: '#fff', marginBottom: '1rem' }}>Report Content</h3>
+                <p style={{ color: 'rgba(255, 255, 255, 0.9)', marginBottom: '1.5rem', lineHeight: '1.6' }}>
+                  This is a placeholder for the report content. In a real application, the actual report content would be displayed here.
+                </p>
+                
+                <div style={{ marginTop: '1.5rem' }}>
+                  <h3 style={{ color: '#fff', marginBottom: '1rem' }}>Change Status</h3>
+                  <StatusButtonGroup>
+                    <StatusButton 
+                      variant={selectedReport.status === 'accepted' ? 'accent' : 'outline'}
+                      onClick={() => handleStatusChange('accepted')}
+                    >
+                      Accept
+                    </StatusButton>
+                    <StatusButton 
+                      variant={selectedReport.status === 'flagged' ? 'warning' : 'outline'}
+                      onClick={() => handleStatusChange('flagged')}
+                    >
+                      Flag
+                    </StatusButton>
+                    <StatusButton 
+                      variant={selectedReport.status === 'rejected' ? 'danger' : 'outline'}
+                      onClick={() => handleStatusChange('rejected')}
+                    >
+                      Reject
+                    </StatusButton>
+                  </StatusButtonGroup>
+                </div>
+                
+                <CommentSection>
+                  <h3 style={{ color: '#fff', marginBottom: '1rem' }}>Feedback</h3>
+                  <CommentTextarea
+                    placeholder="Enter your feedback or comments here..."
+                    value={feedbackComment}
+                    onChange={(e) => setFeedbackComment(e.target.value)}
+                  />
+                  <ActionButton 
+                    onClick={submitFeedback}
+                  >
+                    Submit Feedback
+                  </ActionButton>
+                </CommentSection>
+              </div>
+            </CardBody>
+          </ModalCard>
         </ReportModal>
       )}
       
       {notification && (
-        <NotificationToast type={notification.type}>
+        <div style={{
+          position: 'fixed',
+          top: '20px',
+          right: '20px',
+          padding: '1rem',
+          borderRadius: '8px',
+          background: notification.type === 'success' 
+            ? 'rgba(16, 185, 129, 0.9)' 
+            : notification.type === 'error'
+              ? 'rgba(239, 68, 68, 0.9)'
+              : 'rgba(245, 158, 11, 0.9)',
+          color: 'white',
+          boxShadow: '0 4px 20px rgba(0, 0, 0, 0.2)',
+          backdropFilter: 'blur(10px)',
+          border: `1px solid ${notification.type === 'success' 
+            ? 'rgba(16, 185, 129, 0.5)' 
+            : notification.type === 'error'
+              ? 'rgba(239, 68, 68, 0.5)'
+              : 'rgba(245, 158, 11, 0.5)'}`,
+          zIndex: 1100,
+          maxWidth: '350px',
+        }}>
           {notification.message}
-        </NotificationToast>
+        </div>
       )}
-    </PageContainer>
+    </SpacePageContainer>
   );
 };
 

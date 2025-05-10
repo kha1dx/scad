@@ -13,6 +13,7 @@ import Profile from '../pages/Profile/Profile';
 import SuggestedCompanies from '../pages/SuggestedCompanies/SuggestedCompanies';
 import Majors from '../pages/Majors/Majors';
 import MajorSelection from '../pages/MajorSelection/MajorSelection';
+import Reports from '../pages/Reports';
 import { useAuth } from '../contexts/AuthContext';
 
 // A wrapper component to protect routes requiring authentication
@@ -89,6 +90,12 @@ export const appRoutes = [
   {
     path: '/profile',
     element: <Profile />,
+    protected: true,
+    requiredRoles: ['student', 'proStudent']
+  },
+  {
+    path: '/reports',
+    element: <Reports />,
     protected: true,
     requiredRoles: ['student', 'proStudent']
   },

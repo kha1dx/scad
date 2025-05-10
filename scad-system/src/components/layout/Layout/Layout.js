@@ -1,13 +1,13 @@
 import React from 'react';
 import Header from '../Header/Header';
 import Footer from '../Footer/Footer';
+import AnimatedBackground from '../AnimatedBackground/AnimatedBackground';
 import { useAuth } from '../../../contexts/AuthContext';
 import { useLocation } from 'react-router-dom';
 
 import styled from 'styled-components';
 
 const LayoutContainer = styled.div`
-  
   display: flex;
   flex-direction: column;
   min-height: 100vh;
@@ -28,16 +28,15 @@ const Layout = ({ children }) => {
   // Check if current page is login page
   const isLoginPage = location.pathname === '/login' || location.pathname === '/';
   
-  
   return (
     <LayoutContainer>
       <AnimatedBackground isLoginPage={isLoginPage} />
       {user && <Header />}
-      <main style={{ flex: 1, padding: '2rem 0' }}>
+      <Main>
         {children}
-      </main>
+      </Main>
       <Footer />
-    </div>
+    </LayoutContainer>
   );
 };
 

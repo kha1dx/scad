@@ -80,23 +80,83 @@ export const Sidebar = styled.aside`
 `;
 
 export const PageHeader = styled.header`
-  margin-bottom: 2rem;
+  margin-bottom: 2.5rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  padding: 1.5rem;
+  background: rgba(15, 23, 42, 0.7);
+  backdrop-filter: blur(10px);
+  border-radius: 16px;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  box-shadow: 0 8px 32px rgba(31, 38, 135, 0.15);
+  position: relative;
+  overflow: hidden;
+  
+  /* Space-inspired background with subtle gradient and stars */
+  &:before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: 
+      radial-gradient(circle at 20% 30%, rgba(99, 102, 241, 0.15) 0%, transparent 50%),
+      radial-gradient(circle at 80% 70%, rgba(124, 58, 237, 0.1) 0%, transparent 50%);
+    z-index: -1;
+  }
+  
+  /* Animated subtle star effect */
+  &:after {
+    content: '';
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    top: 0;
+    left: 0;
+    background-image: 
+      radial-gradient(1px 1px at 10% 10%, rgba(255, 255, 255, 0.9) 1px, transparent 0),
+      radial-gradient(1px 1px at 30% 40%, rgba(255, 255, 255, 0.8) 1px, transparent 0),
+      radial-gradient(1px 1px at 50% 20%, rgba(255, 255, 255, 0.7) 1px, transparent 0),
+      radial-gradient(1px 1px at 70% 60%, rgba(255, 255, 255, 0.8) 1px, transparent 0),
+      radial-gradient(1px 1px at 90% 30%, rgba(255, 255, 255, 0.9) 1px, transparent 0);
+    z-index: -1;
+    opacity: 0.5;
+  }
   
   @media (max-width: 768px) {
     flex-direction: column;
     align-items: flex-start;
-    gap: 1rem;
+    gap: 1.25rem;
+    padding: 1.25rem;
   }
 `;
 
 export const PageTitle = styled.h1`
   margin: 0;
-  font-size: 2rem;
-  font-weight: 700;
-  color: #333;
+  font-size: 2.25rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.95);
+  text-shadow: 0 0 15px rgba(99, 102, 241, 0.5);
+  letter-spacing: 0.5px;
+  position: relative;
+  
+  /* Subtle glass underline effect */
+  &:after {
+    content: '';
+    position: absolute;
+    bottom: -5px;
+    left: 0;
+    width: 60%;
+    height: 2px;
+    background: linear-gradient(90deg, 
+      rgba(255, 255, 255, 0.7), 
+      rgba(99, 102, 241, 0.5),
+      rgba(255, 255, 255, 0)
+    );
+    border-radius: 1px;
+  }
 `;
 
 export const PageSubtitle = styled.p`

@@ -1,4 +1,5 @@
 import React from 'react';
+import { PageHeader, PageTitle } from '../../../styles/components';
 
 const CompanyDashboard = () => {
   // Mock data for recent applications
@@ -65,7 +66,9 @@ const CompanyDashboard = () => {
 
   return (
     <div className="container">
-      <h1>Company Dashboard</h1>
+      <PageHeader>
+        <PageTitle>Company Dashboard</PageTitle>
+      </PageHeader>
       <div className="card">
         <h2>Welcome to SCAD System</h2>
         <p>Manage your internship postings and applications.</p>

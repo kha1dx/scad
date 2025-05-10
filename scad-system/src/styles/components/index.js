@@ -6,7 +6,7 @@
  * import { Button, Card, FormInput } from '../styles/components';
  */
 
-import Button from './Button';
+import { Button, PrimaryButton, SecondaryButton, IconButton } from './Button';
 import Card, { CardHeader, CardBody, CardFooter, CardTitle, CardSubtitle } from './Card';
 import {
   FormGroup,
@@ -78,7 +78,7 @@ import AuthFooter from './AuthFooter';
 
 export {
   // Button
-  Button,
+  
   
   // Card
   Card,
@@ -160,5 +160,11 @@ export {
   TagGroup,
   
   // Auth
-  AuthFooter
+  AuthFooter,
+  
+  // Buttons
+  Button,
+  PrimaryButton,
+  SecondaryButton,
+  IconButton
 };

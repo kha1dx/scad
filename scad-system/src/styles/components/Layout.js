@@ -212,7 +212,8 @@ export const SectionTitle = styled.h2`
   color: #333;
 `;
 
-export default {
+// Export named components grouped in an object
+const LayoutComponents = {
   Container,
   PageContainer,
   ContentWrapper,
@@ -228,3 +229,5 @@ export default {
   Section,
   SectionTitle
 };
+
+export default LayoutComponents;

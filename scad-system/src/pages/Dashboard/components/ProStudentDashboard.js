@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import styled from 'styled-components';
 import SuggestedCompanies from '../../../components/proStudent/SuggestedCompanies/SuggestedCompanies';
+// Import only what's needed to avoid unused variable warnings
+import { Button } from '../../../styles/components';
 
 const ProStudentDashboard = () => {
 const [confirmationMessages, setConfirmationMessages] = useState([
@@ -237,14 +239,47 @@ const WorkshopLocation = styled.div`
 `;
 
 const ViewAllButton = styled.button`
-  background-color: transparent;
-  color: #2196f3;
-  border: none;
-  padding: 0;
+  background-color: rgba(79, 70, 229, 0.1);
+  color: rgba(79, 70, 229, 0.9);
+  border: 1px solid rgba(79, 70, 229, 0.2);
+  padding: 6px 12px;
   font-size: 14px;
   font-weight: bold;
   cursor: pointer;
-  text-decoration: underline;
+  text-decoration: none;
+  border-radius: 6px;
+  transition: all 0.25s ease;
+  backdrop-filter: blur(4px);
+  position: relative;
+  overflow: hidden;
+  
+  &:before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(45deg, transparent, rgba(79, 70, 229, 0.1), transparent);
+    transform: translateX(-100%);
+    transition: 0.6s;
+  }
+  
+  &:hover {
+    background-color: rgba(99, 102, 241, 0.15);
+    box-shadow: 0 4px 10px rgba(79, 70, 229, 0.3);
+    text-decoration: underline;
+    transform: translateY(-1px);
+    
+    &:before {
+      transform: translateX(100%);
+    }
+  }
+  
+  &:focus {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.3);
+  }
 `;
 
 const CounselorsList = styled.div`
@@ -284,17 +319,45 @@ const CounselorSpecialty = styled.div`
   margin-bottom: 10px;
 `;
 
-const ScheduleButton = styled.button`
-  background-color: #2196f3;
-  color: white;
-  border: none;
-  border-radius: 4px;
+const ScheduleButton = styled(Button)`
   padding: 5px 10px;
   font-size: 14px;
-  cursor: pointer;
+  background: rgba(79, 70, 229, 0.85);
+  backdrop-filter: blur(4px);
+  border: 1px solid rgba(99, 102, 241, 0.5);
+  position: relative;
+  overflow: hidden;
+  
+  &:before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+    transform: translateX(-100%);
+    transition: 0.6s;
+  }
   
   &:hover {
-    background-color: #1976d2;
+    background: rgba(79, 70, 229, 0.95);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px -5px rgba(79, 70, 229, 0.5), 0 0 0 2px rgba(129, 140, 248, 0.3);
+    
+    &:before {
+      transform: translateX(100%);
+    }
+  }
+  
+  &:focus {
+    animation: pulse 1.5s infinite;
+  }
+  
+  @keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(79, 70, 229, 0.7); }
+    70% { box-shadow: 0 0 0 10px rgba(79, 70, 229, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(79, 70, 229, 0); }
   }
 `;
 

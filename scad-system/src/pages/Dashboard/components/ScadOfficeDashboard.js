@@ -10,6 +10,7 @@ import {
   FormInput,
   Divider
 } from '../../../styles/components';
+import { Button } from '../../../styles/components';
 import StudentsList from '../../../components/scadOffice/StudentsList/StudentsList';
 import StudentProfile from '../../../components/scadOffice/StudentProfile/StudentProfile';
 import ReportsList from '../../../components/scadOffice/ReportsList/ReportsList';
@@ -45,26 +46,19 @@ const DashboardNav = styled.nav`
   }
 `;
 
-const NavButton = styled.button`
+const NavButton = styled(Button)`
   flex: 1;
   min-width: 150px;
-  padding: 1rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  background-color: ${props => props.active ? props.theme.colors.primary : 'transparent'};
+  background: ${props => props.active ? 'rgba(79, 70, 229, 0.85)' : 'rgba(15, 23, 42, 0.4)'};
   color: ${props => props.active ? 'white' : props.theme.colors.textPrimary};
-  border: none;
-  border-radius: 8px;
-  font-size: 1rem;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.3s ease;
+  border: ${props => props.active ? '1px solid rgba(99, 102, 241, 0.5)' : '1px solid rgba(148, 163, 184, 0.2)'};
   
   &:hover {
-    background-color: ${props => props.active ? props.theme.colors.primaryDark : 'rgba(0, 0, 0, 0.05)'};
+    background: ${props => props.active ? 'rgba(79, 70, 229, 0.95)' : 'rgba(99, 102, 241, 0.15)'};
     transform: translateY(-2px);
+    box-shadow: ${props => props.active ? 
+      '0 8px 25px -5px rgba(79, 70, 229, 0.5), 0 0 0 2px rgba(129, 140, 248, 0.3)' : 
+      '0 7px 20px -5px rgba(31, 38, 135, 0.3), 0 0 0 2px rgba(99, 102, 241, 0.1)'};
   }
   
   svg {
@@ -126,9 +120,9 @@ const DateInputGroup = styled.div`
 
 const ActionButton = styled.button`
   padding: 0.75rem 1.5rem;
-  background-color: ${props => props.primary ? props.theme.colors.primary : 'transparent'};
+  background-color: ${props => props.primary ? 'rgba(79, 70, 229, 0.85)' : 'rgba(15, 23, 42, 0.3)'};
   color: ${props => props.primary ? 'white' : props.theme.colors.primary};
-  border: ${props => props.primary ? 'none' : `1px solid ${props.theme.colors.primary}`};
+  border: ${props => props.primary ? '1px solid rgba(99, 102, 241, 0.5)' : '1.5px solid rgba(99, 102, 241, 0.6)'};
   border-radius: 8px;
   font-size: 0.95rem;
   font-weight: 500;
@@ -137,11 +131,61 @@ const ActionButton = styled.button`
   display: flex;
   align-items: center;
   gap: 0.5rem;
+  position: relative;
+  overflow: hidden;
+  letter-spacing: 0.5px;
+  backdrop-filter: blur(8px);
+  
+  &:before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(
+      135deg,
+      ${props => props.primary 
+        ? 'rgba(129, 140, 248, 0.2) 0%, rgba(99, 102, 241, 0.2) 50%, rgba(79, 70, 229, 0.1) 100%'
+        : 'rgba(255, 255, 255, 0.1) 0%, rgba(99, 102, 241, 0.1) 50%, rgba(15, 23, 42, 0.1) 100%'}
+    );
+    z-index: -1;
+  }
+  
+  &:after {
+    content: '';
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    top: -100%;
+    left: -100%;
+    background: linear-gradient(
+      45deg,
+      transparent 0%,
+      rgba(255, 255, 255, 0.1) 45%,
+      rgba(255, 255, 255, 0.3) 50%,
+      rgba(255, 255, 255, 0.1) 55%,
+      transparent 100%
+    );
+    transition: all 0.6s ease;
+    z-index: 1;
+  }
   
   &:hover {
-    background-color: ${props => props.primary ? props.theme.colors.primaryDark : 'rgba(63, 81, 181, 0.05)'};
+    background-color: ${props => props.primary ? 'rgba(79, 70, 229, 0.95)' : 'rgba(99, 102, 241, 0.15)'};
     transform: translateY(-2px);
-    box-shadow: ${props => props.primary ? '0 4px 12px rgba(63, 81, 181, 0.2)' : 'none'};
+    box-shadow: ${props => props.primary 
+      ? '0 8px 25px -5px rgba(79, 70, 229, 0.5), 0 0 0 2px rgba(129, 140, 248, 0.3)'
+      : '0 7px 20px -5px rgba(31, 38, 135, 0.3), 0 0 0 2px rgba(99, 102, 241, 0.1)'};
+    
+    &:after {
+      top: 100%;
+      left: 100%;
+    }
+  }
+  
+  &:active {
+    transform: translateY(0);
   }
   
   svg {
@@ -233,9 +277,33 @@ const ApprovalAction = styled.button`
   font-weight: 500;
   cursor: pointer;
   transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+  
+  &:before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(
+      135deg,
+      rgba(255, 193, 7, 0.2) 0%,
+      rgba(255, 193, 7, 0.1) 50%,
+      rgba(255, 193, 7, 0.05) 100%
+    );
+    z-index: -1;
+  }
   
   &:hover {
     background-color: ${props => props.theme.colors.warningDark};
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(255, 193, 7, 0.3);
+  }
+  
+  &:active {
+    transform: translateY(0);
   }
 `;
 

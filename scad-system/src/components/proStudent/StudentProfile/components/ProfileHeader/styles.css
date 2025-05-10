@@ -1,0 +1,49 @@
+.profile-header {
+  margin-bottom: 2rem;
+}
+
+.profile-info {
+  padding: 1.5rem;
+}
+
+.profile-info-content {
+  display: flex;
+  gap: 2rem;
+  align-items: center;
+}
+
+.profile-image-container {
+  flex-shrink: 0;
+}
+
+.profile-image {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid var(--primary-color);
+}
+
+.profile-details h2 {
+  margin: 0 0 0.5rem 0;
+}
+
+.profile-details p {
+  margin: 0 0 0.25rem 0;
+}
+
+.academic-info {
+  color: var(--text-secondary);
+}
+
+.pro-badge {
+  display: inline-block;
+  background-color: var(--primary-color);
+  color: white;
+  padding: 0.2rem 0.5rem;
+  border-radius: 4px;
+  font-size: 0.7rem;
+  font-weight: bold;
+  text-transform: uppercase;
+  margin-left: 0.5rem;
+} 

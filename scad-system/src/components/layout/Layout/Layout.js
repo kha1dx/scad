@@ -3,6 +3,8 @@ import Header from '../Header/Header';
 import Footer from '../Footer/Footer';
 import AnimatedBackground from '../AnimatedBackground/AnimatedBackground';
 import { useAuth } from '../../../contexts/AuthContext';
+import { useLocation } from 'react-router-dom';
+
 import styled from 'styled-components';
 
 const LayoutContainer = styled.div`
@@ -22,10 +24,15 @@ const Main = styled.main`
 
 const Layout = ({ children }) => {
   const { user } = useAuth();
+  const location = useLocation();
+  
+  // Check if current page is login page
+  const isLoginPage = location.pathname === '/login' || location.pathname === '/';
+  
   
   return (
     <LayoutContainer>
-      <AnimatedBackground />
+      <AnimatedBackground isLoginPage={isLoginPage} />
       {user && <Header />}
       <Main>
         {children}

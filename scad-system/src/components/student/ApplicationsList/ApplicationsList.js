@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { PageHeader, PageTitle } from '../../../styles/components';
 
 // Mock data for student applications
 const mockApplications = [
@@ -153,7 +154,9 @@ const ApplicationsList = () => {
 
   return (
     <div className="container">
-      <h1>My Applications</h1>
+      <PageHeader>
+        <PageTitle>My Applications</PageTitle>
+      </PageHeader>
       
       {/* Search and Filter Section */}
       <div className="card">

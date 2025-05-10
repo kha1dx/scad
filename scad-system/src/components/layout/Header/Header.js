@@ -1,26 +1,29 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../../contexts/AuthContext';
 import NotificationSystem from '../../common/NotificationSystem/NotificationSystem';
 import styled from 'styled-components';
 
 const HeaderContainer = styled.header`
-  background-color: rgba(255, 255, 255, 0.9);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+  background-color: rgba(13, 18, 30, 0.7);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.15), 
+              inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   padding: 0.75rem 0;
   position: sticky;
   top: 0;
-  z-index: 5;
-  transition: all 0.3s ease;
-  height: 60px;
+  z-index: 100;
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  height: 64px;
   display: flex;
   align-items: center;
   
   &:hover {
-    background-color: rgba(255, 255, 255, 0.95);
+    background-color: rgba(15, 23, 42, 0.85);
+    box-shadow: 0 6px 30px rgba(0, 0, 0, 0.25), 
+                inset 0 1px 0 rgba(255, 255, 255, 0.12);
   }
 `;
 
@@ -28,7 +31,7 @@ const HeaderContent = styled.div`
   display: flex;
   justify-content: space-between;
   align-items: center;
-  max-width: 1200px;
+  max-width: 1280px;
   width: 100%;
   margin: 0 auto;
   padding: 0 1.5rem;
@@ -38,25 +41,27 @@ const Logo = styled(Link)`
   display: flex;
   align-items: center;
   text-decoration: none;
-  color: ${props => props.theme.colors.primary};
+  color: #7EB6FF;
   font-weight: 700;
   font-size: 1.5rem;
-  transition: transform 0.3s ease;
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
   white-space: nowrap;
+  letter-spacing: 0.5px;
   
   &:hover {
     transform: translateY(-2px);
+    text-shadow: 0 0 15px rgba(126, 182, 255, 0.5);
   }
   
   span {
-    color: ${props => props.theme.colors.textPrimary};
+    color: rgba(255, 255, 255, 0.95);
   }
 `;
 
 const LogoImage = styled.div`
   width: 40px;
   height: 40px;
-  background: linear-gradient(135deg, ${props => props.theme.colors.primary} 0%, ${props => props.theme.colors.primaryDark} 100%);
+  background: linear-gradient(135deg, #396AFC 0%, #2948FF 100%);
   border-radius: 12px;
   margin-right: 0.75rem;
   display: flex;
@@ -65,11 +70,42 @@ const LogoImage = styled.div`
   color: white;
   font-weight: bold;
   font-size: 1.2rem;
-  box-shadow: 0 4px 12px rgba(63, 81, 181, 0.2);
-  transition: all 0.3s ease;
+  box-shadow: 0 4px 15px rgba(41, 72, 255, 0.3),
+              inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative;
+  overflow: hidden;
+  
+  &:before {
+    content: '';
+    position: absolute;
+    top: -10px;
+    left: -10px;
+    right: -10px;
+    bottom: -10px;
+    background: linear-gradient(45deg, #396AFC, transparent, #2948FF, transparent);
+    background-size: 400% 400%;
+    opacity: 0;
+    transition: opacity 0.8s ease;
+    z-index: -1;
+    animation: none;
+  }
   
   &:hover {
-    transform: rotate(5deg);
+    transform: rotate(5deg) scale(1.05);
+    box-shadow: 0 8px 25px rgba(41, 72, 255, 0.45),
+                inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+  }
+  
+  &:hover:before {
+    opacity: 1;
+    animation: shimmer 3s linear infinite;
+  }
+  
+  @keyframes shimmer {
+    0% { background-position: 0% 0%; }
+    50% { background-position: 100% 100%; }
+    100% { background-position: 0% 0%; }
   }
 `;
 
@@ -77,12 +113,20 @@ const Nav = styled.nav`
   @media (max-width: 768px) {
     display: ${props => props.isOpen ? 'block' : 'none'};
     position: absolute;
-    top: 60px;
+    top: 64px;
     left: 0;
     right: 0;
-    background-color: white;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-    padding: 1rem;
+    background-color: rgba(13, 18, 30, 0.95);
+    backdrop-filter: blur(20px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+    padding: 1.5rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    animation: ${props => props.isOpen ? 'slideDown 0.3s forwards' : 'none'};
+  }
+  
+  @keyframes slideDown {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
   }
 `;
 
@@ -97,6 +141,7 @@ const NavList = styled.ul`
   @media (max-width: 768px) {
     flex-direction: column;
     align-items: flex-start;
+    gap: 1.5rem;
   }
 `;
 
@@ -106,54 +151,78 @@ const NavItem = styled.li`
 `;
 
 const NavLink = styled(Link)`
-  color: ${props => props.active ? props.theme.colors.primary : props.theme.colors.textSecondary};
+  color: ${props => props.active ? '#7EB6FF' : 'rgba(255, 255, 255, 0.75)'};
   text-decoration: none;
   font-weight: ${props => props.active ? '600' : '500'};
   padding: 0.5rem 0.75rem;
   transition: all 0.3s ease;
   display: inline-block;
   position: relative;
-  border-radius: 6px;
+  border-radius: 8px;
   font-size: 0.95rem;
+  letter-spacing: 0.3px;
   
   &:hover {
-    color: ${props => props.theme.colors.primary};
-    background-color: rgba(63, 81, 181, 0.05);
+    color: #7EB6FF;
+    background-color: rgba(126, 182, 255, 0.08);
     transform: translateY(-2px);
+    text-shadow: 0 0 8px rgba(126, 182, 255, 0.3);
   }
   
   &:after {
     content: '';
     position: absolute;
     width: ${props => props.active ? '30%' : '0'};
-    height: 3px;
+    height: 2px;
     bottom: -2px;
     left: 50%;
     transform: translateX(-50%);
-    background-color: ${props => props.theme.colors.primary};
-    transition: width 0.3s ease;
-    border-radius: 3px;
+    background: linear-gradient(90deg, transparent, #7EB6FF, transparent);
+    transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    border-radius: 2px;
   }
   
   &:hover:after {
-    width: 50%;
+    width: 70%;
   }
 `;
 
 const LogoutButton = styled.button`
-  background-color: transparent;
-  color: ${props => props.theme.colors.textSecondary};
-  border: 1px solid ${props => props.theme.colors.divider};
-  padding: 0.5rem 1rem;
+  background-color: rgba(126, 182, 255, 0.05);
+  color: rgba(255, 255, 255, 0.8);
+  border: 1px solid rgba(126, 182, 255, 0.2);
+  padding: 0.5rem 1.1rem;
   border-radius: 8px;
   cursor: pointer;
   font-weight: 500;
-  transition: all 0.2s;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+  z-index: 1;
+  
+  &:before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+    transition: left 0.7s ease;
+    z-index: -1;
+  }
   
   &:hover {
-    background-color: ${props => props.theme.colors.primaryLight};
-    color: ${props => props.theme.colors.primary};
-    border-color: ${props => props.theme.colors.primary};
+    background-color: rgba(126, 182, 255, 0.15);
+    color: #7EB6FF;
+    border-color: rgba(126, 182, 255, 0.5);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1), 
+                0 0 0 1px rgba(126, 182, 255, 0.2);
+    transform: translateY(-2px);
+  }
+  
+  &:hover:before {
+    left: 100%;
   }
 `;
 
@@ -161,12 +230,24 @@ const MobileMenuButton = styled.button`
   display: none;
   background: none;
   border: none;
-  color: ${props => props.theme.colors.textPrimary};
+  color: rgba(255, 255, 255, 0.9);
   font-size: 1.5rem;
   cursor: pointer;
+  transition: all 0.3s ease;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  
+  &:hover {
+    background-color: rgba(126, 182, 255, 0.1);
+    color: #7EB6FF;
+    transform: translateY(-2px);
+  }
   
   @media (max-width: 768px) {
-    display: block;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
 `;
 
@@ -174,16 +255,47 @@ const NotificationWrapper = styled.div`
   position: relative;
 `;
 
+const GlowDot = styled.span`
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  background-color: #7EB6FF;
+  border-radius: 50%;
+  margin-right: 8px;
+  box-shadow: 0 0 8px #7EB6FF;
+  animation: pulse 2s infinite;
+  
+  @keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(126, 182, 255, 0.7); }
+    70% { box-shadow: 0 0 0 6px rgba(126, 182, 255, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(126, 182, 255, 0); }
+  }
+`;
+
 const Header = () => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      if (window.scrollY > 20) {
+        setScrolled(true);
+      } else {
+        setScrolled(false);
+      }
+    };
+
+    window.addEventListener('scroll', handleScroll);
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+    };
+  }, []);
 
   const handleLogout = () => {
-    // First log the user out
     logout();
-    // Then navigate to login page with a slight delay to ensure state update completes
     setTimeout(() => {
       navigate('/login');
     }, 10);
@@ -198,7 +310,7 @@ const Header = () => {
   };
 
   return (
-    <HeaderContainer>
+    <HeaderContainer style={scrolled ? { height: '58px', backgroundColor: 'rgba(10, 15, 25, 0.85)' } : {}}>
       <HeaderContent>
         <Logo to="/">
           <LogoImage>IC</LogoImage>
@@ -215,7 +327,7 @@ const Header = () => {
               <>
                 <NavItem>
                   <NavLink to="/dashboard" active={isActive('/dashboard')}>
-                    Dashboard
+                    <GlowDot />Dashboard
                   </NavLink>
                 </NavItem>
 

@@ -6,6 +6,7 @@ import { Link } from 'react-router-dom';
 import InternshipApplication from '../../../components/student/InternshipApplication/InternshipApplication';
 import { suggestedInternships, applicationStatus } from '../../../data/mock/studentInternships';
 import Notification from '../../../components/common/NotificationSystem/Notification';
+import { PrimaryButton, SecondaryButton } from '../../../styles/components';
 import { 
   ModalOverlay, 
   ModalContent, 
@@ -137,15 +138,15 @@ const StudentDashboard = () => {
             </ModalSection>
             
             <ModalFooter>
-              <SecondaryButton onClick={handleCloseDetailsModal}>
+              <ModalSecondaryButton onClick={handleCloseDetailsModal}>
                 Close
-              </SecondaryButton>
-              <PrimaryButton onClick={() => {
+              </ModalSecondaryButton>
+              <ModalPrimaryButton onClick={() => {
                 handleCloseDetailsModal();
                 handleOpenApplicationModal(selectedInternship, { preventDefault: () => {} });
               }}>
                 Apply Now
-              </PrimaryButton>
+              </ModalPrimaryButton>
             </ModalFooter>
           </ModalContent>
         </ModalOverlay>
@@ -448,16 +449,36 @@ const EmptyState = styled.div`
 
 const LinkButton = styled(Link)`
   display: inline-block;
-  background-color: #2196f3;
+  background: rgba(79, 70, 229, 0.85);
   color: white;
   padding: 8px 16px;
-  border-radius: 4px;
+  border-radius: 8px;
   text-decoration: none;
   font-weight: 500;
-  transition: background-color 0.2s;
+  transition: all 0.25s ease;
+  position: relative;
+  overflow: hidden;
+  
+  &:before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(
+      135deg,
+      rgba(129, 140, 248, 0.2) 0%,
+      rgba(99, 102, 241, 0.2) 50%,
+      rgba(79, 70, 229, 0.1) 100%
+    );
+    z-index: -1;
+  }
   
   &:hover {
-    background-color: #1976d2;
+    background: rgba(79, 70, 229, 0.95);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px -5px rgba(79, 70, 229, 0.5), 0 0 0 2px rgba(129, 140, 248, 0.3);
   }
 `;
 
@@ -520,16 +541,37 @@ const TaskText = styled.span`
 const CompleteProfileButton = styled(Link)`
   display: block;
   text-align: center;
-  background-color: #2196f3;
+  background: rgba(79, 70, 229, 0.85);
   color: white;
   padding: 10px;
-  border-radius: 4px;
+  border-radius: 8px;
   text-decoration: none;
   font-weight: 500;
-  transition: background-color 0.2s;
+  transition: all 0.25s ease;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(99, 102, 241, 0.5);
+  
+  &:before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(
+      135deg,
+      rgba(129, 140, 248, 0.2) 0%,
+      rgba(99, 102, 241, 0.2) 50%,
+      rgba(79, 70, 229, 0.1) 100%
+    );
+    z-index: -1;
+  }
   
   &:hover {
-    background-color: #1976d2;
+    background: rgba(79, 70, 229, 0.95);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px -5px rgba(79, 70, 229, 0.5), 0 0 0 2px rgba(129, 140, 248, 0.3);
   }
 `;
 
@@ -633,17 +675,21 @@ const ViewDetailsButton = styled(Link)`
   flex: 1;
   text-align: center;
   padding: 8px 0;
-  border: 1px solid #2196f3;
-  border-radius: 4px;
-  color: #2196f3;
-  background-color: white;
+  border: 1.5px solid rgba(99, 102, 241, 0.6);
+  border-radius: 8px;
+  color: rgba(79, 70, 229, 0.9);
+  background: rgba(15, 23, 42, 0.3);
+  box-shadow: inset 0 0 10px rgba(99, 102, 241, 0.1);
   text-decoration: none;
   font-size: 14px;
   font-weight: 500;
-  transition: background-color 0.2s;
+  transition: all 0.25s ease;
   
   &:hover {
-    background-color: #f5f5f5;
+    background: rgba(99, 102, 241, 0.15);
+    border-color: rgba(99, 102, 241, 0.8);
+    transform: translateY(-2px);
+    box-shadow: 0 7px 20px -5px rgba(31, 38, 135, 0.3), 0 0 0 2px rgba(99, 102, 241, 0.1);
   }
 `;
 
@@ -651,17 +697,37 @@ const ApplyButton = styled(Link)`
   flex: 1;
   text-align: center;
   padding: 8px 0;
-  border: none;
-  border-radius: 4px;
-  background-color: #2196f3;
+  border: 1px solid rgba(99, 102, 241, 0.5);
+  border-radius: 8px;
+  background: rgba(79, 70, 229, 0.85);
   color: white;
   text-decoration: none;
   font-size: 14px;
   font-weight: 500;
-  transition: background-color 0.2s;
+  transition: all 0.25s ease;
+  position: relative;
+  overflow: hidden;
+  
+  &:before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(
+      135deg,
+      rgba(129, 140, 248, 0.2) 0%,
+      rgba(99, 102, 241, 0.2) 50%,
+      rgba(79, 70, 229, 0.1) 100%
+    );
+    z-index: -1;
+  }
   
   &:hover {
-    background-color: #1976d2;
+    background: rgba(79, 70, 229, 0.95);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px -5px rgba(79, 70, 229, 0.5), 0 0 0 2px rgba(129, 140, 248, 0.3);
   }
 `;
 
@@ -762,34 +828,13 @@ const DetailActions = styled.div`
   margin-top: 30px;
 `;
 
-const SecondaryButton = styled.button`
+// Provide custom styling for the modal buttons
+const ModalSecondaryButton = styled(SecondaryButton)`
   padding: 10px 16px;
-  background-color: white;
-  color: #666;
-  border: 1px solid #ddd;
-  border-radius: 4px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.2s;
-  
-  &:hover {
-    background-color: #f5f5f5;
-  }
 `;
 
-const PrimaryButton = styled.button`
+const ModalPrimaryButton = styled(PrimaryButton)`
   padding: 10px 16px;
-  background-color: #2196f3;
-  color: white;
-  border: none;
-  border-radius: 4px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.2s;
-  
-  &:hover {
-    background-color: #1976d2;
-  }
 `;
 
 const ViewAllLink = styled(Link)`

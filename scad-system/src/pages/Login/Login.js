@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import LoginAnimation from '../../components/three/LoginAnimation';
 import styled from 'styled-components';
-import { AuthFooter } from '../../styles/components';
+import { AuthFooter, Button } from '../../styles/components';
 
 // Styled components for the login page
 const LoginContainer = styled.div`
@@ -111,19 +111,12 @@ const Select = styled.select`
   }
 `;
 
-const Button = styled.button`
+const LoginButton = styled(Button)`
   width: 100%;
-  padding: 1rem;
-  background-color: #4285F4;
-  color: white;
-  border: none;
-  border-radius: 8px;
-  font-size: 1rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.3s ease;
+  background: rgba(79, 70, 229, 0.85);
   position: relative;
   overflow: hidden;
+  border: 1px solid rgba(99, 102, 241, 0.5);
   
   &:before {
     content: '';
@@ -138,9 +131,11 @@ const Button = styled.button`
   }
   
   &:hover {
-    background-color: #3367D6;
+    background: rgba(79, 70, 229, 0.95);
     transform: translateY(-2px);
-    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+    box-shadow: 
+      0 8px 25px -5px rgba(79, 70, 229, 0.5),
+      0 0 0 2px rgba(129, 140, 248, 0.3);
     
     &:before {
       transform: translateX(100%);
@@ -247,7 +242,7 @@ const Login = () => {
                 </Select>
               </FormGroup>
               
-              <Button type="submit">Connect Now</Button>
+              <LoginButton type="submit">Connect Now</LoginButton>
             </form>
             
             <AuthFooter>

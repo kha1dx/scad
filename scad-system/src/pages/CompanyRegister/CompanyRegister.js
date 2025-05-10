@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import LoginAnimation from '../../components/three/LoginAnimation';
 import styled from 'styled-components';
-import { AuthFooter } from '../../styles/components';
+import { AuthFooter, Button } from '../../styles/components';
 
 // Styled components for the registration page
 const RegisterContainer = styled.div`
@@ -150,19 +150,14 @@ const SmallText = styled.small`
   font-size: 0.8rem;
 `;
 
-const Button = styled.button`
+const RegisterButton = styled(Button)`
   width: 100%;
-  padding: 1rem;
-  background-color: #4285F4;
-  color: white;
-  border: none;
-  border-radius: 8px;
-  font-size: 1rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.3s ease;
   position: relative;
   overflow: hidden;
+  background: rgba(66, 133, 244, 0.85);
+  border: 1px solid rgba(66, 133, 244, 0.5);
+  backdrop-filter: blur(4px);
+  box-shadow: 0 4px 12px rgba(66, 133, 244, 0.3);
   
   &:before {
     content: '';
@@ -177,17 +172,22 @@ const Button = styled.button`
   }
   
   &:hover {
-    background-color: #3367D6;
-    transform: translateY(-2px);
-    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+    background: rgba(66, 133, 244, 0.95);
+    box-shadow: 0 6px 16px rgba(66, 133, 244, 0.4);
     
     &:before {
       transform: translateX(100%);
     }
   }
   
-  &:active {
-    transform: translateY(0);
+  &:focus {
+    animation: pulse 1.5s infinite;
+  }
+  
+  @keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(66, 133, 244, 0.7); }
+    70% { box-shadow: 0 0 0 10px rgba(66, 133, 244, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(66, 133, 244, 0); }
   }
 `;
 
@@ -362,7 +362,7 @@ const CompanyRegister = () => {
                 </SmallText>
               </FormGroup>
               
-              <Button type="submit">Join InterConnect</Button>
+              <RegisterButton type="submit">Join InterConnect</RegisterButton>
             </form>
             
             <AuthFooter>

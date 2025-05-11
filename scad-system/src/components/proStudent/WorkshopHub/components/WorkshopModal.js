@@ -54,11 +54,11 @@ const WorkshopStatus = styled.div`
   display: inline-block;
   padding: 0.25rem 0.75rem;
   background: ${({ status }) => {
-    switch (status) {
+  switch (status) {
       case 'completed':
         return '#4CAF50';
-      case 'live':
-        return '#FF5722';
+      case 'in-progress':
+        return '#2196F3';  // Changed from #FF5722 to a more appropriate blue
       case 'recorded':
         return '#2196F3';
       case 'registered':
@@ -148,24 +148,21 @@ const WorkshopModal = ({
       onJoin(workshop);
     }
   };
-
   const getWorkshopStatus = () => {
-    if (isCompleted) return 'completed';
+    if (isCompleted && workshop.type !== 'live') return 'completed';
     
     const now = new Date();
     const [startTime, endTime] = workshop.time.split(' - ');
     const workshopDate = new Date(`${workshop.date} ${startTime}`);
     const workshopEndDate = new Date(`${workshop.date} ${endTime}`);
-    
-    if (now >= workshopDate && now <= workshopEndDate) {
-      return 'live';
+      if (workshop.type === 'live') {
+      return 'in-progress';
     }
     
     if (workshop.type === 'recorded' || workshop.type === 'pre-recorded') {
       return 'recorded';
     }
-    
-    if (now < workshopDate) {
+      if (now < workshopDate) {
       return 'upcoming';
     }
     
@@ -180,10 +177,10 @@ const WorkshopModal = ({
       <ModalContent onClick={e => e.stopPropagation()}>
         <CloseButton onClick={onClose}>&times;</CloseButton>
         
-        <WorkshopTitle>{workshop.title}</WorkshopTitle>
-        <div style={{ display: 'flex', gap: '8px', marginBottom: '16px' }}>
+        <WorkshopTitle>{workshop.title}</WorkshopTitle>        <div style={{ display: 'flex', gap: '8px', marginBottom: '16px' }}>
           <WorkshopStatus status={status}>
-            {status.charAt(0).toUpperCase() + status.slice(1)}
+            {status === 'in-progress' ? 'In Progress' : 
+             status.charAt(0).toUpperCase() + status.slice(1)}
           </WorkshopStatus>
           {isRegistered && (
             <WorkshopStatus status="registered">

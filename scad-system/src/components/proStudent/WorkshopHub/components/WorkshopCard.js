@@ -33,7 +33,7 @@ const StatusBadge = styled.div`
   font-size: 0.75rem;
   font-weight: 500;
   background: ${({ theme, status }) => 
-    status === 'live' ? theme.success + 'CC' :
+    status === 'in-progress' ? '#FF5722CC' :
     status === 'upcoming' ? theme.warning + 'CC' :
     status === 'completed' ? theme.textSecondary + 'CC' :
     theme.primary + 'CC'
@@ -143,10 +143,9 @@ const WorkshopCard = ({ workshop, onClick, onViewDetails, isRegistered, isComple
     e.stopPropagation();
     onViewDetails(workshop);
   };
-
   const getWorkshopStatus = () => {
-    if (isCompleted) return 'completed';
-    if (workshop.type === 'live') return 'live';
+    if (isCompleted && workshop.type !== 'live') return 'completed';
+    if (workshop.type === 'live') return 'in-progress';
     if (isRegistered) return 'registered';
     return workshop.type;
   };
@@ -160,10 +159,8 @@ const WorkshopCard = ({ workshop, onClick, onViewDetails, isRegistered, isComple
       };
     }
 
-    const status = getWorkshopStatus();
-
-    // Always show Join Now for live workshops
-    if (workshop.type === 'live' && status === 'live') {
+    const status = getWorkshopStatus();    // Always show Join Now for live workshops
+    if (workshop.type === 'live') {
       return {
         show: true,
         label: 'Join Now',
@@ -200,15 +197,14 @@ const WorkshopCard = ({ workshop, onClick, onViewDetails, isRegistered, isComple
   const actionButton = getActionButton();
 
   return (
-    <Card>
-      <CardImage>
+    <Card>      <CardImage>
         <img 
           src={workshop.thumbnailUrl} 
           alt={workshop.title} 
           style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', objectFit: 'cover' }} 
-        />
-        <StatusBadge status={status}>
-          {status.charAt(0).toUpperCase() + status.slice(1)}
+        />        <StatusBadge status={status}>
+          {status === 'in-progress' ? 'Live' : 
+           status.charAt(0).toUpperCase() + status.slice(1)}
         </StatusBadge>
       </CardImage>
       <CardContent>

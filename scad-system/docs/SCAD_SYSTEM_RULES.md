@@ -6,7 +6,8 @@ This document outlines the rules, standards, and guidelines for the Student Care
 
 ## Table of Contents
 
-1. [Project Structure](#project-structure)
+1. [Project Structure](#project-structure)gdfsdfads
+
 2. [Separation of Concerns](#separation-of-concerns)
 3. [User Roles & Permissions](#user-roles--permissions)
 4. [Application Statuses & Workflows](#application-statuses--workflows)

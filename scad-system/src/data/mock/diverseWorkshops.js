@@ -34,6 +34,58 @@ export const diverseWorkshops = [
     ]
   },
   {
+    id: 'WS-2025-013',
+    title: 'Data Visualization with D3.js',
+    category: 'Computer Science',
+    description: 'Learn to create stunning interactive data visualizations using D3.js. Master SVG basics, data binding, transitions, and responsive design techniques.',
+    date: '2025-05-11',
+    time: '11:00 - 13:00',
+    duration: '2 hours',
+    location: 'Online',
+    platform: 'Microsoft Teams',
+    type: 'live',
+    price: 50,
+    thumbnailUrl: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?ixlib=rb-1.2.1&auto=format&fit=crop&w=300&q=80',
+    maxAttendees: 35,
+    currentAttendees: 28,
+    presenter: 'Dr. Emily Zhang',
+    presenterImage: 'https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?ixlib=rb-1.2.1&auto=format&fit=crop&w=300&q=80',
+    presenterBio: 'Senior Data Visualization Engineer at Google, PhD in Computer Graphics',
+    prerequisites: ['JavaScript fundamentals', 'Basic understanding of SVG', 'HTML/CSS knowledge'],
+    materials: ['Example Code', 'Datasets', 'Project Templates'],
+    rating: 4.9,
+    reviews: [
+      { name: 'Fatima Khan', rating: 5, comment: 'Amazing workshop on D3.js visualization!' },
+      { name: 'Ahmad Rashid', rating: 4.8, comment: 'Very practical and hands-on learning experience.' }
+    ]
+  },
+  {
+    id: 'WS-2025-014',
+    title: 'UX Research Methods',
+    category: 'Design',
+    description: 'Deep dive into user experience research methodologies. Learn how to conduct user interviews, usability testing, and analyze research data effectively.',
+    date: '2025-05-11',
+    time: '12:00 - 14:00',
+    duration: '2 hours',
+    location: 'Online',
+    platform: 'Zoom',
+    type: 'live',
+    price: 45,
+    thumbnailUrl: 'https://images.unsplash.com/photo-1553484771-047a44eee27a?ixlib=rb-1.2.1&auto=format&fit=crop&w=300&q=80',
+    maxAttendees: 40,
+    currentAttendees: 32,
+    presenter: 'Sophie Anderson',
+    presenterImage: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?ixlib=rb-1.2.1&auto=format&fit=crop&w=300&q=80',
+    presenterBio: 'Lead UX Researcher at Microsoft, 8+ years of industry experience',
+    prerequisites: ['Basic understanding of UX design', 'Interest in user research'],
+    materials: ['Research Templates', 'Interview Guides', 'Analysis Tools'],
+    rating: 4.8,
+    reviews: [
+      { name: 'Sara Ali', rating: 5, comment: 'Excellent insights into UX research methods!' },
+      { name: 'Mohammed Hassan', rating: 4.6, comment: 'Very comprehensive coverage of research techniques.' }
+    ]
+  },
+  {
     id: 'WS-2025-002',
     title: 'AI in Financial Trading',
     category: 'Finance',

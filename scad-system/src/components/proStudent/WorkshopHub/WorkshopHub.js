@@ -3,6 +3,7 @@ import styled from 'styled-components';
 import WorkshopCard from './components/WorkshopCard';
 import WorkshopModal from './components/WorkshopModal';
 import LiveWorkshopPanel from './components/LiveWorkshopPanel';
+import PreRecordedPanel from './components/PreRecordedPanel';
 import { diverseWorkshops } from '../../../data/mock/diverseWorkshops';
 
 const Container = styled.div`
@@ -57,6 +58,7 @@ const WorkshopHub = () => {
   const [selectedWorkshop, setSelectedWorkshop] = useState(null);
   const [showModal, setShowModal] = useState(false);
   const [showLivePanel, setShowLivePanel] = useState(false);
+  const [showPreRecordedPanel, setShowPreRecordedPanel] = useState(false);
 
   const filteredWorkshops = diverseWorkshops.filter(workshop => {
     if (filter === 'all') return true;
@@ -77,9 +79,9 @@ const WorkshopHub = () => {
       setSelectedWorkshop(workshop);
       setShowModal(true);
     } else if (workshop.type === 'pre-recorded') {
-      // Handle watching recorded workshop
+      // Show pre-recorded workshop player
       setSelectedWorkshop(workshop);
-      setShowModal(true);
+      setShowPreRecordedPanel(true);
     }
   };
 
@@ -151,6 +153,16 @@ const WorkshopHub = () => {
           workshop={selectedWorkshop}
           onClose={() => {
             setShowLivePanel(false);
+            setSelectedWorkshop(null);
+          }}
+        />
+      )}
+
+      {showPreRecordedPanel && selectedWorkshop && (
+        <PreRecordedPanel
+          workshop={selectedWorkshop}
+          onClose={() => {
+            setShowPreRecordedPanel(false);
             setSelectedWorkshop(null);
           }}
         />

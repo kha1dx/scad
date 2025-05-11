@@ -4,14 +4,21 @@ import styled from 'styled-components';
 const VideoContainer = styled.div`
   position: relative;
   width: 100%;
+  max-height: ${props => props.isLive ? '70vh' : '50vh'};
   background: black;
   border-radius: 8px;
   overflow: hidden;
+  margin-bottom: ${props => props.isLive ? '0' : '1rem'};
+  
+  @media (max-width: 1024px) {
+    max-height: ${props => props.isLive ? '50vh' : '40vh'};
+  }
 `;
 
 const Video = styled.video`
   width: 100%;
   height: 100%;
+  object-fit: contain;
 `;
 
 const Controls = styled.div`
@@ -23,13 +30,7 @@ const Controls = styled.div`
   padding: 1rem;
   display: flex;
   align-items: center;
-  gap: 1rem;
-  opacity: 0;
-  transition: opacity 0.2s;
-
-  ${VideoContainer}:hover & {
-    opacity: 1;
-  }
+  gap: 1rem;  opacity: 1;
 `;
 
 const Button = styled.button`
@@ -181,7 +182,7 @@ const VideoPlayer = ({ src, isLive, poster, onTimeUpdate }) => {
         onTimeUpdate={handleTimeUpdate}
         playsInline
       />
-      {isLive && <LiveIndicator>LIVE</LiveIndicator>}
+      {isLive && <LiveIndicator>In Progress</LiveIndicator>}
       <Controls>
         <Button onClick={handlePlayPause}>
           {isPlaying ? (

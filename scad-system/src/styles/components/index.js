@@ -75,6 +75,8 @@ import {
 import StatusBadge from './StatusBadge';
 import Tag, { TagGroup } from './Tag';
 import AuthFooter from './AuthFooter';
+import { Badge, CountBadge } from './Badge';
+import { ProgressBar, ProgressText } from './Progress';
 
 export {
   // Button
@@ -160,5 +162,13 @@ export {
   TagGroup,
   
   // Auth
-  AuthFooter
+  AuthFooter,
+  
+  // Progress
+  ProgressBar,
+  ProgressText,
+  
+  // Badge
+  Badge,
+  CountBadge
 };

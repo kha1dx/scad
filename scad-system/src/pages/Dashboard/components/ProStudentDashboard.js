@@ -1,8 +1,37 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import styled from 'styled-components';
 import SuggestedCompanies from '../../../components/proStudent/SuggestedCompanies/SuggestedCompanies';
 
 const ProStudentDashboard = () => {
+  const navigate = useNavigate();
+
+  const goToWorkshops = () => navigate('/workshops');
+  const goToAssessments = () => navigate('/assessments');
+  const goToCertificates = () => navigate('/certificates');
+
+  const workshops = [
+    {
+      id: 1,
+      date: '2025-05-15',
+      title: 'Technical Interview Preparation',
+      location: 'Online',
+      platform: 'Zoom',
+      presenter: 'John Doe',
+      currentAttendees: 50,
+      maxAttendees: 100
+    },
+    {
+      id: 2,
+      date: '2025-05-22',
+      title: 'Resume Building Workshop',
+      location: 'Room H14, GUC Campus',
+      presenter: 'Jane Smith',
+      currentAttendees: 30,
+      maxAttendees: 50
+    }
+  ];
+
   return (
     <DashboardContainer>
       <WelcomeSection>
@@ -19,18 +48,59 @@ const ProStudentDashboard = () => {
             <h3>Upcoming Workshops</h3>
             <p>Build skills for your career journey.</p>
             <WorkshopsList>
-              <WorkshopItem>
-                <WorkshopDate>May 15, 2025</WorkshopDate>
-                <WorkshopTitle>Technical Interview Preparation</WorkshopTitle>
-                <WorkshopLocation>Online (Zoom)</WorkshopLocation>
-              </WorkshopItem>
-              <WorkshopItem>
-                <WorkshopDate>May 22, 2025</WorkshopDate>
-                <WorkshopTitle>Resume Building Workshop</WorkshopTitle>
-                <WorkshopLocation>Room H14, GUC Campus</WorkshopLocation>
-              </WorkshopItem>
+              {workshops.slice(0, 2).map(workshop => (
+                <WorkshopItem key={workshop.id}>
+                  <WorkshopDate>
+                    {new Date(workshop.date).toLocaleDateString('en-US', {
+                      month: 'long',
+                      day: 'numeric',
+                      year: 'numeric'
+                    })}
+                  </WorkshopDate>
+                  <WorkshopTitle>{workshop.title}</WorkshopTitle>
+                  <WorkshopLocation>
+                    {workshop.location}
+                    {workshop.platform ? ` (${workshop.platform})` : ''}
+                  </WorkshopLocation>
+                  <WorkshopPresenter>{workshop.presenter}</WorkshopPresenter>
+                  <WorkshopCapacity>
+                    {workshop.currentAttendees} / {workshop.maxAttendees} registered
+                  </WorkshopCapacity>
+                </WorkshopItem>
+              ))}
             </WorkshopsList>
-            <ViewAllButton>View All Workshops</ViewAllButton>
+            <ViewAllButton onClick={goToWorkshops}>View All Workshops</ViewAllButton>
+          </DashboardCard>
+
+          <DashboardCard>
+            <h3>Online Assessments</h3>
+            <p>Test and showcase your skills.</p>
+            <AssessmentList>
+              <AssessmentItem>
+                <AssessmentTitle>Technical Skills Assessment</AssessmentTitle>
+                <AssessmentDescription>Web Development, Algorithms, System Design</AssessmentDescription>
+                <AssessmentButton onClick={goToAssessments}>Take Assessment</AssessmentButton>
+              </AssessmentItem>
+              <AssessmentItem>
+                <AssessmentTitle>Soft Skills Evaluation</AssessmentTitle>
+                <AssessmentDescription>Communication, Leadership, Problem Solving</AssessmentDescription>
+                <AssessmentButton onClick={goToAssessments}>Take Assessment</AssessmentButton>
+              </AssessmentItem>
+            </AssessmentList>
+          </DashboardCard>
+        </GridColumn>
+
+        <GridColumn>
+          <DashboardCard>
+            <h3>My Certificates</h3>
+            <p>View and download your earned certificates.</p>
+            <CertificatesList>
+              <CertificateItem>
+                <CertificateTitle>Technical Interview Workshop</CertificateTitle>
+                <CertificateDate>Completed: May 8, 2025</CertificateDate>
+                <ViewCertificateButton onClick={goToCertificates}>View Certificate</ViewCertificateButton>
+              </CertificateItem>
+            </CertificatesList>
           </DashboardCard>
           
           <DashboardCard>
@@ -49,18 +119,12 @@ const ProStudentDashboard = () => {
                 <CounselorImage src="https://images.unsplash.com/photo-1560250097-0b93528c311a?ixlib=rb-1.2.1&auto=format&fit=crop&w=300&q=80" alt="Dr. Mohamed Hassan" />
                 <CounselorInfo>
                   <CounselorName>Dr. Mohamed Hassan</CounselorName>
-                  <CounselorSpecialty>Engineering Careers</CounselorSpecialty>
+                  <CounselorSpecialty>Industry Relations</CounselorSpecialty>
                   <ScheduleButton>Schedule Meeting</ScheduleButton>
                 </CounselorInfo>
               </CounselorItem>
             </CounselorsList>
           </DashboardCard>
-        </GridColumn>
-        
-        <GridColumn>
-          <SuggestedCompaniesSection>
-            <SuggestedCompanies />
-          </SuggestedCompaniesSection>
         </GridColumn>
       </DashboardGrid>
     </DashboardContainer>
@@ -164,6 +228,19 @@ const WorkshopLocation = styled.div`
   color: #666;
 `;
 
+const WorkshopPresenter = styled.div`
+  font-size: 14px;
+  color: #666;
+  margin-top: 5px;
+`;
+
+const WorkshopCapacity = styled.div`
+  font-size: 13px;
+  color: #2196f3;
+  margin-top: 5px;
+  font-weight: 500;
+`;
+
 const ViewAllButton = styled.button`
   background-color: transparent;
   color: #2196f3;
@@ -173,6 +250,84 @@ const ViewAllButton = styled.button`
   font-weight: bold;
   cursor: pointer;
   text-decoration: underline;
+`;
+
+const AssessmentList = styled.div`
+  margin-bottom: 20px;
+`;
+
+const AssessmentItem = styled.div`
+  padding: 15px;
+  border-bottom: 1px solid #eee;
+  
+  &:last-child {
+    border-bottom: none;
+  }
+`;
+
+const AssessmentTitle = styled.div`
+  font-size: 16px;
+  font-weight: bold;
+  margin-bottom: 5px;
+`;
+
+const AssessmentDescription = styled.div`
+  font-size: 14px;
+  color: #666;
+  margin-bottom: 10px;
+`;
+
+const AssessmentButton = styled.button`
+  background-color: #2196f3;
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  
+  &:hover {
+    background-color: #1976d2;
+  }
+`;
+
+const CertificatesList = styled.div`
+  margin-bottom: 20px;
+`;
+
+const CertificateItem = styled.div`
+  padding: 15px;
+  border-bottom: 1px solid #eee;
+  
+  &:last-child {
+    border-bottom: none;
+  }
+`;
+
+const CertificateTitle = styled.div`
+  font-size: 16px;
+  font-weight: bold;
+  margin-bottom: 5px;
+`;
+
+const CertificateDate = styled.div`
+  font-size: 14px;
+  color: #666;
+  margin-bottom: 10px;
+`;
+
+const ViewCertificateButton = styled.button`
+  background-color: #4caf50;
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  
+  &:hover {
+    background-color: #388e3c;
+  }
 `;
 
 const CounselorsList = styled.div`

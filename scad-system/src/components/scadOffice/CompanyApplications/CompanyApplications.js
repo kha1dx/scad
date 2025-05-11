@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { mockCompanies } from '../../../data/mock/companyApplications';
+import { companyApplicationsData } from '../../../data/mock/companyApplications';
 
 // Mock data for company applications
 
@@ -15,8 +15,8 @@ const CompanyApplications = () => {
 
   useEffect(() => {
     // In a real application, this would be an API call
-    setApplications(mockCompanies);
-    setFilteredApplications(mockCompanies);
+    setApplications(companyApplicationsData);
+    setFilteredApplications(companyApplicationsData);
   }, []);
 
   // Handle search

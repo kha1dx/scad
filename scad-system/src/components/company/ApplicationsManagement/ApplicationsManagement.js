@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNotifications } from '../../../contexts/NotificationContext';
 import { PageHeader, PageTitle } from '../../../styles/components';
+import InternEvaluation from '../InternEvaluation/InternEvaluation';
 
 // Mock data for applications
 const mockApplications = [

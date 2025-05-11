@@ -77,6 +77,9 @@ const Header = () => {
                     <li>
                       <Link to="/workshops" style={{ color: 'white', textDecoration: 'none' }}>Workshops</Link>
                     </li>
+                    <li>
+                      <Link to="/assessments" style={{ color: 'white', textDecoration: 'none' }}>Online Assessment</Link>
+                    </li>
                   </>
                 )}                    {/* Company specific links */}
                 {user.role === 'company' && (

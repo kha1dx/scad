@@ -123,7 +123,8 @@ const mockStudentProfile = {
       role: "Teaching Assistant",
       achievements: "Received perfect satisfaction scores from student evaluations. Developed a simplified curriculum that was adopted by the center for future sessions."
     }
-  ]
+  ],
+  assessmentScores: [] // Will be populated from localStorage
 };
 
 const StudentProfile = ({ defaultTab = 'jobPreferences' }) => {
@@ -181,7 +182,26 @@ const StudentProfile = ({ defaultTab = 'jobPreferences' }) => {
   useEffect(() => {
     // Simulate API call to fetch profile data
     setTimeout(() => {
-      setProfile(mockStudentProfile);
+      // Load assessment scores from localStorage
+      const savedScores = localStorage.getItem('assessmentScores');
+      const parsedScores = savedScores ? JSON.parse(savedScores) : {};
+      
+      // Filter only public scores and format them for display
+      const publicScores = Object.values(parsedScores)
+        .filter(score => score.isScorePublic)
+        .map(score => ({
+          id: score.assessmentId,
+          title: score.title,
+          score: score.score,
+          correctCount: score.correctCount,
+          totalQuestions: score.totalQuestions,
+          date: new Date(score.date),
+        }));
+
+      setProfile({
+        ...mockStudentProfile,
+        assessmentScores: publicScores
+      });
       setLoading(false);
     }, 1000);
   }, []);
@@ -601,6 +621,20 @@ const StudentProfile = ({ defaultTab = 'jobPreferences' }) => {
             }}
           >
             College Activities
+          </button>
+          <button 
+            onClick={() => handleTabChange('assessments')}
+            style={{ 
+              padding: '0.75rem 1.5rem',
+              backgroundColor: 'transparent',
+              border: 'none',
+              borderBottom: activeTab === 'assessments' ? '3px solid var(--primary-color)' : 'none',
+              fontWeight: activeTab === 'assessments' ? 'bold' : 'normal',
+              cursor: 'pointer',
+              color: 'black'
+            }}
+          >
+            Assessment Scores
           </button>
         </div>
       </div>
@@ -1853,6 +1887,68 @@ const StudentProfile = ({ defaultTab = 'jobPreferences' }) => {
                   </div>
                 ))
               )
+            )}
+          </div>
+        )}
+
+        {/* Assessment Scores Tab */}
+        {activeTab === 'assessments' && (
+          <div className="assessments">
+            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '1rem' }}>
+              <h3>My Assessment Scores</h3>
+            </div>
+
+            {profile.assessmentScores.length === 0 ? (
+              <div className="card" style={{ textAlign: 'center', padding: '2rem' }}>
+                <p>No public assessment scores yet.</p>
+                <p style={{ color: '#666', marginTop: '0.5rem', fontSize: '0.9rem' }}>
+                  Take an assessment and choose to make your score public to display it here.
+                </p>
+              </div>
+            ) : (
+              profile.assessmentScores.map((assessment) => (
+                <div 
+                  key={assessment.id} 
+                  className="card"
+                  style={{ marginBottom: '1.5rem', padding: '1.5rem' }}
+                >
+                  <div style={{ 
+                    display: 'flex', 
+                    justifyContent: 'space-between', 
+                    alignItems: 'flex-start',
+                    marginBottom: '1rem'
+                  }}>
+                    <div>
+                      <h3 style={{ margin: '0 0 0.5rem 0' }}>{assessment.title}</h3>
+                      <p style={{ 
+                        margin: '0 0 0.5rem 0', 
+                        color: assessment.score >= 80 ? '#4CAF50' : '#2196F3',
+                        fontSize: '1.2rem',
+                        fontWeight: 'bold'
+                      }}>
+                        Score: {assessment.correctCount}/{assessment.totalQuestions} ({assessment.score}%)
+                      </p>
+                      <p style={{ margin: '0', color: '#666', fontSize: '0.9rem' }}>
+                        Completed on: {assessment.date.toLocaleDateString('en-US', { 
+                          year: 'numeric', 
+                          month: 'long', 
+                          day: 'numeric' 
+                        })}
+                      </p>
+                    </div>
+                    <div style={{
+                      backgroundColor: assessment.score >= 80 ? '#e8f5e9' : '#e3f2fd',
+                      color: assessment.score >= 80 ? '#4CAF50' : '#2196F3',
+                      padding: '0.25rem 0.75rem',
+                      borderRadius: '20px',
+                      fontSize: '0.875rem',
+                      fontWeight: 'bold'
+                    }}>
+                      {assessment.score >= 80 ? 'Excellent' : 'Good Effort'}
+                    </div>
+                  </div>
+                </div>
+              ))
             )}
           </div>
         )}

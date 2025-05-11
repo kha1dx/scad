@@ -4,15 +4,15 @@ import styled from 'styled-components';
 const VideoContainer = styled.div`
   position: relative;
   width: 100%;
+  aspect-ratio: 16/9;
   background: #000;
   border-radius: 8px;
   overflow: hidden;
-  margin-bottom: 1rem;
 `;
 
 const Video = styled.video`
   width: 100%;
-  aspect-ratio: 16/9;
+  height: 100%;
   object-fit: contain;
 `;
 

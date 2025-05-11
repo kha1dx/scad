@@ -8,11 +8,13 @@ const NotesContainer = styled.div`
   background: white;
   border: 1px solid #E0E0E0;
   border-radius: 8px;
+  overflow: hidden;
 `;
 
 const NotesHeader = styled.div`
   padding: 1rem;
   border-bottom: 1px solid #E0E0E0;
+  background: #FAFAFA;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -38,8 +40,15 @@ const TextArea = styled.textarea`
   }
 `;
 
+const AutoSaveIndicator = styled.div`
+  padding: 0.5rem 1rem;
+  font-size: 0.75rem;
+  color: #757575;
+  border-top: 1px solid #E0E0E0;
+`;
+
 const ButtonsContainer = styled.div`
-  padding: 1rem;
+  padding: 0.5rem;
   border-top: 1px solid #E0E0E0;
   display: flex;
   gap: 0.5rem;
@@ -47,17 +56,15 @@ const ButtonsContainer = styled.div`
 `;
 
 const Button = styled.button`
-  padding: 0.75rem 1.5rem;
-  border-radius: 6px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.2s;
+  padding: 0.5rem 1rem;
+  border: none;
+  border-radius: 4px;
   font-size: 0.875rem;
+  cursor: pointer;
   
   &.primary {
     background: #2196F3;
     color: white;
-    border: none;
     
     &:hover {
       background: #1976D2;
@@ -65,57 +72,58 @@ const Button = styled.button`
   }
   
   &.secondary {
-    background: white;
+    background: #E0E0E0;
     color: #37474F;
-    border: 1px solid #E0E0E0;
     
     &:hover {
-      background: #F5F5F5;
+      background: #BDBDBD;
     }
   }
 `;
 
-const AutoSaveIndicator = styled.div`
-  font-size: 0.75rem;
-  color: #757575;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0 1rem;
-`;
-
-const Notes = ({ workshopId, onSave }) => {
-  const [notes, setNotes] = useState('');
+const Notes = ({ workshopId, initialValue = '', onSave }) => {
+  const [notes, setNotes] = useState(initialValue);
+  const [saveStatus, setSaveStatus] = useState('');
   const [lastSaved, setLastSaved] = useState(null);
-  const [saveStatus, setSaveStatus] = useState('saved'); // 'saved', 'saving', 'error'
+  const [autoSaveTimeout, setAutoSaveTimeout] = useState(null);
 
   useEffect(() => {
-    // Load saved notes from localStorage
+    // Load saved notes on component mount
     const savedNotes = localStorage.getItem(`workshop-notes-${workshopId}`);
-    if (savedNotes) {
+    if (savedNotes && !initialValue) {
       setNotes(savedNotes);
-      setLastSaved(new Date());
     }
-  }, [workshopId]);
+  }, [workshopId, initialValue]);
 
-  useEffect(() => {
-    const saveTimer = setTimeout(async () => {
-      if (notes.trim()) {
-        try {
-          setSaveStatus('saving');
-          // Save to localStorage (in a real app, this would be an API call)
-          localStorage.setItem(`workshop-notes-${workshopId}`, notes);
-          setSaveStatus('saved');
-          setLastSaved(new Date());
-          onSave?.(notes);
-        } catch (error) {
-          setSaveStatus('error');
-        }
-      }
+  const handleChange = (e) => {
+    setNotes(e.target.value);
+    setSaveStatus('typing');
+    
+    // Clear existing timeout
+    if (autoSaveTimeout) {
+      clearTimeout(autoSaveTimeout);
+    }
+    
+    // Set new timeout for auto-save
+    const timeoutId = setTimeout(() => {
+      handleSave(e.target.value);
     }, 1000);
+    
+    setAutoSaveTimeout(timeoutId);
+  };
 
-    return () => clearTimeout(saveTimer);
-  }, [notes, workshopId, onSave]);
+  const handleSave = async (value) => {
+    try {
+      setSaveStatus('saving');
+      await onSave(value);
+      localStorage.setItem(`workshop-notes-${workshopId}`, value);
+      setSaveStatus('saved');
+      setLastSaved(new Date());
+    } catch (error) {
+      console.error('Failed to save notes:', error);
+      setSaveStatus('error');
+    }
+  };
 
   const handleExport = () => {
     const blob = new Blob([notes], { type: 'text/plain' });
@@ -137,7 +145,7 @@ const Notes = ({ workshopId, onSave }) => {
       
       <TextArea
         value={notes}
-        onChange={(e) => setNotes(e.target.value)}
+        onChange={handleChange}
         placeholder="Take notes during the workshop..."
       />
       

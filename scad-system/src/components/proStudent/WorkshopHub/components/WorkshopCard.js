@@ -159,54 +159,40 @@ const WorkshopCard = ({ workshop, onClick, onViewDetails, isRegistered, isComple
       };
     }
 
-    if (isRegistered) {
-      switch (workshop.type) {
-        case 'live':
-          return {
-            show: true,
-            label: 'Join Now',
-            action: 'join'
-          };
-        case 'recorded':
-        case 'pre-recorded':
-          return {
-            show: true,
-            label: 'Watch Now',
-            action: 'watch'
-          };
-        default:
-          return {
-            show: false
-          };
-      }
+    const status = getWorkshopStatus();
+
+    // Always show Join Now for live workshops
+    if (workshop.type === 'live' && status === 'live') {
+      return {
+        show: true,
+        label: 'Join Now',
+        action: 'join',
+        disabled: false
+      };
     }
 
-    switch (workshop.type) {
-      case 'live':
-        return {
-          show: true,
-          label: 'Join Now',
-          action: 'join'
-        };
-      case 'recorded':
-      case 'pre-recorded':
-        return {
-          show: true,
-          label: 'Watch Now',
-          action: 'watch'
-        };
-      case 'upcoming':
-        return {
-          show: true,
-          label: 'Register',
-          action: 'register',
-          disabled: workshop.currentAttendees >= workshop.maxAttendees
-        };
-      default:
-        return {
-          show: false
-        };
+    // Handle recorded workshops
+    if (status === 'recorded') {
+      return {
+        show: true,
+        label: 'Watch Now',
+        action: 'watch'
+      };
     }
+
+    // Handle upcoming workshops
+    if (status === 'upcoming') {
+      return {
+        show: true,
+        label: 'Register',
+        action: 'register',
+        disabled: workshop.currentAttendees >= workshop.maxAttendees
+      };
+    }
+
+    return {
+      show: false
+    };
   };
 
   const status = getWorkshopStatus();

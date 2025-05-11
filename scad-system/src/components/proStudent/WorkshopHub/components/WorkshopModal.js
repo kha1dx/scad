@@ -127,10 +127,14 @@ const WorkshopModal = ({
   workshop, 
   onClose, 
   onRegister, 
+  onJoin,
+  onViewNotes,
   isRegistered,
-  isCompleted
+  isCompleted,
+  completedData
 }) => {
   const [isRegistering, setIsRegistering] = useState(false);
+  const [notes, setNotes] = useState('');
 
   const handleRegister = async () => {
     if (isRegistered) return;
@@ -139,11 +143,33 @@ const WorkshopModal = ({
     setIsRegistering(false);
   };
 
+  const handleJoinSession = () => {
+    if (workshop.meetingLink) {
+      onJoin(workshop);
+    }
+  };
+
   const getWorkshopStatus = () => {
     if (isCompleted) return 'completed';
-    if (workshop.type === 'recorded' || workshop.type === 'pre-recorded') return 'recorded';
-    if (isRegistered && workshop.type === 'live') return 'live';
-    return 'upcoming';
+    
+    const now = new Date();
+    const [startTime, endTime] = workshop.time.split(' - ');
+    const workshopDate = new Date(`${workshop.date} ${startTime}`);
+    const workshopEndDate = new Date(`${workshop.date} ${endTime}`);
+    
+    if (now >= workshopDate && now <= workshopEndDate) {
+      return 'live';
+    }
+    
+    if (workshop.type === 'recorded' || workshop.type === 'pre-recorded') {
+      return 'recorded';
+    }
+    
+    if (now < workshopDate) {
+      return 'upcoming';
+    }
+    
+    return 'completed';
   };
 
   const status = getWorkshopStatus();
@@ -159,7 +185,7 @@ const WorkshopModal = ({
           <WorkshopStatus status={status}>
             {status.charAt(0).toUpperCase() + status.slice(1)}
           </WorkshopStatus>
-          {isRegistered && !isCompleted && (
+          {isRegistered && (
             <WorkshopStatus status="registered">
               Registered
             </WorkshopStatus>
@@ -224,6 +250,25 @@ const WorkshopModal = ({
                'Register Now'}
             </Button>
           )}
+          
+          {status === 'live' && isRegistered && (
+            <Button primary onClick={handleJoinSession}>
+              Join Live Session
+            </Button>
+          )}
+          
+          {status === 'recorded' && workshop.videoUrl && (
+            <Button primary onClick={() => onJoin(workshop)}>
+              Watch Recording
+            </Button>
+          )}
+          
+          {isRegistered && (
+            <Button onClick={onViewNotes}>
+              View Notes
+            </Button>
+          )}
+          
           <Button onClick={onClose}>Close</Button>
         </ButtonGroup>
       </ModalContent>

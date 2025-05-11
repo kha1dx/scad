@@ -1,5 +1,8 @@
 import React, { useState } from 'react';
 import styled from 'styled-components';
+import VideoPlayer from './VideoPlayer';
+import LiveChat from './LiveChat';
+import Notes from './Notes';
 
 const PanelOverlay = styled.div`
   position: fixed;
@@ -31,6 +34,19 @@ const Title = styled.h2`
   gap: 1rem;
 `;
 
+const CloseButton = styled.button`
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  cursor: pointer;
+  color: #546E7A;
+  padding: 0.5rem;
+  
+  &:hover {
+    color: #263238;
+  }
+`;
+
 const Content = styled.div`
   display: grid;
   grid-template-columns: 2fr 1fr;
@@ -38,113 +54,61 @@ const Content = styled.div`
   padding: 1rem;
   height: calc(100vh - 64px);
   overflow: hidden;
-`;
-
-const MainPanel = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  overflow-y: auto;
-`;
-
-const VideoContainer = styled.div`
-  aspect-ratio: 16/9;
-  background: #000;
-  border-radius: 8px;
-  overflow: hidden;
-`;
-
-const NotesSection = styled.div`
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
   
-  textarea {
-    flex: 1;
-    padding: 1rem;
-    border: 1px solid #E0E0E0;
-    border-radius: 8px;
-    resize: none;
-    font-size: 0.875rem;
-    line-height: 1.6;
-    
-    &:focus {
-      outline: none;
-      border-color: #2196F3;
-    }
+  @media (max-width: 1024px) {
+    grid-template-columns: 1fr;
   }
 `;
 
-const ChatPanel = styled.div`
+const MainSection = styled.div`
   display: flex;
   flex-direction: column;
+  gap: 1rem;
+  overflow: hidden;
+  min-height: 0;
+`;
+
+const SideSection = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  overflow: hidden;
+  min-height: 0;
+`;
+
+const TabContainer = styled.div`
+  display: flex;
   background: #F5F5F5;
   border-radius: 8px;
-  overflow: hidden;
+  padding: 0.25rem;
+  margin-bottom: 0.5rem;
 `;
 
-const ChatHeader = styled.div`
-  padding: 1rem;
-  background: white;
-  border-bottom: 1px solid #E0E0E0;
-  font-weight: 500;
-`;
-
-const ChatMessages = styled.div`
+const Tab = styled.button`
   flex: 1;
-  padding: 1rem;
-  overflow-y: auto;
-`;
-
-const ChatInput = styled.div`
-  padding: 1rem;
-  background: white;
-  border-top: 1px solid #E0E0E0;
-  display: flex;
-  gap: 0.5rem;
-  
-  input {
-    flex: 1;
-    padding: 0.5rem;
-    border: 1px solid #E0E0E0;
-    border-radius: 4px;
-    
-    &:focus {
-      outline: none;
-      border-color: #2196F3;
-    }
-  }
-`;
-
-const Button = styled.button`
-  padding: 0.5rem 1rem;
+  padding: 0.5rem;
   border: none;
-  border-radius: 4px;
-  background: #2196F3;
-  color: white;
-  cursor: pointer;
+  background: ${props => props.active ? 'white' : 'transparent'};
+  border-radius: 6px;
+  color: ${props => props.active ? '#263238' : '#546E7A'};
   font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
   
   &:hover {
-    background: #1976D2;
+    background: ${props => props.active ? 'white' : '#E0E0E0'};
   }
 `;
 
 const LiveWorkshopPanel = ({ workshop, onClose }) => {
-  const [note, setNote] = useState('');
-  const [message, setMessage] = useState('');
+  const [activeTab, setActiveTab] = useState('chat');
+  const [notes, setNotes] = useState(() => {
+    return localStorage.getItem(`workshop-notes-${workshop.id}`) || '';
+  });
 
-  const handleSaveNote = () => {
-    // In a real app, this would save to a backend
-    console.log('Saving note:', note);
-  };
-
-  const handleSendMessage = () => {
-    if (!message.trim()) return;
-    // In a real app, this would send to a chat backend
-    console.log('Sending message:', message);
-    setMessage('');
+  const handleSaveNotes = (newNotes) => {
+    setNotes(newNotes);
+    localStorage.setItem(`workshop-notes-${workshop.id}`, newNotes);
   };
 
   return (
@@ -157,64 +121,99 @@ const LiveWorkshopPanel = ({ workshop, onClose }) => {
             color: '#4CAF50',
             background: '#E8F5E9',
             padding: '0.25rem 0.75rem',
-            borderRadius: '1rem'
-          }}>Live</span>
+            borderRadius: '1rem',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '0.5rem'
+          }}>
+            <span style={{
+              width: '8px',
+              height: '8px',
+              background: '#4CAF50',
+              borderRadius: '50%',
+              animation: 'pulse 2s infinite'
+            }} />
+            Live Now
+          </span>
         </Title>
-        <Button onClick={onClose}>Close</Button>
+        <CloseButton onClick={onClose}>&times;</CloseButton>
       </Header>
       
       <Content>
-        <MainPanel>
-          <VideoContainer>
-            {workshop.streamUrl ? (
-              <iframe
-                src={workshop.streamUrl}
-                width="100%"
-                height="100%"
-                frameBorder="0"
-                allowFullScreen
-                title="Live Workshop Stream"
-              />
-            ) : (
-              <div style={{
-                height: '100%',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                color: 'white'
-              }}>
-                Stream starting soon...
-              </div>
-            )}
-          </VideoContainer>
-          
-          <NotesSection>
-            <h3>Workshop Notes</h3>
-            <textarea
-              value={note}
-              onChange={(e) => setNote(e.target.value)}
-              placeholder="Take notes during the workshop..."
-            />
-            <Button onClick={handleSaveNote}>Save Notes</Button>
-          </NotesSection>
-        </MainPanel>
+        <MainSection>
+          <VideoPlayer
+            src={workshop.meetingLink}
+            poster={workshop.thumbnailUrl}
+            isLive={true}
+            style={{
+              width: '100%',
+              aspectRatio: '16/9',
+              backgroundColor: '#000'
+            }}
+          />
+          <Notes
+            workshopId={workshop.id}
+            initialValue={notes}
+            onSave={handleSaveNotes}
+            style={{
+              marginTop: '1rem',
+              height: '200px'
+            }}
+          />
+        </MainSection>
         
-        <ChatPanel>
-          <ChatHeader>Live Chat</ChatHeader>
-          <ChatMessages>
-            {/* Chat messages would be rendered here */}
-          </ChatMessages>
-          <ChatInput>
-            <input
-              type="text"
-              value={message}
-              onChange={(e) => setMessage(e.target.value)}
-              placeholder="Type your message..."
-              onKeyPress={(e) => e.key === 'Enter' && handleSendMessage()}
-            />
-            <Button onClick={handleSendMessage}>Send</Button>
-          </ChatInput>
-        </ChatPanel>
+        <SideSection>
+          <TabContainer>
+            <Tab
+              active={activeTab === 'chat'}
+              onClick={() => setActiveTab('chat')}
+            >
+              Live Chat
+            </Tab>
+            <Tab
+              active={activeTab === 'participants'}
+              onClick={() => setActiveTab('participants')}
+            >
+              Participants ({workshop.currentAttendees})
+            </Tab>
+          </TabContainer>
+          
+          {activeTab === 'chat' ? (
+            <LiveChat onlineCount={workshop.currentAttendees} />
+          ) : (
+            <div style={{
+              padding: '1rem',
+              color: '#546E7A',
+              fontSize: '0.875rem',
+              background: 'white',
+              border: '1px solid #E0E0E0',
+              borderRadius: '8px',
+              height: '100%',
+              overflow: 'auto'
+            }}>
+              <div style={{ fontWeight: '500', marginBottom: '1rem' }}>
+                {workshop.currentAttendees} participants in session
+              </div>
+              {Array.from({ length: workshop.currentAttendees }).map((_, i) => (
+                <div key={i} style={{
+                  padding: '0.5rem',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '0.5rem',
+                  borderBottom: i < workshop.currentAttendees - 1 ? '1px solid #E0E0E0' : 'none'
+                }}>
+                  <div style={{
+                    width: '32px',
+                    height: '32px',
+                    background: '#E0E0E0',
+                    borderRadius: '50%'
+                  }} />
+                  <div>Participant {i + 1}</div>
+                </div>
+              ))}
+            </div>
+          )}
+        </SideSection>
       </Content>
     </PanelOverlay>
   );

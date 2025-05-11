@@ -5,6 +5,7 @@ import WorkshopModal from './components/WorkshopModal';
 import LiveWorkshopPanel from './components/LiveWorkshopPanel';
 import PreRecordedPanel from './components/PreRecordedPanel';
 import { diverseWorkshops } from '../../../data/mock/diverseWorkshops';
+import { useNotifications } from '../../../contexts/NotificationContext';
 
 const Container = styled.div`
   padding: 32px;
@@ -58,8 +59,8 @@ const WorkshopHub = () => {
   const [selectedWorkshop, setSelectedWorkshop] = useState(null);
   const [showModal, setShowModal] = useState(false);
   const [showLivePanel, setShowLivePanel] = useState(false);
-  const [showPreRecordedPanel, setShowPreRecordedPanel] = useState(false);
-  const [registeredWorkshops, setRegisteredWorkshops] = useState([]);
+  const [showPreRecordedPanel, setShowPreRecordedPanel] = useState(false);  const [registeredWorkshops, setRegisteredWorkshops] = useState([]);
+  const { addNotification, deleteWorkshopNotifications } = useNotifications();
 
   const filteredWorkshops = diverseWorkshops.filter(workshop => {
     if (filter === 'registered') {
@@ -71,10 +72,18 @@ const WorkshopHub = () => {
 
   const handleRegister = async (workshop) => {
     setRegisteredWorkshops(prev => [...prev, workshop.id]);
+    
+    // Add notification for workshop registration
+    addNotification({
+      title: 'Workshop Registration',
+      message: `You have successfully registered for "${workshop.title}"`,
+      type: 'success',
+      data: { workshopId: workshop.id }  // Store workshop ID for navigation
+    });
   };
-
   const handleUnregister = (workshop) => {
     setRegisteredWorkshops(prev => prev.filter(id => id !== workshop.id));
+    deleteWorkshopNotifications(workshop.id); // Remove all notifications related to this workshop
   };
 
   const handleViewDetails = (workshop) => {

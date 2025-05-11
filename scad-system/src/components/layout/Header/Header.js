@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../../contexts/AuthContext';
-import NotificationSystem from '../../common/NotificationSystem/NotificationSystem';
+import NotificationBell from '../../common/NotificationBell/NotificationBell';
 
 const Header = () => {
   const { user, logout } = useAuth();
@@ -78,9 +78,7 @@ const Header = () => {
                       <Link to="/workshops" style={{ color: 'white', textDecoration: 'none' }}>Workshops</Link>
                     </li>
                   </>
-                )}
-
-                {/* Company specific links */}
+                )}                    {/* Company specific links */}
                 {user.role === 'company' && (
                   <>
                     <li>
@@ -89,10 +87,13 @@ const Header = () => {
                     <li>
                       <Link to="/applications" style={{ color: 'white', textDecoration: 'none' }}>Applications</Link>
                     </li>
-                    <li style={{ position: 'relative' }}>
-                      <NotificationSystem />
-                    </li>
                   </>
+                )}
+                
+                {user.role === 'proStudent' && (
+                  <li style={{ position: 'relative' }}>
+                    <NotificationBell />
+                  </li>
                 )}
 
                 {/* SCAD Office specific links */}

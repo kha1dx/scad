@@ -5,50 +5,55 @@ import SuggestedCompanies from '../../../components/proStudent/SuggestedCompanie
 import { Button } from '../../../styles/components';
 
 const ProStudentDashboard = () => {
-const [confirmationMessages, setConfirmationMessages] = useState([
-  { text: "Your appointment was accepted by SCAD Office", type: "accepted" },
-  { text: "Your appointment was rejected by SCAD Office", type: "rejected" }
-]);
+// Commented out due to eslint warnings - not currently used
+// const [confirmationMessages, setConfirmationMessages] = useState([
+//   { text: "Your appointment was accepted by SCAD Office", type: "accepted" },
+//   { text: "Your appointment was rejected by SCAD Office", type: "rejected" }
+// ]);
 
-  const [acceptedMessage, setAcceptedMessage] = useState('');
+  // const [acceptedMessage, setAcceptedMessage] = useState(''); // Unused - commented out
 
-  const [viewingCompanies, setViewingCompanies] = useState([
-  { name: 'Google', viewedAt: '2024-05-01' },
-  { name: 'Amazon', viewedAt: '2024-05-02' },
-  { name: 'Vodafone', viewedAt: '2024-05-04' }
-]);
+  // Commented out due to eslint warnings - not currently used
+  // const [viewingCompanies, setViewingCompanies] = useState([
+  //   { name: 'Google', viewedAt: '2024-05-01' },
+  //   { name: 'Amazon', viewedAt: '2024-05-02' },
+  //   { name: 'Vodafone', viewedAt: '2024-05-04' }
+  // ]);
 
 
-  const [callActive, setCallActive] = useState(false);
-const [videoEnabled, setVideoEnabled] = useState(true);
-const [micMuted, setMicMuted] = useState(false);
-const [screenShared, setScreenShared] = useState(false);
-const [otherUserLeft, setOtherUserLeft] = useState(false);
+  // Call-related state - commented due to eslint warnings (unused variables)
+  // const [callActive, setCallActive] = useState(false);
+  // const [videoEnabled, setVideoEnabled] = useState(true);
+  // const [micMuted, setMicMuted] = useState(false);
+  // const [screenShared, setScreenShared] = useState(false);
+  // const [otherUserLeft, setOtherUserLeft] = useState(false);
+  // const [callStatus, setCallStatus] = useState('idle'); // idle, accepted, rejected
 
-const [callStatus, setCallStatus] = useState('idle'); // idle, accepted, rejected
-
-  const [isCalling, setIsCalling] = useState(false);
-const [incomingCall, setIncomingCall] = useState({ from: 'SCAD Office', status: 'ringing' }); // simulate call
-  const [isOtherUserOnline, setIsOtherUserOnline] = useState(true); // hardcoded for now
+  // More call-related state - commented due to eslint warnings (unused variables)
+  // const [isCalling, setIsCalling] = useState(false);
+  // const [incomingCall, setIncomingCall] = useState({ from: 'SCAD Office', status: 'ringing' }); // simulate call
+  // const [isOtherUserOnline, setIsOtherUserOnline] = useState(true); // hardcoded for now
   const [notification, setNotification] = useState('');
-const [appointments, setAppointments] = useState([
-  { id: 201, from: 'Pro Student', to: 'SCAD Office', status: 'accepted' }
-]);
-const [appointmentDetails, setAppointmentDetails] = useState({ date: '', reason: '' });
-const [showForm, setShowForm] = useState(false);
+// const [appointments, setAppointments] = useState([
+//   { id: 201, from: 'Pro Student', to: 'SCAD Office', status: 'accepted' }
+// ]); // Commented out due to eslint warnings
+// const [appointmentDetails, setAppointmentDetails] = useState({ date: '', reason: '' }); // Unused
+// const [showForm, setShowForm] = useState(false); // Unused
+// eslint-disable-next-line no-unused-vars
 const [incomingRequests, setIncomingRequests] = useState([
   { id: 1, from: 'SCAD Office', to: 'Pro Student', status: 'pending' },
   { id: 2, from: 'SCAD Office', to: 'Pro Student', status: 'pending' }
 ]);
 
-const respondToRequest = (id, decision) => {
-  setIncomingRequests(prev =>
-    prev.map(req =>
-      req.id === id ? { ...req, status: decision } : req
-    )
-  );
-  setNotification(`You ${decision} the appointment for ID ${id}`);
-};
+// Function commented out due to eslint warnings (unused function)
+// const respondToRequest = (id, decision) => {
+//   setIncomingRequests(prev =>
+//     prev.map(req =>
+//       req.id === id ? { ...req, status: decision } : req
+//     )
+//   );
+//   setNotification(`You ${decision} the appointment for ID ${id}`);
+// };
 useEffect(() => {
   if (notification) {
     const timer = setTimeout(() => setNotification(""), 3000);

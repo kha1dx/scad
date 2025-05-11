@@ -1,81 +1,42 @@
 import React, { useState } from 'react';
+import { toast } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 import { useAuth } from '../../../contexts/AuthContext';
-import InternshipApplication from '../../student/InternshipApplication/InternshipApplication';
+import InternshipApplication from '../../student/InternshipApplication/InternshipApplicationNew';
 import { PageHeader, PageTitle } from '../../../styles/components';
+import internships from '../../../data/mock/internships';
+import {
+  InternshipContainer,
+  FiltersContainer,
+  FilterRow,
+  FilterGroup,
+  FilterLabel,
+  FilterSelect,
+  FilterInput,
+  FilterActions,
+  ClearButton,
+  InternshipList,
+  InternshipCard,
+  InternshipCardHeader,
+  CompanyInfo,
+  CompanyLogo,
+  CompanyDetails,
+  InternshipDetails,
+  LocationInfo,
+  TagsContainer,
+  InternshipTag,
+  ApplyButton,
+  ContentSection,
+  ModalOverlay,
+  ModalContent
+} from '../../../styles/components/InternshipListing';
 
-// Mock data for internships
-const mockInternships = [
-  {
-    id: 1,
-    company: "Tech Solutions Inc.",
-    logo: "https://images.unsplash.com/photo-1560179707-f14e90ef3623?ixlib=rb-1.2.1&auto=format&fit=crop&w=300&q=80",
-    title: "Frontend Developer Intern",
-    industry: "Technology",
-    duration: "3 months",
-    paid: true,
-    salary: "$1200/month",
-    location: "New York, NY",
-    skills: ["JavaScript", "React", "HTML", "CSS"],
-    description: "Join our development team to create responsive web applications using modern JavaScript frameworks."
-  },
-  {
-    id: 2,
-    company: "Financial Experts Corp",
-    logo: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?ixlib=rb-1.2.1&auto=format&fit=crop&w=300&q=80",
-    title: "Financial Analyst Intern",
-    industry: "Finance",
-    duration: "6 months",
-    paid: true,
-    salary: "$1500/month",
-    location: "Chicago, IL",
-    skills: ["Excel", "Financial Modeling", "Data Analysis"],
-    description: "Assist in financial analysis, creating reports, and financial modeling for clients."
-  },
-  {
-    id: 3,
-    company: "Green Health",
-    logo:'https://images.unsplash.com/photo-1572044162444-ad60f128bdea?ixlib=rb-1.2.1&auto=format&fit=crop&w=300&q=80',
-    title: "Healthcare Administration Intern",
-    industry: "Healthcare",
-    duration: "4 months",
-    paid: false,
-    salary: null,
-    location: "Boston, MA",
-    skills: ["Organization", "Communication", "MS Office"],
-    description: "Learn about healthcare administration by assisting with daily operations and patient management."
-  },
-  {
-    id: 4,
-    company: "Global Education",
-    logo: "https://images.unsplash.com/photo-1542744173-8e7e53415bb0?ixlib=rb-1.2.1&auto=format&fit=crop&w=300&q=80",
-    title: "Education Research Intern",
-    industry: "Education",
-    duration: "3 months",
-    paid: false,
-    salary: null,
-    location: "Remote",
-    skills: ["Research", "Writing", "Analysis"],
-    description: "Support research projects focused on improving educational outcomes for disadvantaged communities."
-  },
-  {
-    id: 5,
-    company: "Tech Solutions Inc.",
-    logo:'https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?ixlib=rb-1.2.1&auto=format&fit=crop&w=300&q=80',
-    title: "Backend Developer Intern",
-    industry: "Technology",
-    duration: "4 months",
-    paid: true,
-    salary: "$1300/month",
-    location: "San Francisco, CA",
-    skills: ["Node.js", "Express", "MongoDB", "API Development"],
-    description: "Work with our backend team to develop and maintain APIs and server-side applications."
-  }
-];
+// Using mock data imported from data/mock/internships.js
 
 const InternshipListing = () => {
   const { user } = useAuth();
   // eslint-disable-next-line no-unused-vars
-  const [internships, setInternships] = useState(mockInternships);
+  const [internshipsList, setInternshipsList] = useState(internships);
   const [searchTerm, setSearchTerm] = useState('');
   const [industryFilter, setIndustryFilter] = useState('');
   const [durationFilter, setDurationFilter] = useState('');
@@ -88,7 +49,7 @@ const InternshipListing = () => {
     setSearchTerm(e.target.value);
   };
 
-  const filteredInternships = internships.filter(internship => {
+  const filteredInternships = internshipsList.filter(internship => {
     const matchesSearch = 
       internship.title.toLowerCase().includes(searchTerm.toLowerCase()) || 
       internship.company.toLowerCase().includes(searchTerm.toLowerCase());
@@ -112,14 +73,42 @@ const InternshipListing = () => {
 
   const handleInternshipClick = (internship) => {
     setSelectedInternship(internship);
+    setShowApplicationForm(false); // Make sure application form is closed when viewing details
   };
 
   const closeInternshipDetails = () => {
     setSelectedInternship(null);
+    setShowApplicationForm(false); // Also close application form when closing details
   };
 
-  const handleApplyNow = () => {
+  const handleApplyNow = (e) => {
+    // Prevent event propagation to avoid closing the modal
+    if (e) e.stopPropagation();
+    
+    // Check if user is a student
+    if (!isStudent) {
+      toast.error('You must be logged in as a student to apply for internships', {
+        position: 'top-right',
+        autoClose: 4000,
+        hideProgressBar: false,
+        closeOnClick: true,
+        pauseOnHover: true,
+        draggable: true,
+        progress: undefined,
+        style: {
+          background: 'rgba(15, 23, 42, 0.9)',
+          backdropFilter: 'blur(10px)',
+          color: '#fff',
+          border: '1px solid rgba(239, 68, 68, 0.5)',
+          borderRadius: '8px'
+        }
+      });
+      return;
+    }
+    
+    // Explicitly set showApplicationForm to true to display the application form
     setShowApplicationForm(true);
+    console.log('Apply Now clicked, showing application form:', selectedInternship.title);
   };
 
   const closeApplicationForm = () => {
@@ -129,30 +118,29 @@ const InternshipListing = () => {
   const isStudent = user && (user.role === 'student' || user.role === 'proStudent');
 
   return (
-    <div className="container">
-      
+    <InternshipContainer>
       <PageHeader>
         <PageTitle>Available Internships</PageTitle>
       </PageHeader>
       
       {/* Search and Filter Section */}
-      <div className="card">
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
-          <div>
-            <label htmlFor="search">Search by job title or company</label>
-            <input 
-              type="text" 
-              id="search" 
-              placeholder="Search..." 
+      <FiltersContainer>
+        <FilterRow>
+          <FilterGroup>
+            <FilterLabel htmlFor="search">Search by job title or company</FilterLabel>
+            <FilterInput
+              type="text"
+              id="search"
+              placeholder="Search..."
               value={searchTerm}
               onChange={handleSearch}
             />
-          </div>
+          </FilterGroup>
           
-          <div>
-            <label htmlFor="industry">Filter by Industry</label>
-            <select 
-              id="industry" 
+          <FilterGroup>
+            <FilterLabel htmlFor="industry">Filter by Industry</FilterLabel>
+            <FilterSelect
+              id="industry"
               value={industryFilter}
               onChange={(e) => setIndustryFilter(e.target.value)}
             >
@@ -163,13 +151,13 @@ const InternshipListing = () => {
               <option value="Education">Education</option>
               <option value="Manufacturing">Manufacturing</option>
               <option value="Retail">Retail</option>
-            </select>
-          </div>
+            </FilterSelect>
+          </FilterGroup>
           
-          <div>
-            <label htmlFor="duration">Filter by Duration</label>
-            <select 
-              id="duration" 
+          <FilterGroup>
+            <FilterLabel htmlFor="duration">Filter by Duration</FilterLabel>
+            <FilterSelect
+              id="duration"
               value={durationFilter}
               onChange={(e) => setDurationFilter(e.target.value)}
             >
@@ -177,125 +165,110 @@ const InternshipListing = () => {
               <option value="3 months or less">3 months or less</option>
               <option value="3-6 months">3-6 months</option>
               <option value="Over 6 months">Over 6 months</option>
-            </select>
-          </div>
+            </FilterSelect>
+          </FilterGroup>
           
-          <div>
-            <label htmlFor="paid">Filter by Compensation</label>
-            <select 
-              id="paid" 
+          <FilterGroup>
+            <FilterLabel htmlFor="paid">Filter by Compensation</FilterLabel>
+            <FilterSelect
+              id="paid"
               value={paidFilter}
               onChange={(e) => setPaidFilter(e.target.value)}
             >
               <option value="">All</option>
               <option value="Paid">Paid</option>
               <option value="Unpaid">Unpaid</option>
-            </select>
-          </div>
-        </div>
+            </FilterSelect>
+          </FilterGroup>
+        </FilterRow>
         
-        <div style={{ marginTop: '1rem', textAlign: 'center' }}>
-          <button onClick={() => {
+        <FilterActions>
+          <ClearButton onClick={() => {
             setSearchTerm('');
             setIndustryFilter('');
             setDurationFilter('');
             setPaidFilter('');
           }}>
             Clear Filters
-          </button>
-        </div>
-      </div>
+          </ClearButton>
+        </FilterActions>
+      </FiltersContainer>
       
       {/* Internship List */}
-      <div style={{ marginTop: '2rem' }}>
+      <InternshipList>
         {filteredInternships.length === 0 ? (
-          <div className="card text-center">
+          <InternshipCard>
             <p>No internships match your search criteria.</p>
-          </div>
+          </InternshipCard>
         ) : (
           filteredInternships.map(internship => (
-            <div 
+            <InternshipCard 
               key={internship.id} 
-              className="card" 
-              style={{ cursor: 'pointer' }}
               onClick={() => handleInternshipClick(internship)}
             >
-              <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
-                <div style={{ flexShrink: 0 }}>
-                  <img 
-                    src={internship.logo || internship.companyLogo} 
-                    alt={`${internship.company} logo`} 
-                    style={{ width: '50px', height: '50px', borderRadius: '4px', objectFit: 'contain', backgroundColor: '#f5f5f5' }}
-                  />
-                </div>
-                <div style={{ flex: 1 }}>
-                  <h3 style={{ marginBottom: '0.25rem' }}>{internship.title}</h3>
-                  <p style={{ marginBottom: '0.25rem' }}>{internship.company}</p>
-                  <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
-                    <span><strong>Industry:</strong> {internship.industry}</span>
-                    <span><strong>Duration:</strong> {internship.duration}</span>
-                    <span><strong>Compensation:</strong> {internship.paid ? 'Paid' : 'Unpaid'}</span>
-                  </div>
-                </div>
-              </div>
-            </div>
+              <InternshipCardHeader>
+                <CompanyInfo>
+                  <CompanyLogo>
+                    <img 
+                      src={internship.logo || internship.companyLogo} 
+                      alt={`${internship.company} logo`} 
+                    />
+                  </CompanyLogo>
+                  <CompanyDetails>
+                    <h3>{internship.title}</h3>
+                    <p>{internship.company}</p>
+                    <LocationInfo>
+                      <span>{internship.location}</span>
+                    </LocationInfo>
+                  </CompanyDetails>
+                </CompanyInfo>
+                <InternshipDetails>
+                  <TagsContainer>
+                    <InternshipTag>{internship.industry}</InternshipTag>
+                    <InternshipTag>{internship.duration}</InternshipTag>
+                    <InternshipTag className={internship.paid ? 'paid' : ''}>
+                      {internship.paid ? 'Paid' : 'Unpaid'}
+                    </InternshipTag>
+                  </TagsContainer>
+                </InternshipDetails>
+              </InternshipCardHeader>
+            </InternshipCard>
           ))
         )}
-      </div>
+      </InternshipList>
       
       {/* Internship Details Modal */}
       {selectedInternship && !showApplicationForm && (
-        <div style={{
-          position: 'fixed',
-          top: 0,
-          left: 0,
-          right: 0,
-          bottom: 0,
-          backgroundColor: 'rgba(0, 0, 0, 0.5)',
-          display: 'flex',
-          justifyContent: 'center',
-          alignItems: 'center',
-          zIndex: 1000
-        }}>
-          <div style={{
-            backgroundColor: 'white',
-            borderRadius: '8px',
-            padding: '2rem',
-            maxWidth: '800px',
-            width: '90%',
-            maxHeight: '90vh',
-            overflow: 'auto'
-          }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
+        <ModalOverlay>
+          <ModalContent>
+            <InternshipCardHeader>
               <h2>{selectedInternship.title}</h2>
               <button 
                 onClick={closeInternshipDetails}
-                style={{ 
-                  backgroundColor: 'transparent', 
-                  color: 'var(--text-primary)',
-                  fontSize: '1.5rem',
-                  padding: '0.25rem 0.5rem'
-                }}
+                className="close-button"
               >
                 &times;
               </button>
-            </div>
+            </InternshipCardHeader>
             
-            <div style={{ display: 'flex', gap: '1rem', alignItems: 'center', marginBottom: '1rem' }}>
-              <img 
-                src={selectedInternship.logo || selectedInternship.companyLogo} 
-                alt={`${selectedInternship.company} logo`} 
-                style={{ width: '80px', height: '80px', borderRadius: '4px', objectFit: 'contain', backgroundColor: '#f5f5f5' }}
-              />
-              <div>
+            <CompanyInfo>
+              <CompanyLogo>
+                <img 
+                  src={selectedInternship.logo || selectedInternship.companyLogo} 
+                  alt={`${selectedInternship.company} logo`} 
+                />
+              </CompanyLogo>
+              <CompanyDetails>
                 <h3>{selectedInternship.company}</h3>
-                <p>{selectedInternship.location}</p>
-              </div>
-            </div>
+                <LocationInfo>
+                  <span>{selectedInternship.location}</span>
+                </LocationInfo>
+              </CompanyDetails>
+            </CompanyInfo>
             
-            <div className="card" style={{ marginBottom: '1rem' }}>
-              <h3>Internship Details</h3>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginBottom: '1rem' }}>
+            <ContentSection>
+              <h4>Internship Details</h4>
+              <InternshipDetails>
                 <div>
                   <p><strong>Industry:</strong> {selectedInternship.industry}</p>
                   <p><strong>Duration:</strong> {selectedInternship.duration}</p>
@@ -306,68 +279,63 @@ const InternshipListing = () => {
                     <p><strong>Salary:</strong> {selectedInternship.salary}</p>
                   )}
                 </div>
-              </div>
-            </div>
+              </InternshipDetails>
+            </ContentSection>
             
-            <div className="card" style={{ marginBottom: '1rem' }}>
-              <h3>Job Description</h3>
+            <ContentSection>
+              <h4>Job Description</h4>
               <p>{selectedInternship.description}</p>
-            </div>
+            </ContentSection>
             
-            <div className="card" style={{ marginBottom: '1rem' }}>
-              <h3>Required Skills</h3>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
-                {selectedInternship.skills.map((skill, index) => (
-                  <span 
-                    key={index}
-                    style={{
-                      backgroundColor: 'var(--light-color)',
-                      padding: '0.25rem 0.75rem',
-                      borderRadius: '9999px',
-                      fontSize: '0.875rem'
-                    }}
-                  >
-                    {skill}
-                  </span>
-                ))}
-              </div>
-            </div>
+            <ContentSection>
+              <h4>Required Skills</h4>
+              <TagsContainer>
+                {selectedInternship.skills ? (
+                  selectedInternship.skills.map((skill, index) => (
+                    <InternshipTag key={index}>
+                      {skill}
+                    </InternshipTag>
+                  ))
+                ) : selectedInternship.requirements ? (
+                  <p>{selectedInternship.requirements}</p>
+                ) : (
+                  <p>No skills information available</p>
+                )}
+              </TagsContainer>
+            </ContentSection>
             
-            <div style={{ display: 'flex', justifyContent: 'center', gap: '1rem' }}>
+            <FilterActions>
               {isStudent ? (
-                <button className="btn-primary" onClick={handleApplyNow}>Apply Now</button>
+                <ApplyButton 
+                type="button" 
+                onClick={(e) => {
+                  e.stopPropagation(); // Stop event propagation
+                  handleApplyNow(e);
+                }}
+              >
+                Apply Now
+              </ApplyButton>
               ) : (
-                <button className="btn-primary" disabled title="You must be logged in as a student to apply">Apply Now</button>
+                <ApplyButton 
+                  onClick={(e) => {
+                    e.stopPropagation(); // Stop event propagation
+                    handleApplyNow(e);
+                  }}
+                  type="button"
+                >
+                  Apply Now
+                </ApplyButton>
               )}
-              <button className="btn-secondary" onClick={closeInternshipDetails}>Close</button>
-            </div>
-          </div>
-        </div>
+              <ClearButton onClick={closeInternshipDetails}>Close</ClearButton>
+            </FilterActions>
+          </ModalContent>
+        </ModalOverlay>
       )}
       
       {/* Application Form Modal */}
       {selectedInternship && showApplicationForm && (
-        <div style={{
-          position: 'fixed',
-          top: 0,
-          left: 0,
-          right: 0,
-          bottom: 0,
-          backgroundColor: 'rgba(0, 0, 0, 0.5)',
-          display: 'flex',
-          justifyContent: 'center',
-          alignItems: 'center',
-          zIndex: 1000
-        }}>
-          <div style={{
-            backgroundColor: 'white',
-            borderRadius: '8px',
-            padding: '2rem',
-            maxWidth: '800px',
-            width: '90%',
-            maxHeight: '90vh',
-            overflow: 'auto'
-          }}>
+        <ModalOverlay>
+          <ModalContent>
             <InternshipApplication 
               internship={selectedInternship} 
               onClose={() => {
@@ -375,10 +343,10 @@ const InternshipListing = () => {
                 closeInternshipDetails();
               }}
             />
-          </div>
-        </div>
+          </ModalContent>
+        </ModalOverlay>
       )}
-    </div>
+    </InternshipContainer>
   );
 };
 

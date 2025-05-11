@@ -272,7 +272,7 @@ const ReportManagement = () => {
               borderBottom: activeTab === 'reports' ? '3px solid var(--primary-color)' : 'none',
               fontWeight: activeTab === 'reports' ? 'bold' : 'normal',
               cursor: 'pointer',
-              color: 'black'
+              color: 'white'
             }}
           >
             Internship Reports
@@ -286,7 +286,7 @@ const ReportManagement = () => {
               borderBottom: activeTab === 'evaluations' ? '3px solid var(--primary-color)' : 'none',
               fontWeight: activeTab === 'evaluations' ? 'bold' : 'normal',
               cursor: 'pointer',
-              color: 'black'
+              color: 'white'
             }}
           >
             Company Evaluations
@@ -300,7 +300,7 @@ const ReportManagement = () => {
               borderBottom: activeTab === 'courses' ? '3px solid var(--primary-color)' : 'none',
               fontWeight: activeTab === 'courses' ? 'bold' : 'normal',
               cursor: 'pointer',
-              color: 'black'
+              color: 'white'
             }}
           >
             Helpful Courses

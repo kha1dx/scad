@@ -1,8 +1,10 @@
 import React from 'react';
 import { PageHeader, PageTitle } from '../../../../../styles/components';
+import { useAuth } from '../../../../../contexts/AuthContext';
 import './styles.css';
 
 const ProfileHeader = ({ profile, isEditing, onEditToggle }) => {
+  const { user } = useAuth();
   const completedInternships = profile.experience.filter(exp => {
     if (exp.type !== 'internship' || !exp.startDate || !exp.endDate) return false;
     const start = new Date(exp.startDate);
@@ -16,7 +18,7 @@ const ProfileHeader = ({ profile, isEditing, onEditToggle }) => {
       <div style={{ marginBottom: '2rem' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <PageHeader>
-            <PageTitle>My Profile</PageTitle>
+            <PageTitle style={{ color: 'white' }}>My Profile</PageTitle>
           </PageHeader>
           <button
             className="btn-primary"
@@ -38,7 +40,7 @@ const ProfileHeader = ({ profile, isEditing, onEditToggle }) => {
           </div>
           <div className="profile-details">
             <h2>{profile.personalInfo.name}</h2>
-            {window.location.pathname.includes('/pro/') && completedInternships.length > 0 && (
+            {user?.role === 'proStudent' && completedInternships.length > 0 && (
               <span className="pro-badge">PRO</span>
             )}
             <p className="academic-info">
@@ -47,8 +49,8 @@ const ProfileHeader = ({ profile, isEditing, onEditToggle }) => {
               {profile.academicInfo.concentrations?.length > 0 && ` (${profile.academicInfo.concentrations.join(', ')})`}
               {` • ${profile.academicInfo.university}`}
             </p>
-            <p><strong>Email:</strong> {profile.personalInfo.email}</p>
-            <p><strong>Phone:</strong> {profile.personalInfo.phoneNumber}</p>
+            <p><strong style={{ color: 'rgba(255, 255, 255, 0.9)' }}>Email:</strong> {profile.personalInfo.email}</p>
+            <p><strong style={{ color: 'rgba(255, 255, 255, 0.9)' }}>Phone:</strong> {profile.personalInfo.phoneNumber}</p>
           </div>
         </div>
       </div>

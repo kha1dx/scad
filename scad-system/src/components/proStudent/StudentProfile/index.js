@@ -40,16 +40,6 @@ const StudentProfile = ({ defaultTab = 'jobPreferences' }) => {
 
   return (
     <div className="container">
-      <div className="profile-header">
-        <h1>My Profile</h1>
-        <button
-          className="btn-primary"
-          onClick={handleEditToggle}
-        >
-          {isEditing ? 'Save Profile' : 'Edit Profile'}
-        </button>
-      </div>
-
       <ProfileHeader 
         profile={profile}
         isEditing={isEditing}

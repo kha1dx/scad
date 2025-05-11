@@ -16,8 +16,8 @@ const ApplicationsList = () => {
   // Filter applications
   const filteredApplications = applications.filter(application => {
     const matchesSearch = 
-      application.internshipTitle.toLowerCase().includes(searchTerm.toLowerCase()) || 
-      application.company.toLowerCase().includes(searchTerm.toLowerCase());
+      (application.internshipTitle?.toLowerCase() || '').includes(searchTerm.toLowerCase()) || 
+      (application.company?.toLowerCase() || '').includes(searchTerm.toLowerCase());
     
     const matchesStatus = 
       statusFilter === '' || application.status === statusFilter;
@@ -258,13 +258,16 @@ const ApplicationsList = () => {
               <div>
                 <h4 style={{ marginTop: '1rem' }}>Submitted Documents</h4>
                 <ul>
-                  {selectedApplication.documents.map((doc, index) => (
+                  {selectedApplication.documents && selectedApplication.documents.map((doc, index) => (
                     <li key={index} style={{ marginBottom: '0.5rem' }}>
                       <a href={`/documents/${selectedApplication.id}/${doc}`} onClick={(e) => e.preventDefault()}>
                         {doc} <span style={{ color: 'var(--primary-color)' }}>(View)</span>
                       </a>
                     </li>
                   ))}
+                  {(!selectedApplication.documents || selectedApplication.documents.length === 0) && (
+                    <li>No documents submitted</li>
+                  )}
                 </ul>
               </div>
             </div>

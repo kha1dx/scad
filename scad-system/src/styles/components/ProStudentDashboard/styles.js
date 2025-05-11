@@ -343,3 +343,385 @@ export const CallStatus = styled.div`
 export const DashboardContent = styled.div`
   margin-top: 20px;
 `;
+
+// Company views components
+export const CompanyViewsList = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 15px;
+`;
+
+export const CompanyViewItem = styled.div`
+  display: flex;
+  align-items: center;
+  padding: 12px;
+  background-color: rgba(255, 255, 255, 0.05);
+  border-radius: 8px;
+  border: 1px solid rgba(99, 102, 241, 0.2);
+  transition: all 0.3s ease;
+  
+  &:hover {
+    transform: translateY(-2px);
+    border-color: rgba(99, 102, 241, 0.4);
+    background-color: rgba(99, 102, 241, 0.08);
+  }
+`;
+
+export const CompanyViewIcon = styled.div`
+  font-size: 24px;
+  margin-right: 15px;
+  color: #666;
+`;
+
+export const CompanyViewDetails = styled.div`
+  flex: 1;
+`;
+
+export const CompanyName = styled.div`
+  font-weight: 600;
+  margin-bottom: 4px;
+`;
+
+export const ViewDate = styled.div`
+  font-size: 14px;
+  color: #888;
+`;
+
+// Form components
+export const AppointmentRequestForm = styled.div`
+  display: ${props => props.isVisible ? 'block' : 'none'};
+  background-color: rgba(15, 23, 42, 0.05);
+  border-radius: 8px;
+  padding: 20px;
+  margin-bottom: 20px;
+  border: 1px solid rgba(99, 102, 241, 0.2);
+  
+  h4 {
+    margin-top: 0;
+    margin-bottom: 15px;
+    color: #333;
+  }
+`;
+
+export const FormInputGroup = styled.div`
+  margin-bottom: 15px;
+  
+  label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: 500;
+  }
+  
+  input {
+    width: 100%;
+    padding: 10px;
+    border-radius: 6px;
+    border: 1px solid #ddd;
+    font-size: 14px;
+    
+    &:focus {
+      outline: none;
+      border-color: rgba(99, 102, 241, 0.6);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+    }
+  }
+`;
+
+export const FormButtons = styled.div`
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 20px;
+`;
+
+// Appointment components
+export const SectionDivider = styled.hr`
+  margin: 25px 0;
+  border: 0;
+  height: 1px;
+  background: linear-gradient(90deg, 
+    transparent,
+    rgba(99, 102, 241, 0.3),
+    transparent
+  );
+`;
+
+export const AppointmentsList = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  margin-top: 15px;
+`;
+
+export const AppointmentItem = styled.div`
+  border-radius: 8px;
+  padding: 15px;
+  background-color: ${props => 
+    props.status === 'accepted' ? 'rgba(76, 175, 80, 0.1)' : 
+    props.status === 'rejected' ? 'rgba(244, 67, 54, 0.1)' : 
+    'rgba(15, 23, 42, 0.05)'
+  };
+  border: 1px solid ${props => 
+    props.status === 'accepted' ? 'rgba(76, 175, 80, 0.3)' : 
+    props.status === 'rejected' ? 'rgba(244, 67, 54, 0.3)' : 
+    'rgba(99, 102, 241, 0.2)'
+  };
+`;
+
+export const AppointmentHeader = styled.div`
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+  font-weight: 500;
+`;
+
+export const AppointmentStatus = styled.span`
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 13px;
+  background-color: ${props => 
+    props.status === 'accepted' ? 'rgba(76, 175, 80, 0.2)' : 
+    props.status === 'rejected' ? 'rgba(244, 67, 54, 0.2)' : 
+    'rgba(33, 150, 243, 0.2)'
+  };
+  color: ${props => 
+    props.status === 'accepted' ? '#4caf50' : 
+    props.status === 'rejected' ? '#f44336' : 
+    '#2196f3'
+  };
+`;
+
+export const AppointmentDetails = styled.div`
+  font-size: 14px;
+  margin-bottom: 15px;
+  
+  p {
+    margin: 5px 0;
+  }
+`;
+
+export const AppointmentActions = styled.div`
+  display: flex;
+  gap: 10px;
+`;
+
+// Empty state component
+export const EmptyState = styled.div`
+  text-align: center;
+  padding: 30px 20px;
+  color: #666;
+  
+  p {
+    margin-bottom: 15px;
+  }
+`;
+
+// Modal components
+export const ModalOverlay = styled.div`
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.7);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  backdrop-filter: blur(5px);
+`;
+
+export const ModalContent = styled.div`
+  background-color: #fff;
+  border-radius: 10px;
+  padding: 0;
+  width: 90%;
+  max-width: ${props => props.small ? '400px' : '600px'};
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+`;
+
+export const ModalHeader = styled.div`
+  padding: 15px 20px;
+  border-bottom: 1px solid #eee;
+  position: relative;
+  
+  h3 {
+    margin: 0;
+    font-size: 18px;
+  }
+`;
+
+export const ModalBody = styled.div`
+  padding: 20px;
+  
+  p {
+    margin: 10px 0;
+  }
+`;
+
+export const ModalFooter = styled.div`
+  padding: 15px 20px;
+  border-top: 1px solid #eee;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+`;
+
+export const CloseButton = styled.button`
+  position: absolute;
+  right: 15px;
+  top: 15px;
+  background: none;
+  border: none;
+  font-size: 22px;
+  cursor: pointer;
+  color: #666;
+  
+  &:hover {
+    color: #333;
+  }
+`;
+
+// Video call components
+export const CallModalContent = styled.div`
+  background-color: #222;
+  border-radius: 10px;
+  width: 90%;
+  max-width: 1000px;
+  height: 80vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+`;
+
+export const SmallVideoFeed = styled.div`
+  position: absolute;
+  width: 150px;
+  height: 100px;
+  bottom: 20px;
+  right: 20px;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+`;
+
+export const VideoPlaceholder = styled.div`
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #333;
+  color: white;
+  font-size: 24px;
+`;
+
+export const CallInfo = styled.div`
+  padding: 10px 20px;
+  color: #aaa;
+  text-align: center;
+  font-size: 14px;
+`;
+
+export const CallWarning = styled.div`
+  background-color: rgba(255, 152, 0, 0.2);
+  color: #ff9800;
+  padding: 8px 16px;
+  border-radius: 6px;
+  margin: 10px 0;
+  text-align: center;
+`;
+
+// Button with additional features
+export const Button = styled(BaseButton)`
+  ${props => props.danger && `
+    background-color: rgba(244, 67, 54, 0.9);
+    
+    &:hover {
+      background-color: rgba(244, 67, 54, 1);
+    }
+  `}
+
+  ${props => props.secondary && `
+    background-color: rgba(15, 23, 42, 0.6);
+    
+    &:hover {
+      background-color: rgba(15, 23, 42, 0.8);
+    }
+  `}
+`;
+
+// Notification styles
+export const NotificationBar = styled.div`
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  background-color: ${props => props.type === 'error' ? 'rgba(244, 67, 54, 0.9)' : 'rgba(76, 175, 80, 0.9)'};
+  color: white;
+  padding: 15px 25px;
+  border-radius: 5px;
+  z-index: 1000;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+  animation: fadeIn 0.3s ease-in-out;
+  
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+`;
+
+export const ConfirmationMessagesContainer = styled.div`
+  margin-top: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+`;
+
+export const ConfirmationMessage = styled.div`
+  padding: 10px 15px;
+  background-color: ${props => props.type === 'accepted' ? 'rgba(76, 175, 80, 0.1)' : 'rgba(244, 67, 54, 0.1)'};
+  border-left: 3px solid ${props => props.type === 'accepted' ? '#4caf50' : '#f44336'};
+  border-radius: 4px;
+  font-size: 14px;
+  position: relative;
+  padding-right: 30px;
+`;
+
+export const RegisteredBadge = styled.span`
+  display: inline-block;
+  background-color: rgba(76, 175, 80, 0.2);
+  color: #4caf50;
+  padding: 3px 8px;
+  border-radius: 12px;
+  font-size: 12px;
+  margin-top: 5px;
+`;
+
+export const CounselorAvailability = styled.div`
+  font-size: 13px;
+  color: #777;
+  margin-bottom: 10px;
+`;
+
+export const VideoContainer = styled.div`
+  margin-top: 15px;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+`;
+
+export const SuggestedCompaniesCard = styled(DashboardCard)`
+  max-height: 600px;
+  overflow-y: auto;
+`;

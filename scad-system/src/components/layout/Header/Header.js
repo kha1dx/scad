@@ -3,6 +3,7 @@ import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../../contexts/AuthContext';
 import NotificationSystem from '../../common/NotificationSystem/NotificationSystem';
 import styled from 'styled-components';
+import { FaBell } from 'react-icons/fa';
 
 const HeaderContainer = styled.header`
   background-color: rgba(13, 18, 30, 0.7);
@@ -272,12 +273,38 @@ const GlowDot = styled.span`
   }
 `;
 
+const NotificationBell = () => {
+  return (
+    <div style={{ position: 'relative', cursor: 'pointer' }}>
+      <FaBell color="#7EB6FF" size={20} />
+      <span style={{
+        position: 'absolute',
+        top: '-5px',
+        right: '-5px',
+        background: 'red',
+        color: 'white',
+        borderRadius: '50%',
+        width: '15px',
+        height: '15px',
+        fontSize: '10px',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center'
+      }}>3</span>
+    </div>
+  );
+};
+
 const Header = () => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+
+  const isActive = (path) => {
+    return location.pathname === path;
+  };
 
   useEffect(() => {
     const handleScroll = () => {
@@ -436,8 +463,8 @@ const Header = () => {
             )}
           </ul>
         </nav>
-      </div>
-    </header>
+      </HeaderContent>
+    </HeaderContainer>
   );
 };
 

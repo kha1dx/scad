@@ -1,4 +1,6 @@
 import React, { useState, useEffect } from 'react';
+import styled from 'styled-components';
+import { Card, CardBody } from '../../../styles/components';
 
 // Mock data for available majors
 export const mockMajors = [
@@ -312,20 +314,24 @@ const MajorsList = () => {
               <h3>Career Opportunities</h3>
               <ul style={{ paddingLeft: '1.5rem' }}>
                 {selectedMajor.careers.map((career, index) => (
-                  <CareerItem key={index}>{career}</CareerItem>
+                  <li key={index} style={{ marginBottom: '0.5rem' }}>{career}</li>
                 ))}
-              </CareersList>
-            </ModalSection>
+              </ul>
+            </div>
             
-            <ModalActions>
-              <CloseModalButton onClick={closeMajorDetails}>
-                Close
-              </CloseModalButton>
-            </ModalActions>
-          </ModalContent>
-        </ModalOverlay>
+            <div style={{ display: 'flex', justifyContent: 'center' }}>
+              <a 
+                href={`/major-selection?majorId=${selectedMajor.id}`} 
+                className="btn-primary"
+                style={{ textDecoration: 'none' }}
+              >
+                Select This Major
+              </a>
+            </div>
+          </div>
+        </div>
       )}
-    </MajorsContainer>
+    </div>
   );
 };
 

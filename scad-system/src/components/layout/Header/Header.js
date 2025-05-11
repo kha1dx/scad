@@ -3,6 +3,7 @@ import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../../contexts/AuthContext';
 import NotificationSystem from '../../common/NotificationSystem/NotificationSystem';
 import styled from 'styled-components';
+import { FaBell } from 'react-icons/fa';
 
 const HeaderContainer = styled.header`
   background-color: rgba(13, 18, 30, 0.7);
@@ -272,12 +273,38 @@ const GlowDot = styled.span`
   }
 `;
 
+const NotificationBell = () => {
+  return (
+    <div style={{ position: 'relative', cursor: 'pointer' }}>
+      <FaBell color="#7EB6FF" size={20} />
+      <span style={{
+        position: 'absolute',
+        top: '-5px',
+        right: '-5px',
+        background: 'red',
+        color: 'white',
+        borderRadius: '50%',
+        width: '15px',
+        height: '15px',
+        fontSize: '10px',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center'
+      }}>3</span>
+    </div>
+  );
+};
+
 const Header = () => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+
+  const isActive = (path) => {
+    return location.pathname === path;
+  };
 
   useEffect(() => {
     const handleScroll = () => {
@@ -301,14 +328,6 @@ const Header = () => {
     }, 10);
   };
 
-  const toggleMenu = () => {
-    setIsMenuOpen(!isMenuOpen);
-  };
-
-  const isActive = (path) => {
-    return location.pathname === path;
-  };
-
   return (
     <HeaderContainer style={scrolled ? { height: '58px', backgroundColor: 'rgba(10, 15, 25, 0.85)' } : {}}>
       <HeaderContent>
@@ -317,12 +336,15 @@ const Header = () => {
           <span>Inter<strong>Connect</strong></span>
         </Logo>
 
-        <MobileMenuButton onClick={toggleMenu}>
-          {isMenuOpen ? '✕' : '☰'}
-        </MobileMenuButton>
-
-        <Nav isOpen={isMenuOpen}>
-          <NavList>
+        <nav>
+          <ul style={{
+            display: 'flex',
+            listStyle: 'none',
+            margin: 0,
+            padding: 0,
+            gap: '1.5rem',
+            alignItems: 'center'
+          }}>
             {user ? (
               <>
                 <NavItem>
@@ -331,11 +353,9 @@ const Header = () => {
                   </NavLink>
                 </NavItem>
 
-                <NavItem>
-                  <NavLink to="/internships" active={isActive('/internships')}>
-                    Internships
-                  </NavLink>
-                </NavItem>
+                <li>
+                  <Link to="/internships" style={{ color: 'white', textDecoration: 'none' }}>Internships</Link>
+                </li>
 
                 {/* Student & Pro Student specific links */}
                 {(user.role === 'student' || user.role === 'proStudent') && (
@@ -368,67 +388,81 @@ const Header = () => {
                   </>
                 )}
 
-                {/* Company specific links */}
+                {/* Pro Student specific links */}
+                {user.role === 'proStudent' && (
+                  <>
+                    <li>
+                      <Link to="/workshops" style={{ color: 'white', textDecoration: 'none' }}>Workshops</Link>
+                    </li>
+                    <li>
+                      <Link to="/assessments" style={{ color: 'white', textDecoration: 'none' }}>Online Assessment</Link>
+                    </li>
+                  </>
+                )}                    {/* Company specific links */}
                 {user.role === 'company' && (
                   <>
-                    <NavItem>
-                      <NavLink to="/job-posts" active={isActive('/job-posts')}>
-                        Job Posts
-                      </NavLink>
-                    </NavItem>
-                    <NavItem>
-                      <NavLink to="/applications" active={isActive('/applications')}>
-                        Applications
-                      </NavLink>
-                    </NavItem>
-                    <NavItem>
-                      <NotificationWrapper>
-                        <NotificationSystem />
-                      </NotificationWrapper>
-                    </NavItem>
+                    <li>
+                      <Link to="/job-posts" style={{ color: 'white', textDecoration: 'none' }}>Job Posts</Link>
+                    </li>
+                    <li>
+                      <Link to="/applications" style={{ color: 'white', textDecoration: 'none' }}>Applications</Link>
+                    </li>
                   </>
+                )}
+                
+                {user.role === 'proStudent' && (
+                  <li style={{ position: 'relative' }}>
+                    <NotificationBell />
+                  </li>
                 )}
 
                 {/* SCAD Office specific links */}
                 {user.role === 'scadOffice' && (
-                  <NavItem>
-                    <NotificationWrapper>
-                      <NotificationSystem />
-                    </NotificationWrapper>
-                  </NavItem>
+                  <>
+                    <li>
+                      <Link to="/companies" style={{ color: 'white', textDecoration: 'none' }}>Companies</Link>
+                    </li>
+                    <li>
+                      <Link to="/reports" style={{ color: 'white', textDecoration: 'none' }}>Reports</Link>
+                    </li>
+                  </>
                 )}
 
                 {/* Faculty specific links */}
                 {user.role === 'faculty' && (
-                  <NavItem>
-                    <NavLink to="/student-reports" active={isActive('/student-reports')}>
-                      Student Reports
-                    </NavLink>
-                  </NavItem>
+                  <li>
+                    <Link to="/student-reports" style={{ color: 'white', textDecoration: 'none' }}>Student Reports</Link>
+                  </li>
                 )}
 
-                <NavItem>
-                  <LogoutButton onClick={handleLogout}>
+                <li>
+                  <button 
+                    onClick={handleLogout}
+                    style={{
+                      backgroundColor: 'transparent',
+                      color: 'white',
+                      border: '1px solid white',
+                      padding: '0.25rem 0.75rem',
+                      borderRadius: '4px',
+                      cursor: 'pointer'
+                    }}
+                  >
                     Logout
-                  </LogoutButton>
-                </NavItem>
+                  </button>
+                </li>
               </>
             ) : (
               <>
-                <NavItem>
-                  <NavLink to="/login" active={isActive('/login')}>
-                    Login
-                  </NavLink>
-                </NavItem>
-                <NavItem>
-                  <NavLink to="/company-register" active={isActive('/company-register')}>
-                    Company Register
-                  </NavLink>
-                </NavItem>
+                <li>
+                  <Link to="/login" style={{ color: 'white', textDecoration: 'none' }}>Login</Link>
+                </li>
+                <li>
+                  <Link to="/company-register" style={{ color: 'white', textDecoration: 'none' }}>Company Register</Link>
+                </li>
               </>
             )}
-          </NavList>
-        </Nav>
+          </ul>
+        </nav>
       </HeaderContent>
     </HeaderContainer>
   );

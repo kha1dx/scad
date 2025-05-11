@@ -7,7 +7,6 @@ import { NotificationProvider } from './contexts/NotificationContext';
 import AuthProvider, { useAuth } from './contexts/AuthContext';
 import { appRoutes, getRouteElement } from './routes';
 import ThemeProvider from './styles/ThemeProvider';
-import GlobalStyles from './styles/GlobalStyles';
 
 // Create a component that will handle the routes after auth is available
 const AppRoutes = () => {
@@ -28,9 +27,8 @@ const AppRoutes = () => {
 
 function App() {
   return (
-    <ThemeProvider>
-      <GlobalStyles />
-      <AuthProvider>
+    <AuthProvider>
+      <ThemeProvider>
         <NotificationProvider>
           <Router>
             <Layout>
@@ -38,8 +36,8 @@ function App() {
             </Layout>
           </Router>
         </NotificationProvider>
-      </AuthProvider>
-    </ThemeProvider>
+      </ThemeProvider>
+    </AuthProvider>
   );
   
 }

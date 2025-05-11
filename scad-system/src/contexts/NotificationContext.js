@@ -64,7 +64,6 @@ export const NotificationProvider = ({ children }) => {
       prev.map(notif => ({ ...notif, read: true }))
     );
   };
-
   // Delete a notification
   const deleteNotification = (notificationId) => {
     setNotifications(prev => 
@@ -72,17 +71,24 @@ export const NotificationProvider = ({ children }) => {
     );
   };
 
+  // Delete notifications related to a workshop
+  const deleteWorkshopNotifications = (workshopId) => {
+    setNotifications(prev => 
+      prev.filter(notif => notif.data?.workshopId !== workshopId)
+    );
+  };
+
   // Get unread notifications count
   const getUnreadCount = () => {
     return notifications.filter(notif => !notif.read).length;
   };
-
   const value = {
     notifications,
     addNotification,
     markAsRead,
     markAllAsRead,
     deleteNotification,
+    deleteWorkshopNotifications,
     getUnreadCount
   };
 

@@ -2,6 +2,8 @@ import React, { useState, useCallback } from 'react';
 import styled from 'styled-components';
 import WorkshopCard from './components/WorkshopCard';
 import WorkshopModal from './components/WorkshopModal';
+import LiveWorkshopPanel from './components/LiveWorkshopPanel';
+import PreRecordedPanel from './components/PreRecordedPanel';
 import { diverseWorkshops } from '../../../data/mock/diverseWorkshops';
 
 const Container = styled.div`
@@ -109,12 +111,12 @@ const EmptyState = styled.div`
 
 const WorkshopHub = () => {
   const [selectedWorkshop, setSelectedWorkshop] = useState(null);
+  const [activeWorkshop, setActiveWorkshop] = useState(null);
   const [statusFilter, setStatusFilter] = useState('all');
   const [registrationStatus, setRegistrationStatus] = useState('all');
   const [activeTab, setActiveTab] = useState('all');
   const [registeredWorkshops, setRegisteredWorkshops] = useState([]);
 
-  // Mock completed workshops
   const [completedWorkshops] = useState([
     {
       id: 'WS-2025-003',
@@ -129,26 +131,63 @@ const WorkshopHub = () => {
   ]);
 
   const getWorkshopStatus = useCallback((workshop) => {
-    const now = new Date('2025-05-11');
-    const workshopDate = new Date(`${workshop.date} ${workshop.time.split(' - ')[0]}`);
+    const now = new Date();
     
-    if (completedWorkshops.some(cw => cw.id === workshop.id)) return 'completed';
-    if (workshop.type === 'recorded' || workshop.type === 'pre-recorded') return 'recorded';
-    if (now > workshopDate) return 'live';
-    return 'upcoming';
+    if (completedWorkshops.some(cw => cw.id === workshop.id)) {
+      return 'completed';
+    }
+    
+    if (workshop.type === 'recorded' || workshop.type === 'pre-recorded') {
+      return 'recorded';
+    }
+    
+    const [startTime] = workshop.time.split(' - ');
+    const workshopDate = new Date(`${workshop.date} ${startTime}`);
+    
+    if (now < workshopDate) {
+      return 'upcoming';
+    }
+    
+    const [endTime] = workshop.time.split(' - ').reverse();
+    const workshopEndDate = new Date(`${workshop.date} ${endTime}`);
+    
+    if (now >= workshopDate && now <= workshopEndDate) {
+      return 'live';
+    }
+    
+    return 'completed';
   }, [completedWorkshops]);
 
   const handleRegister = async (workshop) => {
-    setRegisteredWorkshops(prev => [...prev, workshop]);
+    try {
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      
+      setRegisteredWorkshops(prev => {
+        if (prev.some(w => w.id === workshop.id)) {
+          return prev;
+        }
+        return [...prev, workshop];
+      });
+
+      setActiveTab('registered');
+      setSelectedWorkshop(null);
+    } catch (error) {
+      console.error('Failed to register for workshop:', error);
+    }
   };
 
   const handleJoinLive = (workshop) => {
-    // In a real app, this would connect to a video stream
-    setSelectedWorkshop(workshop);
+    setActiveWorkshop({ type: 'live', workshop });
+    setSelectedWorkshop(null);
   };
 
   const handleWatchRecorded = (workshop) => {
-    setSelectedWorkshop(workshop);
+    setActiveWorkshop({ type: 'recorded', workshop });
+    setSelectedWorkshop(null);
+  };
+
+  const handleClosePanel = () => {
+    setActiveWorkshop(null);
   };
 
   const getFilteredWorkshops = () => {
@@ -179,7 +218,6 @@ const WorkshopHub = () => {
         workshops = diverseWorkshops;
     }
 
-    // Apply registration filter
     if (registrationStatus !== 'all') {
       workshops = workshops.filter(workshop => {
         const isFull = workshop.currentAttendees >= workshop.maxAttendees;
@@ -261,7 +299,8 @@ const WorkshopHub = () => {
               key={workshop.id}
               workshop={workshop}
               onClick={workshop => {
-                switch (getWorkshopStatus(workshop)) {
+                const status = getWorkshopStatus(workshop);
+                switch (status) {
                   case 'live':
                     handleJoinLive(workshop);
                     break;
@@ -293,10 +332,23 @@ const WorkshopHub = () => {
           onRegister={handleRegister}
           onJoin={handleJoinLive}
           onWatch={handleWatchRecorded}
-          onViewNotes={() => {/* Handle notes */}}
           isRegistered={registeredWorkshops.some(w => w.id === selectedWorkshop.id)}
           isCompleted={completedWorkshops.some(w => w.id === selectedWorkshop.id)}
           completedData={completedWorkshops.find(w => w.id === selectedWorkshop.id)}
+        />
+      )}
+
+      {activeWorkshop && activeWorkshop.type === 'live' && (
+        <LiveWorkshopPanel
+          workshop={activeWorkshop.workshop}
+          onClose={handleClosePanel}
+        />
+      )}
+
+      {activeWorkshop && activeWorkshop.type === 'recorded' && (
+        <PreRecordedPanel
+          workshop={activeWorkshop.workshop}
+          onClose={handleClosePanel}
         />
       )}
     </Container>

@@ -72,45 +72,6 @@ const WorkshopStatus = styled.div`
   font-size: 0.875rem;
 `;
 
-const VideoSection = styled.div`
-  margin-bottom: 2rem;
-`;
-
-const VideoPlayer = styled.div`
-  margin-bottom: 1rem;
-`;
-
-const VideoControls = styled.div`
-  display: flex;
-  gap: 0.5rem;
-`;
-
-const ChatSection = styled.div`
-  margin-top: 1rem;
-`;
-
-const ChatMessages = styled.div`
-  max-height: 200px;
-  overflow-y: auto;
-  margin-bottom: 1rem;
-  border: 1px solid #E0E0E0;
-  border-radius: 8px;
-  padding: 0.5rem;
-  background: #FAFAFA;
-`;
-
-const ChatMessage = styled.div`
-  margin-bottom: 0.5rem;
-  p {
-    margin: 0;
-  }
-`;
-
-const ChatInput = styled.div`
-  display: flex;
-  gap: 0.5rem;
-`;
-
 const WorkshopInfo = styled.div`
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -144,49 +105,6 @@ const Description = styled.div`
   }
 `;
 
-const PrerequisitesList = styled.ul`
-  margin: 0;
-  padding-left: 1.25rem;
-  color: #37474F;
-`;
-
-const NotesSection = styled.div`
-  margin-bottom: 2rem;
-  textarea {
-    width: 100%;
-    height: 100px;
-    margin-bottom: 0.5rem;
-    padding: 0.5rem;
-    border: 1px solid #E0E0E0;
-    border-radius: 8px;
-    resize: none;
-  }
-`;
-
-const ChaptersList = styled.ul`
-  margin: 0;
-  padding-left: 1.25rem;
-  list-style: none;
-`;
-
-const ChapterItem = styled.li`
-  display: flex;
-  justify-content: space-between;
-  cursor: pointer;
-  padding: 0.5rem;
-  border: 1px solid #E0E0E0;
-  border-radius: 8px;
-  margin-bottom: 0.5rem;
-  background: #FAFAFA;
-  &:hover {
-    background: #E0E0E0;
-  }
-`;
-
-const CompletedSection = styled.div`
-  margin-bottom: 2rem;
-`;
-
 const ButtonGroup = styled.div`
   display: flex;
   gap: 0.5rem;
@@ -209,47 +127,16 @@ const WorkshopModal = ({
   workshop, 
   onClose, 
   onRegister, 
-  onJoin, 
-  onWatch,
-  onViewNotes,
   isRegistered,
-  isCompleted,
-  completedData
+  isCompleted
 }) => {
   const [isRegistering, setIsRegistering] = useState(false);
-  const [notes, setNotes] = useState('');
-  const [videoRef, setVideoRef] = useState(null);
-  const [chatMessages, setChatMessages] = useState([]);
-  const [newMessage, setNewMessage] = useState('');
 
   const handleRegister = async () => {
     if (isRegistered) return;
     setIsRegistering(true);
     await onRegister(workshop);
     setIsRegistering(false);
-  };
-
-  const handleSendMessage = () => {
-    if (!newMessage.trim()) return;
-    setChatMessages(prev => [...prev, { 
-      id: Date.now(),
-      user: 'You',
-      text: newMessage,
-      timestamp: new Date().toLocaleTimeString()
-    }]);
-    setNewMessage('');
-  };
-
-  const handleSaveNotes = () => {
-    localStorage.setItem(`workshop-notes-${workshop.id}`, notes);
-  };
-
-  const handleChapterClick = (time) => {
-    if (videoRef) {
-      const [minutes, seconds] = time.split(':').map(Number);
-      videoRef.currentTime = minutes * 60 + seconds;
-      videoRef.play();
-    }
   };
 
   const getWorkshopStatus = () => {
@@ -260,6 +147,7 @@ const WorkshopModal = ({
   };
 
   const status = getWorkshopStatus();
+  const [startTime, endTime] = workshop.time.split(' - ');
 
   return (
     <ModalOverlay onClick={onClose}>
@@ -278,63 +166,11 @@ const WorkshopModal = ({
           )}
         </div>
 
-        {/* Video Player Section */}
-        {(status === 'recorded' || (status === 'live' && isRegistered)) && (
-          <VideoSection>
-            <VideoPlayer>
-              <video
-                ref={setVideoRef}
-                controls
-                src={workshop.videoUrl}
-                poster={workshop.thumbnailUrl}
-              >
-                Your browser does not support the video tag.
-              </video>
-              {status === 'recorded' && (
-                <VideoControls>
-                  <Button onClick={() => videoRef?.requestFullscreen()}>
-                    Full Screen
-                  </Button>
-                  <Button onClick={() => videoRef?.play()}>
-                    Play
-                  </Button>
-                  <Button onClick={() => videoRef?.pause()}>
-                    Pause
-                  </Button>
-                  <Button onClick={() => { videoRef.pause(); videoRef.currentTime = 0; }}>
-                    Stop
-                  </Button>
-                </VideoControls>
-              )}
-            </VideoPlayer>
-
-            {status === 'live' && (
-              <ChatSection>
-                <ChatMessages>
-                  {chatMessages.map(message => (
-                    <ChatMessage key={message.id}>
-                      <strong>{message.user}</strong> ({message.timestamp})
-                      <p>{message.text}</p>
-                    </ChatMessage>
-                  ))}
-                </ChatMessages>
-                <ChatInput>
-                  <input
-                    type="text"
-                    value={newMessage}
-                    onChange={e => setNewMessage(e.target.value)}
-                    placeholder="Type your message..."
-                    onKeyPress={e => e.key === 'Enter' && handleSendMessage()}
-                  />
-                  <Button onClick={handleSendMessage}>Send</Button>
-                </ChatInput>
-              </ChatSection>
-            )}
-          </VideoSection>
-        )}
-
-        {/* Workshop Information */}
         <WorkshopInfo>
+          <InfoItem>
+            <h4>Category</h4>
+            <p>{workshop.category}</p>
+          </InfoItem>
           <InfoItem>
             <h4>Date</h4>
             <p>{new Date(workshop.date).toLocaleDateString('en-US', {
@@ -346,99 +182,36 @@ const WorkshopModal = ({
           </InfoItem>
           <InfoItem>
             <h4>Time</h4>
-            <p>{workshop.time}</p>
+            <p>{startTime} - {endTime}</p>
           </InfoItem>
           <InfoItem>
-            <h4>Presenter</h4>
+            <h4>Duration</h4>
+            <p>{workshop.duration}</p>
+          </InfoItem>
+          <InfoItem>
+            <h4>Instructor</h4>
             <p>{workshop.presenter}</p>
           </InfoItem>
-          {!isCompleted && (
-            <InfoItem>
-              <h4>Capacity</h4>
-              <p>{workshop.currentAttendees} / {workshop.maxAttendees} registered</p>
-            </InfoItem>
-          )}
-          {workshop.price !== undefined && !isCompleted && (
+          {workshop.price !== undefined && (
             <InfoItem>
               <h4>Price</h4>
               <p>{workshop.price === 0 ? 'Free' : `$${workshop.price}`}</p>
             </InfoItem>
           )}
         </WorkshopInfo>
-        
+
         <Description>
           <h3>About this Workshop</h3>
           <p>{workshop.description}</p>
           
           {workshop.presenterBio && (
             <>
-              <h3>About the Presenter</h3>
+              <h3>About the Instructor</h3>
               <p>{workshop.presenterBio}</p>
-            </>
-          )}
-          
-          {workshop.prerequisites && workshop.prerequisites.length > 0 && (
-            <>
-              <h3>Prerequisites</h3>
-              <PrerequisitesList>
-                {workshop.prerequisites.map((prerequisite, index) => (
-                  <li key={index}>{prerequisite}</li>
-                ))}
-              </PrerequisitesList>
             </>
           )}
         </Description>
 
-        {/* Notes Section */}
-        {(status === 'live' || status === 'recorded') && (
-          <NotesSection>
-            <h3>Workshop Notes</h3>
-            <textarea
-              value={notes}
-              onChange={e => setNotes(e.target.value)}
-              placeholder="Take notes during the workshop..."
-            />
-            <Button onClick={handleSaveNotes}>Save Notes</Button>
-          </NotesSection>
-        )}
-
-        {/* Chapters Section */}
-        {workshop.chapters && (
-          <>
-            <h3>Workshop Chapters</h3>
-            <ChaptersList>
-              {workshop.chapters.map((chapter, index) => (
-                <ChapterItem
-                  key={index}
-                  onClick={() => handleChapterClick(chapter.time)}
-                >
-                  <span>{chapter.time}</span>
-                  <span>{chapter.title}</span>
-                </ChapterItem>
-              ))}
-            </ChaptersList>
-          </>
-        )}
-
-        {/* Completed Workshop Section */}
-        {isCompleted && completedData && (
-          <CompletedSection>
-            <h3>Your Workshop Experience</h3>
-            <div style={{ 
-              display: 'flex', 
-              alignItems: 'center', 
-              gap: '8px',
-              color: '#FFA000',
-              marginBottom: '16px'
-            }}>
-              <span style={{ fontSize: '1.5rem' }}>{'★'.repeat(completedData.rating)}</span>
-              <span style={{ color: '#757575' }}>Your Rating</span>
-            </div>
-            <p style={{ color: '#546E7A' }}>{completedData.feedback}</p>
-          </CompletedSection>
-        )}
-        
-        {/* Action Buttons */}
         <ButtonGroup>
           {status === 'upcoming' && !isRegistered && (
             <Button
@@ -451,25 +224,6 @@ const WorkshopModal = ({
                'Register Now'}
             </Button>
           )}
-          
-          {status === 'live' && isRegistered && (
-            <Button primary onClick={() => onJoin(workshop)}>
-              Join Live Session
-            </Button>
-          )}
-          
-          {status === 'recorded' && (
-            <Button primary onClick={() => onWatch(workshop)}>
-              Watch Recording
-            </Button>
-          )}
-          
-          {isCompleted && completedData?.certificate && (
-            <Button primary onClick={() => window.open(`/certificates/${completedData.certificate}`, '_blank')}>
-              View Certificate
-            </Button>
-          )}
-          
           <Button onClick={onClose}>Close</Button>
         </ButtonGroup>
       </ModalContent>

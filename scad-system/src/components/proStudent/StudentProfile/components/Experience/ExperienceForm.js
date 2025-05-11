@@ -1,20 +1,9 @@
-import React from 'react';
-import { useForm } from '../../../../../hooks/useForm';
+import React, { useState, useEffect } from 'react';
+import { calculateDuration } from '../../../../../utils/dateUtils';
 import './styles.css';
 
-const validateExperienceForm = (values) => {
-  const errors = {};
-  
-  if (!values.title?.trim()) errors.title = "Title is required";
-  if (!values.company?.trim()) errors.company = "Company is required";
-  if (!values.startDate?.trim()) errors.startDate = "Start date is required";
-  if (!values.responsibilities?.trim()) errors.responsibilities = "Responsibilities are required";
-  
-  return errors;
-};
-
-const ExperienceForm = ({ 
-  initialValues = {
+const ExperienceForm = ({ experience, onSubmit, onCancel }) => {
+  const [formData, setFormData] = useState({
     type: 'internship',
     title: '',
     company: '',
@@ -25,197 +14,173 @@ const ExperienceForm = ({
     responsibilities: '',
     skills: '',
     achievements: ''
-  },
-  onSubmit,
-  onCancel
-}) => {
-  const {
-    values,
-    errors,
-    handleChange,
-    handleSubmit,
-    setValues
-  } = useForm(initialValues, validateExperienceForm);
+  });
+
+  useEffect(() => {
+    if (experience) {
+      setFormData({
+        ...experience,
+        skills: experience.skills.join(', '),
+        endDate: experience.isCurrent ? '' : experience.endDate
+      });
+    }
+  }, [experience]);
+
+  const handleChange = (e) => {
+    const { name, value, type, checked } = e.target;
+    setFormData(prev => ({
+      ...prev,
+      [name]: type === 'checkbox' ? checked : value,
+      // Clear end date when marking as current
+      ...(name === 'isCurrent' && checked ? { endDate: '' } : {})
+    }));
+  };
 
   const handleFormSubmit = (e) => {
     e.preventDefault();
-    const validationErrors = validateExperienceForm(values);
-    
-    if (Object.keys(validationErrors).length === 0) {
-      const skillsArray = values.skills
-        ? values.skills.split(',').map(skill => skill.trim())
-        : [];
-      
-      onSubmit({
-        ...values,
-        skills: skillsArray
-      });
-    }
+    const formattedData = {
+      ...formData,
+      skills: formData.skills.split(',').map(skill => skill.trim()).filter(Boolean),
+      duration: calculateDuration(formData.startDate, formData.endDate, formData.isCurrent)
+    };
+    onSubmit(formattedData);
   };
 
   return (
-    <div className="experience-form">
-      <h3>{initialValues.id ? 'Edit Experience' : 'Add New Experience'}</h3>
-      
-      <form onSubmit={handleFormSubmit}>
+    <form className="experience-form" onSubmit={handleFormSubmit}>
+      <div className="form-group">
+        <label htmlFor="type">Experience Type</label>
+        <select
+          id="type"
+          name="type"
+          value={formData.type}
+          onChange={handleChange}
+          required
+        >
+          <option value="internship">Internship</option>
+          <option value="partTime">Part-time Job</option>
+          <option value="fullTime">Full-time Job</option>
+        </select>
+      </div>
+
+      <div className="form-group">
+        <label htmlFor="title">Title</label>
+        <input
+          type="text"
+          id="title"
+          name="title"
+          value={formData.title}
+          onChange={handleChange}
+          required
+        />
+      </div>
+
+      <div className="form-group">
+        <label htmlFor="company">Company</label>
+        <input
+          type="text"
+          id="company"
+          name="company"
+          value={formData.company}
+          onChange={handleChange}
+          required
+        />
+      </div>
+
+      <div className="form-group">
+        <label htmlFor="location">Location</label>
+        <input
+          type="text"
+          id="location"
+          name="location"
+          value={formData.location}
+          onChange={handleChange}
+          required
+        />
+      </div>
+
+      <div className="form-row">
         <div className="form-group">
-          <label htmlFor="experienceType">Experience Type</label>
-          <select
-            id="experienceType"
-            name="type"
-            value={values.type}
-            onChange={handleChange}
-          >
-            <option value="internship">Internship</option>
-            <option value="partTime">Part-time Job</option>
-            <option value="volunteer">Volunteer Work</option>
-            <option value="project">Project</option>
-          </select>
-        </div>
-        
-        <div className="form-group">
-          <label htmlFor="title">Title</label>
+          <label htmlFor="startDate">Start Date</label>
           <input
-            type="text"
-            id="title"
-            name="title"
-            placeholder="e.g., Frontend Developer Intern"
-            value={values.title}
+            type="date"
+            id="startDate"
+            name="startDate"
+            value={formData.startDate}
             onChange={handleChange}
-            className={errors.title ? 'error' : ''}
-          />
-          {errors.title && <div className="error-message">{errors.title}</div>}
-        </div>
-        
-        <div className="form-group">
-          <label htmlFor="company">Company/Organization</label>
-          <input
-            type="text"
-            id="company"
-            name="company"
-            placeholder="e.g., Tech Solutions Inc."
-            value={values.company}
-            onChange={handleChange}
-            className={errors.company ? 'error' : ''}
-          />
-          {errors.company && <div className="error-message">{errors.company}</div>}
-        </div>
-        
-        <div className="form-group">
-          <label htmlFor="location">Location (optional)</label>
-          <input
-            type="text"
-            id="location"
-            name="location"
-            placeholder="e.g., Cairo, Egypt or Remote"
-            value={values.location}
-            onChange={handleChange}
-          />
-        </div>
-        
-        <div className="form-row">
-          <div className="form-group">
-            <label htmlFor="startDate">Start Date</label>
-            <input
-              type="date"
-              id="startDate"
-              name="startDate"
-              value={values.startDate}
-              onChange={handleChange}
-              className={errors.startDate ? 'error' : ''}
-            />
-            {errors.startDate && <div className="error-message">{errors.startDate}</div>}
-          </div>
-          
-          <div className="form-group">
-            <label htmlFor="endDate">End Date (leave empty if current)</label>
-            <input
-              type="date"
-              id="endDate"
-              name="endDate"
-              value={values.endDate}
-              onChange={handleChange}
-              disabled={values.isCurrent}
-            />
-          </div>
-        </div>
-        
-        {values.type === 'internship' && (
-          <div className="form-group checkbox-group">
-            <label>
-              <input
-                type="checkbox"
-                name="isCurrent"
-                checked={values.isCurrent}
-                onChange={(e) => {
-                  const isChecked = e.target.checked;
-                  setValues({
-                    ...values,
-                    isCurrent: isChecked,
-                    endDate: isChecked ? '' : values.endDate
-                  });
-                }}
-              />
-              <span>This is my current internship</span>
-            </label>
-          </div>
-        )}
-        
-        <div className="form-group">
-          <label htmlFor="responsibilities">Responsibilities and Achievements</label>
-          <textarea
-            id="responsibilities"
-            name="responsibilities"
-            rows="4"
-            placeholder="Describe your key responsibilities and achievements"
-            value={values.responsibilities}
-            onChange={handleChange}
-            className={errors.responsibilities ? 'error' : ''}
-          ></textarea>
-          {errors.responsibilities && <div className="error-message">{errors.responsibilities}</div>}
-        </div>
-        
-        <div className="form-group">
-          <label htmlFor="skills">Skills (comma separated)</label>
-          <input
-            type="text"
-            id="skills"
-            name="skills"
-            placeholder="e.g., React, JavaScript, Project Management"
-            value={values.skills}
-            onChange={handleChange}
+            required
           />
         </div>
-        
+
         <div className="form-group">
-          <label htmlFor="achievements">Achievements (optional)</label>
-          <textarea
-            id="achievements"
-            name="achievements"
-            rows="2"
-            placeholder="Describe your achievements"
-            value={values.achievements}
+          <label htmlFor="endDate">End Date</label>
+          <input
+            type="date"
+            id="endDate"
+            name="endDate"
+            value={formData.endDate}
             onChange={handleChange}
-          ></textarea>
+            disabled={formData.isCurrent}
+            required={!formData.isCurrent}
+          />
         </div>
-        
-        <div className="form-actions">
-          <button 
-            type="button"
-            className="btn-secondary"
-            onClick={onCancel}
-          >
-            Cancel
-          </button>
-          <button 
-            type="submit"
-            className="btn-primary"
-          >
-            {initialValues.id ? 'Update Experience' : 'Add Experience'}
-          </button>
-        </div>
-      </form>
-    </div>
+      </div>
+
+      <div className="form-group checkbox">
+        <input
+          type="checkbox"
+          id="isCurrent"
+          name="isCurrent"
+          checked={formData.isCurrent}
+          onChange={handleChange}
+        />
+        <label htmlFor="isCurrent">I currently work here</label>
+      </div>
+
+      <div className="form-group">
+        <label htmlFor="responsibilities">Responsibilities</label>
+        <textarea
+          id="responsibilities"
+          name="responsibilities"
+          value={formData.responsibilities}
+          onChange={handleChange}
+          required
+          rows="4"
+        />
+      </div>
+
+      <div className="form-group">
+        <label htmlFor="skills">Skills (comma-separated)</label>
+        <input
+          type="text"
+          id="skills"
+          name="skills"
+          value={formData.skills}
+          onChange={handleChange}
+          required
+        />
+      </div>
+
+      <div className="form-group">
+        <label htmlFor="achievements">Achievements</label>
+        <textarea
+          id="achievements"
+          name="achievements"
+          value={formData.achievements}
+          onChange={handleChange}
+          rows="3"
+        />
+      </div>
+
+      <div className="form-actions">
+        <button type="submit" className="btn-primary">
+          {experience ? 'Update Experience' : 'Add Experience'}
+        </button>
+        <button type="button" className="btn-secondary" onClick={onCancel}>
+          Cancel
+        </button>
+      </div>
+    </form>
   );
 };
 

@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { mockStudentProfile } from '../../../data/mock/studentProfile';
-import { PageHeader, PageTitle } from '../../../styles/components';
 import ProfileHeader from './components/ProfileHeader';
 import JobPreferences from './components/JobPreferences';
 import Experience from './components/Experience';
@@ -41,6 +40,16 @@ const StudentProfile = ({ defaultTab = 'jobPreferences' }) => {
 
   return (
     <div className="container">
+      <div className="profile-header">
+        <h1>My Profile</h1>
+        <button
+          className="btn-primary"
+          onClick={handleEditToggle}
+        >
+          {isEditing ? 'Save Profile' : 'Edit Profile'}
+        </button>
+      </div>
+
       <ProfileHeader 
         profile={profile}
         isEditing={isEditing}
@@ -75,25 +84,40 @@ const StudentProfile = ({ defaultTab = 'jobPreferences' }) => {
       <div className="tab-content">
         {activeTab === 'jobPreferences' && (
           <JobPreferences 
-            profile={profile}
+            preferences={profile.jobPreferences}
             isEditing={isEditing}
-            onProfileUpdate={setProfile}
+            onUpdate={(updatedPreferences) => {
+              setProfile({
+                ...profile,
+                jobPreferences: updatedPreferences
+              });
+            }}
           />
         )}
         
         {activeTab === 'experience' && (
           <Experience 
-            profile={profile}
+            experience={profile.experience}
             isEditing={isEditing}
-            onProfileUpdate={setProfile}
+            onUpdate={(updatedExperience) => {
+              setProfile({
+                ...profile,
+                experience: updatedExperience
+              });
+            }}
           />
         )}
         
         {activeTab === 'activities' && (
           <Activities 
-            profile={profile}
+            activities={profile.activities}
             isEditing={isEditing}
-            onProfileUpdate={setProfile}
+            onUpdate={(updatedActivities) => {
+              setProfile({
+                ...profile,
+                activities: updatedActivities
+              });
+            }}
           />
         )}
       </div>

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { formatDate, calculateDuration, isCurrent } from '../../../../../utils/dateUtils';
-import InternshipDetails from './InternshipDetails';
-import ExperienceForm from './ExperienceForm';
+import InternshipDetails from './InternshipDetails/index';
+import ExperienceForm from './ExperienceForm/index';
 import './styles.css';
 
 const Experience = ({ experience = [], isEditing, onUpdate }) => {
@@ -137,7 +137,7 @@ const Experience = ({ experience = [], isEditing, onUpdate }) => {
     <div className="experience-section">
       {showForm ? (
         <ExperienceForm
-          initialValues={editingExperience}
+          experience={editingExperience}
           onSubmit={handleFormSubmit}
           onCancel={handleFormCancel}
         />

@@ -1,69 +1,9 @@
 import React, { useState } from 'react';
 import { PageHeader, PageTitle } from '../../../styles/components';
-
-// Mock data for student applications
-const mockApplications = [
-  {
-    id: 1,
-    internshipTitle: "Frontend Developer Intern",
-    company: "Tech Solutions Inc.",
-    companyLogo: "https://images.unsplash.com/photo-1560179707-f14e90ef3623?ixlib=rb-1.2.1&auto=format&fit=crop&w=300&q=80",
-    industry: "Technology",
-    duration: "3 months",
-    paid: true,
-    salary: "$1200/month",
-    location: "New York, NY",
-    applicationDate: "2025-04-20",
-    status: "pending",
-    documents: ["CV.pdf", "Cover Letter.pdf", "Certificate.pdf"]
-  },
-  {
-    id: 2,
-    internshipTitle: "Data Analyst Intern",
-    company: "Financial Experts Corp",
-    companyLogo: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?ixlib=rb-1.2.1&auto=format&fit=crop&w=300&q=80",
-    industry: "Finance",
-    duration: "6 months",
-    paid: true,
-    salary: "$1500/month",
-    location: "Chicago, IL",
-    applicationDate: "2025-04-15",
-    status: "finalized",
-    documents: ["CV.pdf", "Cover Letter.pdf"]
-  },
-  {
-    id: 3,
-    internshipTitle: "Mobile App Developer Intern",
-    company: "App Innovators",
-    companyLogo: "https://images.unsplash.com/photo-1572044162444-ad60f128bdea?ixlib=rb-1.2.1&auto=format&fit=crop&w=300&q=80",
-    industry: "Technology",
-    duration: "3 months",
-    paid: true,
-    salary: "$1300/month",
-    location: "San Francisco, CA",
-    applicationDate: "2025-04-05",
-    status: "accepted",
-    documents: ["CV.pdf", "Portfolio.pdf"]
-  },
-  {
-    id: 4,
-    internshipTitle: "Marketing Intern",
-    company: "Global Marketing",
-    companyLogo: "https://images.unsplash.com/photo-1542744173-8e7e53415bb0?ixlib=rb-1.2.1&auto=format&fit=crop&w=300&q=80",
-    industry: "Marketing",
-    duration: "4 months",
-    paid: false,
-    salary: null,
-    location: "Remote",
-    applicationDate: "2025-04-10",
-    status: "rejected",
-    documents: ["CV.pdf", "Portfolio.pdf"]
-  }
-];
+import { applicationStatus } from '../../../data/mock/studentInternships';
 
 const ApplicationsList = () => {
-  // eslint-disable-next-line no-unused-vars
-  const [applications, setApplications] = useState(mockApplications);
+  const [applications, setApplications] = useState(applicationStatus);
   const [statusFilter, setStatusFilter] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedApplication, setSelectedApplication] = useState(null);

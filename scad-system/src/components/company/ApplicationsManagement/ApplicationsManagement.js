@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNotifications } from '../../../contexts/NotificationContext';
 import { PageHeader, PageTitle } from '../../../styles/components';
+import { applicationStatus } from '../../../data/mock/studentInternships';
 
 // Mock data for applications
 const mockApplications = [
@@ -97,9 +98,9 @@ const mockApplications = [
 ];
 
 const ApplicationsManagement = () => {
-  const [applications, setApplications] = useState(mockApplications);
+  const [applications, setApplications] = useState(applicationStatus);
   const [filteredApplications, setFilteredApplications] =
-    useState(mockApplications);
+    useState(applicationStatus);
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
   const [jobFilter, setJobFilter] = useState("");

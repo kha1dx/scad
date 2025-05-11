@@ -1,94 +1,33 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { mockCompanies } from '../../../data/mock/companyApplications';
 
 // Mock data for company applications
-const mockCompanies = [
-  {
-    id: 1,
-    name: 'Tech Solutions Inc.',
-    industry: 'Information Technology',
-    size: 'medium',
-    email: 'hr@techsolutions.com',
-    logo: 'https://images.unsplash.com/photo-1560179707-f14e90ef3623?ixlib=rb-1.2.1&auto=format&fit=crop&w=300&q=80',
-    applicationDate: '2025-04-15',
-    status: 'pending',
-    documents: [
-      { name: 'Business License', type: 'PDF', size: '2.4 MB' },
-      { name: 'Tax Registration', type: 'PDF', size: '1.8 MB' }
-    ]
-  },
-  {
-    id: 2,
-    name: 'Data Insights Co.',
-    industry: 'Data Analytics',
-    size: 'large',
-    email: 'careers@datainsights.com',
-    logo: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?ixlib=rb-1.2.1&auto=format&fit=crop&w=300&q=80',
-    applicationDate: '2025-04-10',
-    status: 'approved',
-    documents: [
-      { name: 'Business License', type: 'PDF', size: '1.9 MB' },
-      { name: 'Tax Registration', type: 'PDF', size: '1.5 MB' }
-    ]
-  },
-  {
-    id: 3,
-    name: 'App Innovators',
-    industry: 'Mobile Development',
-    size: 'small',
-    email: 'jobs@appinnovators.com',
-    logo: 'https://images.unsplash.com/photo-1572044162444-ad60f128bdea?ixlib=rb-1.2.1&auto=format&fit=crop&w=300&q=80',
-    applicationDate: '2025-04-05',
-    status: 'rejected',
-    documents: [
-      { name: 'Business License', type: 'PDF', size: '2.1 MB' },
-      { name: 'Tax Registration', type: 'PDF', size: '1.7 MB' }
-    ]
-  },
-  {
-    id: 4,
-    name: 'Global Marketing',
-    industry: 'Marketing',
-    size: 'small',
-    email: 'careers@globalmarketing.org',
-    logo: 'https://images.unsplash.com/photo-1542744173-8e7e53415bb0?ixlib=rb-1.2.1&auto=format&fit=crop&w=300&q=80',
-    applicationDate: '2025-04-01',
-    status: 'pending',
-    documents: [
-      { name: 'Business License', type: 'PDF', size: '2.3 MB' },
-      { name: 'Tax Registration', type: 'PDF', size: '1.6 MB' }
-    ]
-  },
-  {
-    id: 5,
-    name: 'Software Solutions',
-    industry: 'Software Development',
-    size: 'corporate',
-    email: 'recruiting@softwaresolutions.com',
-    logo: 'https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?ixlib=rb-1.2.1&auto=format&fit=crop&w=300&q=80',
-    applicationDate: '2025-03-28',
-    status: 'approved',
-    documents: [
-      { name: 'Business License', type: 'PDF', size: '2.2 MB' },
-      { name: 'Tax Registration', type: 'PDF', size: '1.9 MB' }
-    ]
-  }
-];
 
 const CompanyApplications = () => {
-  const [companies, setCompanies] = useState(mockCompanies);
-  const [searchTerm, setSearchTerm] = useState('');
-  const [industryFilter, setIndustryFilter] = useState('');
+  const [applications, setApplications] = useState([]);
+  const [filteredApplications, setFilteredApplications] = useState([]);
+  const [filters, setFilters] = useState({
+    status: 'all',
+    industry: 'all',
+    searchTerm: ''
+  });
   const [selectedCompany, setSelectedCompany] = useState(null);
+
+  useEffect(() => {
+    // In a real application, this would be an API call
+    setApplications(mockCompanies);
+    setFilteredApplications(mockCompanies);
+  }, []);
 
   // Handle search
   const handleSearch = (e) => {
-    setSearchTerm(e.target.value);
+    setFilters({ ...filters, searchTerm: e.target.value });
   };
 
   // Filter companies based on search and industry filter
-  const filteredCompanies = companies.filter(company => {
-    const matchesSearch = company.name.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesIndustry = industryFilter === '' || company.industry === industryFilter;
+  const filteredCompanies = applications.filter(company => {
+    const matchesSearch = company.name.toLowerCase().includes(filters.searchTerm.toLowerCase());
+    const matchesIndustry = filters.industry === 'all' || company.industry === filters.industry;
     return matchesSearch && matchesIndustry;
   });
 
@@ -104,8 +43,8 @@ const CompanyApplications = () => {
 
   // Handle approve/reject company application
   const handleApplicationDecision = (companyId, decision) => {
-    setCompanies(prevCompanies =>
-      prevCompanies.map(company =>
+    setApplications(prevApplications =>
+      prevApplications.map(company =>
         company.id === companyId ? { ...company, status: decision } : company
       )
     );
@@ -131,7 +70,7 @@ const CompanyApplications = () => {
               type="text" 
               id="search" 
               placeholder="Search..." 
-              value={searchTerm}
+              value={filters.searchTerm}
               onChange={handleSearch}
             />
           </div>
@@ -140,10 +79,10 @@ const CompanyApplications = () => {
             <label htmlFor="industry">Filter by Industry</label>
             <select 
               id="industry" 
-              value={industryFilter}
-              onChange={(e) => setIndustryFilter(e.target.value)}
+              value={filters.industry}
+              onChange={(e) => setFilters({ ...filters, industry: e.target.value })}
             >
-              <option value="">All Industries</option>
+              <option value="all">All Industries</option>
               <option value="Information Technology">Information Technology</option>
               <option value="Data Analytics">Data Analytics</option>
               <option value="Mobile Development">Mobile Development</option>
@@ -156,8 +95,11 @@ const CompanyApplications = () => {
         
         <div style={{ marginTop: '1rem', textAlign: 'center' }}>
           <button onClick={() => {
-            setSearchTerm('');
-            setIndustryFilter('');
+            setFilters({
+              status: 'all',
+              industry: 'all',
+              searchTerm: ''
+            });
           }}>
             Clear Filters
           </button>

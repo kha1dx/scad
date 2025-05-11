@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { calculateDuration } from '../../../../../utils/dateUtils';
+import { calculateDuration } from '../../../../../../utils/dateUtils';
 import './styles.css';
 
 const ExperienceForm = ({ experience, onSubmit, onCancel }) => {

@@ -1,5 +1,5 @@
 import React from 'react';
-import StudentProfile from '../../components/proStudent/StudentProfile/StudentProfile';
+import StudentProfile from '../../components/proStudent/StudentProfile';
 
 const ProfilePage = () => {
   return (

@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useContext } from 'react';
 import { AuthContext } from '../../../App';
-import InternshipApplication from '../InternshipApplication/InternshipApplication';
+import { InternshipCard, SearchFilters, ApplicationModal } from './components';
+import { InternshipContainer, InternshipList } from '../../../styles/components/InternshipListing';
 
 const InternshipListing = () => {
   const { user } = useContext(AuthContext);
@@ -16,6 +17,10 @@ const InternshipListing = () => {
   const [selectedInternship, setSelectedInternship] = useState(null);
   const [showModal, setShowModal] = useState(false);
   const [loading, setLoading] = useState(true);
+  
+  // Extract unique values for filter dropdowns
+  const uniqueIndustries = [...new Set(internships.map(item => item.industry))];
+  const uniqueLocations = [...new Set(internships.map(item => item.location))];
 
   // Mocked data for demonstration
   useEffect(() => {
@@ -204,11 +209,6 @@ const InternshipListing = () => {
   };
 
   // Get unique industries from internships data
-  const uniqueIndustries = [...new Set(internships.map(internship => internship.industry))];
-  
-  // Get unique locations from internships data
-  const uniqueLocations = [...new Set(internships.map(internship => internship.location.split(',')[0].trim()))];
-
   // Format date
   const formatDate = (dateString) => {
     const options = { year: 'numeric', month: 'long', day: 'numeric' };
@@ -219,256 +219,75 @@ const InternshipListing = () => {
   const calculateDaysRemaining = (deadline) => {
     const today = new Date();
     const deadlineDate = new Date(deadline);
-    const timeDiff = deadlineDate - today;
-    const daysDiff = Math.ceil(timeDiff / (1000 * 3600 * 24));
     
-    if (daysDiff < 0) {
-      return 'Expired';
-    } else if (daysDiff === 0) {
-      return 'Last day to apply!';
+    // Clear time portion for accurate day calculation
+    today.setHours(0, 0, 0, 0);
+    deadlineDate.setHours(0, 0, 0, 0);
+    
+    if (deadlineDate < today) {
+      return "Expired";
+    }
+    
+    const diffTime = deadlineDate - today;
+    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    
+    if (diffDays === 0) {
+      return "Last day to apply!";
+    } else if (diffDays === 1) {
+      return "1 day remaining";
     } else {
-      return `${daysDiff} days remaining`;
+      return `${diffDays} days remaining`;
     }
   };
 
   return (
     <div className="internship-listing">
-      <div className="filters card" style={{ marginBottom: '1.5rem', padding: '1.5rem' }}>
-        <h3>Filter Internships</h3>
-        
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: '1rem', marginBottom: '1rem' }}>
-          <div>
-            <label htmlFor="industry">Industry</label>
-            <select 
-              id="industry" 
-              name="industry" 
-              value={filters.industry} 
-              onChange={handleFilterChange}
-            >
-              <option value="">All Industries</option>
-              {uniqueIndustries.map(industry => (
-                <option key={industry} value={industry}>{industry}</option>
-              ))}
-            </select>
-          </div>
-          
-          <div>
-            <label htmlFor="location">Location</label>
-            <select 
-              id="location" 
-              name="location" 
-              value={filters.location} 
-              onChange={handleFilterChange}
-            >
-              <option value="">All Locations</option>
-              {uniqueLocations.map(location => (
-                <option key={location} value={location}>{location}</option>
-              ))}
-            </select>
-          </div>
-          
-          <div>
-            <label htmlFor="duration">Duration</label>
-            <select 
-              id="duration" 
-              name="duration" 
-              value={filters.duration} 
-              onChange={handleFilterChange}
-            >
-              <option value="">Any Duration</option>
-              <option value="3">Up to 3 months</option>
-              <option value="6">3-6 months</option>
-              <option value="7">More than 6 months</option>
-            </select>
-          </div>
-          
-          <div style={{ display: 'flex', alignItems: 'center' }}>
-            <input 
-              type="checkbox" 
-              id="paid" 
-              name="paid" 
-              checked={filters.paid} 
-              onChange={handleFilterChange}
-              style={{ marginRight: '0.5rem' }}
-            />
-            <label htmlFor="paid">Paid Only</label>
-          </div>
-        </div>
-        
-        <div style={{ marginBottom: '1rem' }}>
-          <label htmlFor="search">Search</label>
-          <input 
-            type="text" 
-            id="search" 
-            name="search" 
-            value={filters.search} 
-            onChange={handleFilterChange} 
-            placeholder="Search by title, company, or keywords"
-          />
-        </div>
-        
-        <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-          <button 
-            onClick={clearFilters}
-            className="btn-secondary"
-          >
-            Clear Filters
-          </button>
-        </div>
-      </div>
-      
-      <div className="results">
-        <div style={{ marginBottom: '1rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <h3>Available Internships ({filteredInternships.length})</h3>
-        </div>
-        
-        {loading ? (
-          <div style={{ textAlign: 'center', padding: '2rem' }}>
-            <p>Loading internships...</p>
-          </div>
-        ) : filteredInternships.length === 0 ? (
-          <div className="card" style={{ textAlign: 'center', padding: '2rem' }}>
-            <p>No internships match your search criteria.</p>
-            <button 
-              onClick={clearFilters}
-              className="btn-primary"
-              style={{ marginTop: '1rem' }}
-            >
-              Clear Filters
-            </button>
-          </div>
-        ) : (
-          filteredInternships.map(internship => (
-            <div 
-              key={internship.id} 
-              className="card"
-              style={{ 
-                marginBottom: '1.5rem', 
-                padding: '1.5rem',
-                borderLeft: internship.paid ? '4px solid var(--success-color)' : '4px solid var(--primary-color)'
-              }}
-            >
-              <div style={{ display: 'flex', gap: '1rem', marginBottom: '1rem' }}>
-                <div style={{ flexShrink: 0 }}>
-                  <img 
-                    src={internship.companyLogo} 
-                    alt={`${internship.company} logo`} 
-                    style={{ width: '60px', height: '60px', borderRadius: '4px' }}
-                  />
-                </div>
-                <div style={{ flex: 1 }}>
-                  <h3 style={{ margin: '0 0 0.25rem 0' }}>{internship.title}</h3>
-                  <p style={{ margin: '0 0 0.25rem 0' }}><strong>{internship.company}</strong> • {internship.location}</p>
-                  <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
-                    <span style={{ 
-                      backgroundColor: 'var(--light-color)', 
-                      padding: '0.25rem 0.5rem', 
-                      borderRadius: '4px',
-                      fontSize: '0.875rem'
-                    }}>
-                      {internship.industry}
-                    </span>
-                    <span style={{ 
-                      backgroundColor: 'var(--light-color)', 
-                      padding: '0.25rem 0.5rem', 
-                      borderRadius: '4px',
-                      fontSize: '0.875rem'
-                    }}>
-                      {internship.duration}
-                    </span>
-                    <span style={{ 
-                      backgroundColor: internship.paid ? 'var(--success-bg-color)' : 'var(--light-color)', 
-                      color: internship.paid ? 'var(--success-color)' : 'inherit',
-                      padding: '0.25rem 0.5rem', 
-                      borderRadius: '4px',
-                      fontSize: '0.875rem'
-                    }}>
-                      {internship.paid ? internship.salary : 'Unpaid'}
-                    </span>
-                  </div>
-                </div>
-                <div>
-                  <div style={{ 
-                    textAlign: 'right',
-                    color: new Date(internship.deadline) < new Date() ? 'var(--danger-color)' : 'inherit'
-                  }}>
-                    <p style={{ margin: '0 0 0.25rem 0', fontSize: '0.875rem' }}>
-                      <strong>Deadline:</strong> {formatDate(internship.deadline)}
-                    </p>
-                    <p style={{ 
-                      margin: 0,
-                      fontSize: '0.75rem',
-                      fontWeight: 'bold',
-                      color: new Date(internship.deadline) < new Date() ? 'var(--danger-color)' : 
-                             calculateDaysRemaining(internship.deadline) === 'Last day to apply!' ? 'var(--warning-color)' : 
-                             'inherit'
-                    }}>
-                      {calculateDaysRemaining(internship.deadline)}
-                    </p>
-                  </div>
-                  <div style={{ marginTop: '1rem', textAlign: 'right' }}>
-                    <button 
-                      onClick={() => openApplicationModal(internship)}
-                      className="btn-primary"
-                      disabled={new Date(internship.deadline) < new Date()}
-                    >
-                      {new Date(internship.deadline) < new Date() ? 'Expired' : 'Apply Now'}
-                    </button>
-                  </div>
-                </div>
-              </div>
-              
-              <div style={{ marginBottom: '1rem' }}>
-                <h4>Description</h4>
-                <p>{internship.description}</p>
-              </div>
-              
-              <div>
-                <h4>Requirements</h4>
-                <ul>
-                  {internship.requirements.map((requirement, index) => (
-                    <li key={index}>{requirement}</li>
-                  ))}
-                </ul>
-              </div>
-              
-              <div style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', marginTop: '1rem' }}>
-                <p>Posted on {formatDate(internship.postedDate)}</p>
-              </div>
+      <InternshipContainer>
+        {/* Search Filters */}
+        <SearchFilters
+          filters={filters}
+          handleFilterChange={handleFilterChange}
+          clearFilters={clearFilters}
+          uniqueIndustries={uniqueIndustries}
+          uniqueLocations={uniqueLocations}
+        />
+
+        {/* Internship List */}
+        <InternshipList>
+          {loading ? (
+            <div style={{ textAlign: 'center', padding: '2rem' }}>
+              <p>Loading internships...</p>
             </div>
-          ))
+          ) : filteredInternships.length === 0 ? (
+            <InternshipCard>
+              <div style={{ textAlign: 'center', padding: '2rem' }}>
+                <p>No internships found matching your filters.</p>
+                <button onClick={clearFilters} style={{ marginTop: '1rem' }}>
+                  Clear Filters
+                </button>
+              </div>
+            </InternshipCard>
+          ) : (
+            filteredInternships.map(internship => (
+              <InternshipCard
+                key={internship.id}
+                internship={internship}
+                formatDate={formatDate}
+                calculateDaysRemaining={calculateDaysRemaining}
+                openApplicationModal={openApplicationModal}
+              />
+            ))
+          )}
+        </InternshipList>
+
+        {/* Application Modal */}
+        {showModal && selectedInternship && (
+          <ApplicationModal
+            internship={selectedInternship}
+            onClose={closeApplicationModal}
+          />
         )}
-      </div>
-      
-      {showModal && selectedInternship && (
-        <div style={{
-          position: 'fixed',
-          top: 0,
-          left: 0,
-          right: 0,
-          bottom: 0,
-          backgroundColor: 'rgba(0, 0, 0, 0.5)',
-          display: 'flex',
-          justifyContent: 'center',
-          alignItems: 'center',
-          zIndex: 1000
-        }}>
-          <div style={{
-            backgroundColor: 'white',
-            padding: '2rem',
-            borderRadius: '8px',
-            maxWidth: '800px',
-            width: '90%',
-            maxHeight: '90vh',
-            overflow: 'auto'
-          }}>
-            <InternshipApplication 
-              internship={selectedInternship} 
-              onClose={closeApplicationModal} 
-            />
-          </div>
-        </div>
-      )}
+      </InternshipContainer>
     </div>
   );
 };

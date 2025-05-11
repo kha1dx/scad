@@ -3,6 +3,7 @@ import SuggestedCompanies from '../../../components/proStudent/SuggestedCompanie
 import { useAuth } from '../../../contexts/AuthContext';
 import { initialAppointments, mockWorkshops, counselors } from '../../../data/mock/proStudent/dashboardData';
 import * as S from '../../../styles/components/ProStudentDashboard/styles';
+import { Button } from '../../../styles/components/common/buttons';
 
 const ProStudentDashboard = () => {
   const { user } = useAuth() || { user: { name: 'Ahmed Mohamed' } };
@@ -26,7 +27,7 @@ const ProStudentDashboard = () => {
   const [appointments, setAppointments] = useState(initialAppointments);
   const [appointmentDetails, setAppointmentDetails] = useState({ date: '', reason: '' });
   const [showForm, setShowForm] = useState(false);
-  const [incomingRequests, setIncomingRequests] = useState([
+const [incomingRequests, setIncomingRequests] = useState([
     { id: 1, from: 'SCAD Office', to: 'Pro Student', status: 'pending', date: '2025-05-12T14:00', reason: 'Discuss internship opportunities' },
     { id: 2, from: 'SCAD Office', to: 'Pro Student', status: 'pending', date: '2025-05-17T11:30', reason: 'Review your resume and portfolio' }
   ]);
@@ -86,23 +87,23 @@ const ProStudentDashboard = () => {
     }
   };
 
-  useEffect(() => {
-    if (notification) {
-      const timer = setTimeout(() => setNotification(""), 3000);
-      return () => clearTimeout(timer);
-    }
-  }, [notification]);
+useEffect(() => {
+  if (notification) {
+    const timer = setTimeout(() => setNotification(""), 3000);
+    return () => clearTimeout(timer);
+  }
+}, [notification]);
 
-  useEffect(() => {
-    const accepted = incomingRequests.find(req => req.status === 'accepted');
-    const rejected = incomingRequests.find(req => req.status === 'rejected');
+useEffect(() => {
+  const accepted = incomingRequests.find(req => req.status === 'accepted');
+  const rejected = incomingRequests.find(req => req.status === 'rejected');
     
-    if (accepted) {
-      setNotification(`You accepted an appointment with ${accepted.from}`);
+  if (accepted) {
+    setNotification(`You accepted an appointment with ${accepted.from}`);
     } else if (rejected) {
-      setNotification(`You rejected an appointment with ${rejected.from}`);
-    }
-  }, [incomingRequests]);
+    setNotification(`You rejected an appointment with ${rejected.from}`);
+  }
+}, [incomingRequests]); 
 
   return (
     <S.DashboardContainer>
@@ -230,13 +231,13 @@ const ProStudentDashboard = () => {
                 />
               </S.FormInputGroup>
               <S.FormButtons>
-                <S.Button onClick={() => setShowForm(false)} secondary>Cancel</S.Button>
-                <S.Button onClick={submitAppointmentRequest}>Submit Request</S.Button>
+                <Button onClick={() => setShowForm(false)} secondary>Cancel</Button>
+                <Button onClick={submitAppointmentRequest}>Submit Request</Button>
               </S.FormButtons>
             </S.AppointmentRequestForm>
 
             {!showForm && (
-              <S.Button onClick={() => setShowForm(true)}>Request New Appointment</S.Button>
+              <Button onClick={() => setShowForm(true)}>Request New Appointment</Button>
             )}
 
             <S.SectionDivider />
@@ -262,9 +263,9 @@ const ProStudentDashboard = () => {
                       <p><strong>Reason:</strong> {app.reason}</p>
                     </S.AppointmentDetails>
                     {app.status === 'accepted' && (
-                      <S.Button onClick={() => setCallActive(true)}>
+                      <Button onClick={() => setCallActive(true)}>
                         Start Call
-                      </S.Button>
+                      </Button>
                     )}
                   </S.AppointmentItem>
                 ))}
@@ -295,18 +296,18 @@ const ProStudentDashboard = () => {
                     </S.AppointmentDetails>
                     {req.status === 'pending' && (
                       <S.AppointmentActions>
-                        <S.Button onClick={() => respondToRequest(req.id, 'accepted')}>
+                        <Button onClick={() => respondToRequest(req.id, 'accepted')}>
                           Accept
-                        </S.Button>
-                        <S.Button onClick={() => respondToRequest(req.id, 'rejected')} secondary>
+                        </Button>
+                        <Button onClick={() => respondToRequest(req.id, 'rejected')} secondary>
                           Reject
-                        </S.Button>
+                        </Button>
                       </S.AppointmentActions>
                     )}
                     {req.status === 'accepted' && (
-                      <S.Button onClick={() => setIncomingCall(req)}>
+                      <Button onClick={() => setIncomingCall(req)}>
                         Start Call
-                      </S.Button>
+                      </Button>
                     )}
                   </S.AppointmentItem>
                 ))}
@@ -316,13 +317,13 @@ const ProStudentDashboard = () => {
             <S.SectionDivider />
 
             <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-              <S.Button onClick={() => setIncomingCall({
+              <Button onClick={() => setIncomingCall({
                 from: 'SCAD Office',
                 time: new Date().toLocaleTimeString(),
                 status: 'ringing'
               })}>
                 Simulate Incoming Call
-              </S.Button>
+              </Button>
             </div>
           </S.DashboardCard>
 
@@ -350,11 +351,11 @@ const ProStudentDashboard = () => {
             </S.ModalBody>
             <S.ModalFooter>
               {selectedWorkshop.registered ? (
-                <S.Button disabled>Already Registered</S.Button>
+                <Button disabled>Already Registered</Button>
               ) : (
-                <S.Button onClick={() => handleWorkshopRegistration(selectedWorkshop.id)}>
+                <Button onClick={() => handleWorkshopRegistration(selectedWorkshop.id)}>
                   Register Now
-                </S.Button>
+                </Button>
               )}
             </S.ModalFooter>
           </S.ModalContent>
@@ -373,15 +374,15 @@ const ProStudentDashboard = () => {
               <p>Would you like to accept this call?</p>
             </S.ModalBody>
             <S.ModalFooter>
-              <S.Button 
+              <Button 
                 onClick={() => {
                   setCallActive(true);
                   setIncomingCall(null);
                 }}
               >
                 Accept Call
-              </S.Button>
-              <S.Button 
+              </Button>
+              <Button 
                 secondary 
                 onClick={() => {
                   setNotification('You rejected the call');
@@ -389,7 +390,7 @@ const ProStudentDashboard = () => {
                 }}
               >
                 Reject Call
-              </S.Button>
+              </Button>
             </S.ModalFooter>
           </S.ModalContent>
         </S.ModalOverlay>
@@ -422,21 +423,21 @@ const ProStudentDashboard = () => {
               </S.SmallVideoFeed>
             </S.CallVideoArea>
             <S.CallControls>
-              <S.CallButton onClick={() => setVideoEnabled(prev => !prev)}>
+              <Button onClick={() => setVideoEnabled(prev => !prev)}>
                 {videoEnabled ? "📷 Disable Video" : "📷 Enable Video"}
-              </S.CallButton>
-              <S.CallButton onClick={() => setMicMuted(prev => !prev)}>
+              </Button>
+              <Button onClick={() => setMicMuted(prev => !prev)}>
                 {micMuted ? "🔈 Unmute Mic" : "🔇 Mute Mic"}
-              </S.CallButton>
-              <S.CallButton onClick={() => setScreenShared(prev => !prev)}>
+              </Button>
+              <Button onClick={() => setScreenShared(prev => !prev)}>
                 {screenShared ? "🖥️ Stop Sharing" : "🖥️ Share Screen"}
-              </S.CallButton>
-              <S.CallButton danger onClick={() => {
+              </Button>
+              <Button danger onClick={() => {
                 setCallActive(false);
                 setNotification("Call ended");
               }}>
                 📵 End Call
-              </S.CallButton>
+              </Button>
             </S.CallControls>
             <S.CallInfo>
               <p>Call duration: {Math.floor(Math.random() * 60)} minutes</p>

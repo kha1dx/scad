@@ -1,106 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { useNotifications } from '../../../contexts/NotificationContext';
 import { PageHeader, PageTitle } from '../../../styles/components';
+import { applicationStatus } from '../../../data/mock/studentInternships';
 import InternEvaluation from '../InternEvaluation/InternEvaluation';
 
-// Mock data for applications
-const mockApplications = [
-  {
-    id: 1,
-    jobId: 1,
-    jobTitle: "Frontend Developer Intern",
-    studentName: "John Doe",
-    studentEmail: "john.doe@example.com",
-    studentPhone: "555-123-4567",
-    studentMajor: "Computer Science",
-    studentGPA: 3.8,
-    appliedDate: "2025-05-01",
-    status: "pending",
-    resumeUrl: "#",
-    coverLetterUrl: "#",
-  },
-  {
-    id: 2,
-    jobId: 1,
-    jobTitle: "Frontend Developer Intern",
-    studentName: "Jane Smith",
-    studentEmail: "jane.smith@example.com",
-    studentPhone: "555-987-6543",
-    studentMajor: "Computer Engineering",
-    studentGPA: 3.9,
-    appliedDate: "2025-05-02",
-    status: "reviewing",
-    resumeUrl: "#",
-    coverLetterUrl: "#",
-  },
-  {
-    id: 3,
-    jobId: 2,
-    jobTitle: "Backend Developer Intern",
-    studentName: "Michael Johnson",
-    studentEmail: "michael.johnson@example.com",
-    studentPhone: "555-456-7890",
-    studentMajor: "Computer Science",
-    studentGPA: 3.7,
-    appliedDate: "2025-05-03",
-    status: "pending",
-    resumeUrl: "#",
-    coverLetterUrl: "#",
-  },
-  {
-    id: 4,
-    jobId: 3,
-    jobTitle: "UI/UX Design Intern",
-    studentName: "Sarah Wilson",
-    studentEmail: "sarah.wilson@example.com",
-    studentPhone: "555-222-3333",
-    studentMajor: "Design",
-    studentGPA: 3.85,
-    appliedDate: "2025-03-15",
-    startDate: "2025-04-01",
-    endDate: "2025-07-01",
-    status: "current intern",
-    resumeUrl: "#",
-    coverLetterUrl: "#",
-  },
-  {
-    id: 5,
-    jobId: 2,
-    jobTitle: "Backend Developer Intern",
-    studentName: "David Lee",
-    studentEmail: "david.lee@example.com",
-    studentPhone: "555-444-5555",
-    studentMajor: "Computer Science",
-    studentGPA: 3.92,
-    appliedDate: "2025-02-10",
-    startDate: "2025-03-01",
-    endDate: "2025-06-01",
-    status: "current intern",
-    resumeUrl: "#",
-    coverLetterUrl: "#",
-  },
-  {
-    id: 6,
-    jobId: 1,
-    jobTitle: "Frontend Developer Intern",
-    studentName: "Jessica Martinez",
-    studentEmail: "jessica.martinez@example.com",
-    studentPhone: "555-666-7777",
-    studentMajor: "Web Development",
-    studentGPA: 3.7,
-    appliedDate: "2025-01-05",
-    startDate: "2025-01-15",
-    endDate: "2025-04-15",
-    status: "internship complete",
-    resumeUrl: "#",
-    coverLetterUrl: "#",
-  },
-];
-
 const ApplicationsManagement = () => {
-  const [applications, setApplications] = useState(mockApplications);
-  const [filteredApplications, setFilteredApplications] =
-    useState(mockApplications);
+  const [applications, setApplications] = useState(applicationStatus);
+  const [filteredApplications, setFilteredApplications] = useState(applicationStatus);
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
   const [jobFilter, setJobFilter] = useState("");

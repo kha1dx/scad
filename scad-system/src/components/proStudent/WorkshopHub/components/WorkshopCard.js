@@ -146,6 +146,7 @@ const WorkshopCard = ({ workshop, onClick, onViewDetails, isRegistered, isComple
 
   const getWorkshopStatus = () => {
     if (isCompleted) return 'completed';
+    if (workshop.type === 'live') return 'live';
     if (isRegistered) return 'registered';
     return workshop.type;
   };
@@ -172,7 +173,7 @@ const WorkshopCard = ({ workshop, onClick, onViewDetails, isRegistered, isComple
     }
 
     // Handle recorded workshops
-    if (status === 'recorded') {
+    if (workshop.type === 'pre-recorded') {
       return {
         show: true,
         label: 'Watch Now',

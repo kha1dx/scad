@@ -92,15 +92,15 @@ const InterviewScheduler = () => {
   // Filter applications
   useEffect(() => {
     const filtered = applications.filter(application => {
-      const matchesSearch = 
+    const matchesSearch = 
         application.studentName.toLowerCase().includes(filters.searchTerm.toLowerCase()) || 
         application.internshipTitle.toLowerCase().includes(filters.searchTerm.toLowerCase());
-      
-      const matchesStatus = 
+    
+    const matchesStatus = 
         filters.status === 'all' || application.status === filters.status;
-      
-      return matchesSearch && matchesStatus;
-    });
+    
+    return matchesSearch && matchesStatus;
+  });
     setFilteredApplications(filtered);
   }, [applications, filters]);
 

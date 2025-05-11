@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import styled from 'styled-components';
 import WorkshopCard from './components/WorkshopCard';
+import CompletedWorkshopCard from './components/CompletedWorkshopCard';
 import WorkshopModal from './components/WorkshopModal';
 import LiveWorkshopPanel from './components/LiveWorkshopPanel';
 import PreRecordedPanel from './components/PreRecordedPanel';
@@ -59,12 +60,44 @@ const WorkshopHub = () => {
   const [selectedWorkshop, setSelectedWorkshop] = useState(null);
   const [showModal, setShowModal] = useState(false);
   const [showLivePanel, setShowLivePanel] = useState(false);
-  const [showPreRecordedPanel, setShowPreRecordedPanel] = useState(false);  const [registeredWorkshops, setRegisteredWorkshops] = useState([]);
+  const [showPreRecordedPanel, setShowPreRecordedPanel] = useState(false);
+  const [registeredWorkshops, setRegisteredWorkshops] = useState([]);
+  const [completedWorkshops, setCompletedWorkshops] = useState(() => {
+    const saved = localStorage.getItem('completed-workshops');
+    if (saved) {
+      return JSON.parse(saved);
+    }
+    // Default completed workshops if none in storage
+    return [
+      {
+        id: 'WS-2025-001',
+        title: 'Modern Web Development with React',
+        date: '2025-04-15',
+        presenter: 'Dr. Sarah Chen',
+        status: 'completed',
+        certificate: 'CERT-2025-001',
+        rating: 0,
+        feedback: ''
+      },
+      {
+        id: 'WS-2025-002',
+        title: 'Data Science Fundamentals',
+        date: '2025-04-20',
+        presenter: 'Prof. Michael Torres',
+        status: 'completed',
+        certificate: 'CERT-2025-002',
+        rating: 0,
+        feedback: ''
+      }
+    ];
+  });
   const { addNotification, deleteWorkshopNotifications } = useNotifications();
-
   const filteredWorkshops = diverseWorkshops.filter(workshop => {
     if (filter === 'registered') {
       return registeredWorkshops.includes(workshop.id);
+    }
+    if (filter === 'completed') {
+      return completedWorkshops.some(cw => cw.id === workshop.id);
     }
     if (filter === 'all') return true;
     return workshop.type === filter;
@@ -109,13 +142,52 @@ const WorkshopHub = () => {
     }
   };
 
+  const handleWorkshopCompletion = (workshop) => {
+    const completedWorkshop = {
+      id: workshop.id,
+      title: workshop.title,
+      date: workshop.date,
+      presenter: workshop.presenter,
+      status: 'completed',
+      certificate: `CERT-${workshop.id}`,
+      rating: 0,
+      feedback: ''
+    };
+    
+    const updatedCompletedWorkshops = [...completedWorkshops, completedWorkshop];
+    setCompletedWorkshops(updatedCompletedWorkshops);
+    localStorage.setItem('completed-workshops', JSON.stringify(updatedCompletedWorkshops));
+    
+    addNotification({
+      title: 'Workshop Completed',
+      message: `Congratulations! You've completed "${workshop.title}". Don't forget to rate your experience.`,
+      type: 'success'
+    });
+  };
+
+  const handleRate = async (workshopId, { rating, feedback }) => {
+    const updatedCompletedWorkshops = completedWorkshops.map(workshop => {
+      if (workshop.id === workshopId) {
+        return { ...workshop, rating, feedback };
+      }
+      return workshop;
+    });
+    
+    setCompletedWorkshops(updatedCompletedWorkshops);
+    localStorage.setItem('completed-workshops', JSON.stringify(updatedCompletedWorkshops));
+    
+    addNotification({
+      title: 'Rating Submitted',
+      message: 'Thank you for your feedback!',
+      type: 'success'
+    });
+  };
+
   return (
     <Container>
       <Header>
         <h1>Workshop Hub</h1>
-      </Header>
-
-      <FiltersContainer>
+      </Header>      <FiltersContainer>
         <FilterButton 
           active={filter === 'all'} 
           onClick={() => setFilter('all')}
@@ -146,29 +218,54 @@ const WorkshopHub = () => {
         >
           Registered
         </FilterButton>
-      </FiltersContainer>
-
-      <WorkshopsGrid>        {filteredWorkshops.map(workshop => (
-          <WorkshopCard
-            key={workshop.id}
-            workshop={workshop}
-            onClick={handleWorkshopAction}
-            onViewDetails={handleViewDetails}
-            isRegistered={registeredWorkshops.includes(workshop.id)}
-          />
-        ))}
+        <FilterButton 
+          active={filter === 'completed'} 
+          onClick={() => setFilter('completed')}
+        >
+          Completed
+        </FilterButton>
+      </FiltersContainer>      <WorkshopsGrid>
+        {filteredWorkshops.map(workshop => {
+          const completedData = completedWorkshops.find(w => w.id === workshop.id);
+          
+          if (filter === 'completed' && completedData) {
+            return (
+              <CompletedWorkshopCard
+                key={workshop.id}
+                workshop={workshop}
+                completedData={completedData}
+                onViewCertificate={() => window.alert('Certificate viewer coming soon!')}
+                onRate={handleRate}
+              />
+            );
+          }
+          
+          return (
+            <WorkshopCard
+              key={workshop.id}
+              workshop={workshop}
+              onClick={handleWorkshopAction}
+              onViewDetails={handleViewDetails}
+              isRegistered={registeredWorkshops.includes(workshop.id)}
+              isCompleted={!!completedData}
+            />
+          );
+        })}
       </WorkshopsGrid>
 
       {showModal && selectedWorkshop && (
         <WorkshopModal
           workshop={selectedWorkshop}
           isRegistered={registeredWorkshops.includes(selectedWorkshop.id)}
+          completedData={completedWorkshops.find(w => w.id === selectedWorkshop.id)}
           onClose={() => {
             setShowModal(false);
             setSelectedWorkshop(null);
           }}
           onRegister={handleRegister}
           onUnregister={handleUnregister}
+          onRate={handleRate}
+          onComplete={handleWorkshopCompletion}
           onJoin={(workshop) => {
             setShowModal(false);
             setShowLivePanel(true);

@@ -39,12 +39,8 @@ const CallHeader = styled.div`
   
   h3 {
     margin: 0;
-    display: flex;
-    align-items: center;
-    
-    span {
-      margin-left: 1rem;
-    }
+    flex: 1;
+    text-align: left;
   }
 `;
 
@@ -73,11 +69,11 @@ const ParticipantVideo = styled.div`
   pointer-events: auto; /* This should receive clicks */
   
   ${props => props.isScreenSharing && `
-    width: 250px;
-    height: 200px;
+    width: 200px;
+    height: 150px;
     position: absolute;
     top: 20px;
-    right: 20px;
+    left: 20px;
     z-index: 5;
     border: 2px solid #2196f3;
   `}
@@ -106,7 +102,7 @@ const UserVideo = styled.div`
   position: absolute;
   width: 200px;
   height: 150px;
-  bottom: 100px; /* Increased from 80px to 100px to avoid being cut off */
+  bottom: 100px; /* Positioned at bottom */
   right: 20px;
   background-color: #333;
   border-radius: 8px;
@@ -114,6 +110,8 @@ const UserVideo = styled.div`
   border: 2px solid #2196f3;
   z-index: 5;
   pointer-events: auto; /* Ensure this always receives clicks */
+  
+  /* Remove the special screen sharing positioning */
   
   img {
     width: 100%;
@@ -328,17 +326,11 @@ const VideoCallInterface = ({ participant, onEndCall }) => {
     setTimeout(() => {
       setCallNotification(null);
     }, 3000); // Auto dismiss after 3 seconds
-  };
-
-  return (
-    <VideoCallContainer ref={containerRef} isScreenSharing={isScreenSharing}>
+  };  return (
+    <VideoCallContainer ref={containerRef} isScreenSharing={isScreenSharing}>      
       <CallHeader>
-        <h3>
-          Call with {participant?.name || 'User'}
-          <span>
-            <OnlineStatusIndicator isOnline={true} />
-          </span>
-        </h3>
+        <h3>Call with {participant?.name || 'User'}</h3>
+        <OnlineStatusIndicator isOnline={true} />
         <CloseButton onClick={handleEndCall}>
           <FaTimes />
         </CloseButton>
@@ -381,11 +373,10 @@ const VideoCallInterface = ({ participant, onEndCall }) => {
             )}
           </ParticipantVideo>
         )}
-        
-        <UserVideo>
+          <UserVideo>
           {isVideoEnabled ? (
             <img 
-              src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-1.2.1&auto=format&fit=crop&w=634&q=80" 
+              src="https://images.unsplash.com/photo-1568602471122-7832951cc4c5?ixlib=rb-1.2.1&auto=format&fit=crop&w=634&q=80" 
               alt="Your video" 
             />
           ) : (

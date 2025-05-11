@@ -5,6 +5,11 @@ const Indicator = styled.div`
   display: flex;
   align-items: center;
   font-size: 0.875rem;
+  margin: 0 20px;
+  color: #f5f7fa; /* Brighter text for better visibility */
+  font-family: 'Poppins', 'Segoe UI', sans-serif; /* More modern font */
+  font-weight: 500; /* Medium weight for better readability */
+  text-shadow: 0 0 5px rgba(255, 255, 255, 0.3); /* Subtle glow effect */
 `;
 
 const StatusDot = styled.div`

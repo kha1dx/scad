@@ -4,7 +4,7 @@ import { FaCalendarCheck, FaTimes } from 'react-icons/fa';
 
 const NotificationWrapper = styled.div`
   position: fixed;
-  top: 20px;
+  top: 80px; /* Moved down from 20px to 80px to position it below the header */
   right: 20px;
   background-color: #fff;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);

@@ -11,9 +11,54 @@ import {
 // Styled components for the demo container
 const DemoContainer = styled.div`
   padding: 1.5rem;
-  border-radius: 8px;
-  background-color: #f9f9f9;
+  border-radius: 14px;
+  background: rgba(15, 23, 42, 0.65);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   margin-bottom: 2rem;
+  position: relative;
+  overflow: hidden;
+  z-index: 1;
+  
+  /* Futuristic glassy border effect */
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+  
+  /* Space background gradients */
+  &:before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: 
+      radial-gradient(circle at 15% 50%, rgba(99, 102, 241, 0.12) 0%, transparent 45%),
+      radial-gradient(circle at 85% 30%, rgba(124, 58, 237, 0.08) 0%, transparent 45%);
+    z-index: -1;
+  }
+  
+  /* Star-like dots in background */
+  &:after {
+    content: '';
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    top: 0;
+    left: 0;
+    z-index: -1;
+    background-image: 
+      radial-gradient(1px 1px at 20% 30%, rgba(255, 255, 255, 0.8) 1px, transparent 0),
+      radial-gradient(1px 1px at 40% 70%, rgba(255, 255, 255, 0.7) 1px, transparent 0),
+      radial-gradient(1px 1px at 60% 40%, rgba(255, 255, 255, 0.8) 1px, transparent 0),
+      radial-gradient(1px 1px at 80% 60%, rgba(255, 255, 255, 0.7) 1px, transparent 0);
+    opacity: 0.4;
+  }
+  
+  h4 {
+    color: #e2e8f0;
+    margin-top: 0;
+  }
 `;
 
 const DemoTitle = styled.h3`
@@ -22,31 +67,66 @@ const DemoTitle = styled.h3`
   display: flex;
   align-items: center;
   justify-content: space-between;
+  color: #2196f3; /* Changed to a brighter blue color */
+  
+  span {
+    color: #4caf50; /* Changed to a distinct green color */
+    font-size: 0.8em;
+  }
 `;
 
 const DemoControls = styled.div`
   display: flex;
   gap: 1rem;
   margin-bottom: 1.5rem;
+  
+  @media (max-width: 768px) {
+    flex-direction: column;
+    gap: 0.85rem;
+  }
 `;
 
 const DemoButton = styled.button`
   padding: 0.75rem 1.25rem;
-  background-color: #2196f3;
+  background: rgba(79, 70, 229, 0.75);
   color: white;
-  border: none;
-  border-radius: 4px;
+  border: 1px solid rgba(99, 102, 241, 0.5);
+  border-radius: 8px;
   cursor: pointer;
   font-weight: 500;
-  transition: background-color 0.2s;
+  transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+  position: relative;
+  overflow: hidden;
   
   &:hover {
-    background-color: #1976d2;
+    background: rgba(79, 70, 229, 0.85);
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px -5px rgba(79, 70, 229, 0.5), 0 0 15px rgba(99, 102, 241, 0.6);
+    text-shadow: 0 0 8px rgba(255, 255, 255, 0.8);
   }
   
   &:disabled {
-    background-color: #b0bec5;
+    background-color: rgba(148, 163, 184, 0.4);
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    box-shadow: none;
     cursor: not-allowed;
+    transform: none;
+  }
+  
+  /* Futuristic gradient overlay */
+  &:before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(
+      135deg,
+      rgba(129, 140, 248, 0.4) 0%, 
+      rgba(79, 70, 229, 0.4) 100%
+    );
+    z-index: -1;
   }
 `;
 
@@ -54,10 +134,18 @@ const UserCard = styled.div`
   display: flex;
   align-items: center;
   padding: 1rem;
-  background-color: white;
-  border-radius: 8px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+  background: rgba(15, 23, 42, 0.4);
+  border-radius: 12px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
   margin-bottom: 1rem;
+  border: 1px solid rgba(148, 163, 184, 0.15);
+  transition: all 0.3s ease;
+  
+  &:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15), 0 0 10px rgba(99, 102, 241, 0.2);
+    border: 1px solid rgba(99, 102, 241, 0.3);
+  }
   
   .avatar {
     width: 50px;
@@ -65,6 +153,8 @@ const UserCard = styled.div`
     border-radius: 50%;
     margin-right: 1rem;
     object-fit: cover;
+    box-shadow: 0 0 10px rgba(99, 102, 241, 0.3);
+    border: 2px solid rgba(99, 102, 241, 0.2);
   }
   
   .user-info {
@@ -72,11 +162,12 @@ const UserCard = styled.div`
     
     h4 {
       margin: 0 0 0.25rem 0;
+      color: #e2e8f0;
     }
     
     p {
       margin: 0;
-      color: #7f8c8d;
+      color: #94a3b8;
       font-size: 0.875rem;
     }
   }
@@ -169,12 +260,10 @@ const VideoCallSystemDemo = () => {
   const rejectCall = () => {
     setIncomingCall(null);
   };
-  
-  return (
+    return (
     <div>
       <DemoTitle>
         Video Call System
-        <span>SCAD Office View</span>
       </DemoTitle>
       
       <DemoContainer>

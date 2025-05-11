@@ -1,219 +1,18 @@
 import React, { useState } from 'react';
+import { PageHeader, Grid, GridItem } from '../../../styles/components';
 import { 
-  Card, 
-  CardBody, 
-  Container, 
-  PageContainer, 
-  PageHeader, 
-  PageTitle, 
-  FormSelect, 
-  FormGroup, 
-  FormLabel, 
-  FormInput, 
-  Button, 
-  StatusBadge, 
-  Grid,
-  GridItem,
-  Flex,
-  Divider
-} from '../../../styles/components';
-import styled from 'styled-components';
-
-// Styled components specific to this component
-const FilterGroup = styled.div`
-  display: flex;
-  gap: 1rem;
-  flex-wrap: wrap;
-  margin-bottom: 1.5rem;
-  
-  @media (max-width: 768px) {
-    flex-direction: column;
-  }
-`;
-
-const TableContainer = styled.div`
-  overflow-x: auto;
-  border-radius: 8px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-`;
-
-const Table = styled.table`
-  width: 100%;
-  border-collapse: collapse;
-`;
-
-const TableHead = styled.thead`
-  background-color: ${props => props.theme.colors.primaryLight};
-  
-  th {
-    padding: 1rem;
-    text-align: left;
-    font-weight: 600;
-    color: ${props => props.theme.colors.primary};
-    border-bottom: 1px solid ${props => props.theme.colors.divider};
-  }
-`;
-
-const TableBody = styled.tbody`
-  tr {
-    &:hover {
-      background-color: rgba(0, 0, 0, 0.02);
-    }
-    
-    &:not(:last-child) {
-      border-bottom: 1px solid ${props => props.theme.colors.divider};
-    }
-  }
-  
-  td {
-    padding: 1rem;
-    color: ${props => props.theme.colors.textPrimary};
-  }
-`;
-
-const Pagination = styled.div`
-  display: flex;
-  justify-content: center;
-  gap: 0.5rem;
-  margin-top: 1.5rem;
-`;
-
-const PageButton = styled.button`
-  padding: 0.5rem 0.8rem;
-  background-color: ${props => props.active ? props.theme.colors.primary : 'transparent'};
-  color: ${props => props.active ? 'white' : props.theme.colors.primary};
-  border: 1px solid ${props => props.theme.colors.primary};
-  border-radius: 4px;
-  cursor: pointer;
-  transition: all 0.2s;
-  
-  &:hover {
-    background-color: ${props => props.active ? props.theme.colors.primaryDark : props.theme.colors.primaryLight};
-  }
-  
-  &:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
-`;
-
-const CompanyModal = styled.div`
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background-color: rgba(0, 0, 0, 0.5);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  z-index: 1200;
-`;
-
-const ModalContent = styled.div`
-  background-color: white;
-  border-radius: 12px;
-  width: 90%;
-  max-width: 800px;
-  max-height: 90vh;
-  overflow-y: auto;
-  padding: 2rem;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
-  position: relative;
-`;
-
-const CloseButton = styled.button`
-  position: absolute;
-  top: 1rem;
-  right: 1rem;
-  background-color: transparent;
-  border: none;
-  color: ${props => props.theme.colors.textSecondary};
-  font-size: 1.5rem;
-  cursor: pointer;
-  
-  &:hover {
-    color: ${props => props.theme.colors.textPrimary};
-  }
-`;
-
-const CompanyLogo = styled.div`
-  width: 50px;
-  height: 50px;
-  border-radius: 8px;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background-color: ${props => props.theme.colors.primaryLight};
-  
-  img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-`;
-
-const DetailItem = styled.div`
-  margin-bottom: 1rem;
-  
-  strong {
-    display: inline-block;
-    min-width: 150px;
-    color: ${props => props.theme.colors.textSecondary};
-  }
-`;
-
-const DocumentCard = styled.div`
-  background-color: ${props => props.theme.colors.primaryLight};
-  border-radius: 8px;
-  padding: 1rem;
-  margin-bottom: 1rem;
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-`;
-
-const DocumentIcon = styled.div`
-  width: 40px;
-  height: 40px;
-  background-color: ${props => props.theme.colors.primary};
-  border-radius: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: white;
-  font-size: 1.2rem;
-`;
-
-const Notification = styled.div`
-  position: fixed;
-  top: 20px;
-  right: 20px;
-  padding: 1rem;
-  border-radius: 8px;
-  background-color: ${props => props.type === 'success' 
-    ? props.theme.colors.success 
-    : props.type === 'error' 
-      ? props.theme.colors.error 
-      : props.theme.colors.primary};
-  color: white;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-  z-index: 1200;
-  max-width: 350px;
-  animation: slideIn 0.3s ease-out forwards;
-  
-  @keyframes slideIn {
-    from {
-      transform: translateX(100%);
-      opacity: 0;
-    }
-    to {
-      transform: translateX(0);
-      opacity: 1;
-    }
-  }
-`;
+  SpacePageContainer, 
+  GlassContainer, 
+  GlowingPageTitle 
+} from '../../../styles/components/CompaniesList';
+import { 
+  CompanyCardItem, 
+  CompanyDetailModal, 
+  EmptyStateComponent,
+  NotificationComponent,
+  PaginationControls,
+  SearchFilters
+} from './components';
 
 const CompaniesList = ({ onViewCompany }) => {
   // Dummy data for companies
@@ -394,237 +193,63 @@ const CompaniesList = ({ onViewCompany }) => {
     closeModal();
   };
 
-  // Function to get status badge color
-  const getStatusBadge = (status) => {
-    switch(status) {
-      case 'pending':
-        return <StatusBadge status="pending">Pending</StatusBadge>;
-      case 'approved':
-        return <StatusBadge status="accepted">Approved</StatusBadge>;
-      case 'rejected':
-        return <StatusBadge status="rejected">Rejected</StatusBadge>;
-      default:
-        return <StatusBadge>Unknown</StatusBadge>;
-    }
-  };
+  const handleApproveCompany = () => handleStatusChange('approved');
+  const handleRejectCompany = () => handleStatusChange('rejected');
 
   return (
-    <PageContainer>
-      <Container>
+    <SpacePageContainer>
+      <GlassContainer>
         <PageHeader>
-          <PageTitle>Company Applications</PageTitle>
+          <GlowingPageTitle>Companies</GlowingPageTitle>
         </PageHeader>
         
-        <Card>
-          <CardBody>
-            <FilterGroup>
-              <FormGroup style={{ flex: 2 }}>
-                <FormLabel>Search</FormLabel>
-                <FormInput 
-                  type="text" 
-                  placeholder="Search by company name or email..." 
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
+        <SearchFilters 
+          searchQuery={searchQuery}
+          setSearchQuery={setSearchQuery}
+          industryFilter={industryFilter}
+          setIndustryFilter={setIndustryFilter}
+          statusFilter={statusFilter}
+          setStatusFilter={setStatusFilter}
+          uniqueIndustries={uniqueIndustries}
+        />
+        
+        <Grid columns={1}>
+          {currentCompanies.length > 0 ? (
+            currentCompanies.map(company => (
+              <GridItem key={company.id}>
+                <CompanyCardItem 
+                  company={company} 
+                  onClick={() => openCompanyDetails(company)} 
                 />
-              </FormGroup>
-              
-              <FormGroup style={{ flex: 1 }}>
-                <FormLabel>Industry</FormLabel>
-                <FormSelect
-                  value={industryFilter}
-                  onChange={(e) => setIndustryFilter(e.target.value)}
-                >
-                  <option value="all">All Industries</option>
-                  {uniqueIndustries.map(industry => (
-                    <option key={industry} value={industry}>{industry}</option>
-                  ))}
-                </FormSelect>
-              </FormGroup>
-              
-              <FormGroup style={{ flex: 1 }}>
-                <FormLabel>Status</FormLabel>
-                <FormSelect
-                  value={statusFilter}
-                  onChange={(e) => setStatusFilter(e.target.value)}
-                >
-                  <option value="all">All Statuses</option>
-                  <option value="pending">Pending</option>
-                  <option value="approved">Approved</option>
-                  <option value="rejected">Rejected</option>
-                </FormSelect>
-              </FormGroup>
-            </FilterGroup>
-            
-            {currentCompanies.length > 0 ? (
-              <TableContainer>
-                <Table>
-                  <TableHead>
-                    <tr>
-                      <th></th>
-                      <th>Company Name</th>
-                      <th>Industry</th>
-                      <th>Size</th>
-                      <th>Application Date</th>
-                      <th>Status</th>
-                      <th>Actions</th>
-                    </tr>
-                  </TableHead>
-                  <TableBody>
-                    {currentCompanies.map(company => (
-                      <tr key={company.id}>
-                        <td>
-                          <CompanyLogo>
-                            <img src={company.logo} alt={company.name} />
-                          </CompanyLogo>
-                        </td>
-                        <td>{company.name}</td>
-                        <td>{company.industry}</td>
-                        <td>{company.size}</td>
-                        <td>{new Date(company.applicationDate).toLocaleDateString()}</td>
-                        <td>{getStatusBadge(company.status)}</td>
-                        <td>
-                          <Button 
-                            variant="primary" 
-                            size="small" 
-                            onClick={() => openCompanyDetails(company)}
-                          >
-                            View
-                          </Button>
-                        </td>
-                      </tr>
-                    ))}
-                  </TableBody>
-                </Table>
-              </TableContainer>
-            ) : (
-              <div style={{ textAlign: 'center', padding: '2rem' }}>
-                <h3>No companies found</h3>
-                <p>Try adjusting your search filters</p>
-              </div>
-            )}
-            
-            {totalPages > 1 && (
-              <Pagination>
-                <PageButton 
-                  onClick={prevPage} 
-                  disabled={currentPage === 1}
-                >
-                  &laquo;
-                </PageButton>
-                
-                {[...Array(totalPages).keys()].map(number => (
-                  <PageButton
-                    key={number + 1}
-                    active={currentPage === number + 1}
-                    onClick={() => paginate(number + 1)}
-                  >
-                    {number + 1}
-                  </PageButton>
-                ))}
-                
-                <PageButton 
-                  onClick={nextPage} 
-                  disabled={currentPage === totalPages}
-                >
-                  &raquo;
-                </PageButton>
-              </Pagination>
-            )}
-          </CardBody>
-        </Card>
-      </Container>
+              </GridItem>
+            ))
+          ) : (
+            <GridItem>
+              <EmptyStateComponent />
+            </GridItem>
+          )}
+        </Grid>
+        
+        <PaginationControls 
+          currentPage={currentPage}
+          totalPages={totalPages}
+          paginate={paginate}
+          nextPage={nextPage}
+          prevPage={prevPage}
+        />
+      </GlassContainer>
       
       {isModalOpen && selectedCompany && (
-        <CompanyModal>
-          <ModalContent>
-            <CloseButton onClick={closeModal}>&times;</CloseButton>
-            
-            <Flex alignItems="center" gap="1rem" marginBottom="1.5rem">
-              <CompanyLogo style={{ width: '80px', height: '80px' }}>
-                <img src={selectedCompany.logo} alt={selectedCompany.name} />
-              </CompanyLogo>
-              <div>
-                <h2 style={{ margin: '0 0 0.5rem 0' }}>{selectedCompany.name}</h2>
-                <p style={{ margin: 0, color: '#666' }}>{selectedCompany.industry} • {selectedCompany.size}</p>
-              </div>
-            </Flex>
-            
-            <Grid columns={2} mobileColumns={1}>
-              <GridItem>
-                <DetailItem>
-                  <strong>Company ID:</strong> {selectedCompany.id}
-                </DetailItem>
-                <DetailItem>
-                  <strong>Email:</strong> {selectedCompany.email}
-                </DetailItem>
-                <DetailItem>
-                  <strong>Application Date:</strong> {new Date(selectedCompany.applicationDate).toLocaleDateString()}
-                </DetailItem>
-              </GridItem>
-              <GridItem>
-                <DetailItem>
-                  <strong>Industry:</strong> {selectedCompany.industry}
-                </DetailItem>
-                <DetailItem>
-                  <strong>Size:</strong> {selectedCompany.size}
-                </DetailItem>
-                <DetailItem>
-                  <strong>Current Status:</strong> {getStatusBadge(selectedCompany.status)}
-                </DetailItem>
-              </GridItem>
-            </Grid>
-            
-            <Divider margin="1.5rem 0" />
-            
-            <h3>Company Description</h3>
-            <p>{selectedCompany.description}</p>
-            
-            <h3>Submitted Documents</h3>
-            {selectedCompany.documents.map((doc, index) => (
-              <DocumentCard key={index}>
-                <DocumentIcon>
-                  <span>📄</span>
-                </DocumentIcon>
-                <div style={{ flex: 1 }}>
-                  <div style={{ fontWeight: 500 }}>{doc.name}</div>
-                  <div style={{ fontSize: '0.9rem', color: '#666' }}>{doc.type} • {doc.size}</div>
-                </div>
-                <Button variant="outline" size="small">View</Button>
-                <Button variant="outline" size="small">Download</Button>
-              </DocumentCard>
-            ))}
-            
-            <Divider margin="1.5rem 0" />
-            
-            <h3>Application Decision</h3>
-            <p>Review the company's application and make a decision.</p>
-            
-            <Flex gap="1rem" marginTop="1rem">
-              <Button 
-                variant="accent" 
-                onClick={() => handleStatusChange('approved')}
-                disabled={selectedCompany.status === 'approved'}
-              >
-                Approve Application
-              </Button>
-              <Button 
-                variant="danger" 
-                onClick={() => handleStatusChange('rejected')}
-                disabled={selectedCompany.status === 'rejected'}
-              >
-                Reject Application
-              </Button>
-            </Flex>
-          </ModalContent>
-        </CompanyModal>
+        <CompanyDetailModal 
+          company={selectedCompany}
+          onClose={closeModal}
+          onApprove={handleApproveCompany}
+          onReject={handleRejectCompany}
+        />
       )}
       
-      {notification && (
-        <Notification type={notification.type}>
-          {notification.message}
-        </Notification>
-      )}
-    </PageContainer>
+      <NotificationComponent notification={notification} />
+    </SpacePageContainer>
   );
 };
 

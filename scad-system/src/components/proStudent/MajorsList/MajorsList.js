@@ -312,25 +312,424 @@ const MajorsList = () => {
               <h3>Career Opportunities</h3>
               <ul style={{ paddingLeft: '1.5rem' }}>
                 {selectedMajor.careers.map((career, index) => (
-                  <li key={index} style={{ marginBottom: '0.5rem' }}>{career}</li>
+                  <CareerItem key={index}>{career}</CareerItem>
                 ))}
-              </ul>
-            </div>
+              </CareersList>
+            </ModalSection>
             
-            <div style={{ display: 'flex', justifyContent: 'center' }}>
-              <a 
-                href={`/major-selection?majorId=${selectedMajor.id}`} 
-                className="btn-primary"
-                style={{ textDecoration: 'none' }}
-              >
-                Select This Major
-              </a>
-            </div>
-          </div>
-        </div>
+            <ModalActions>
+              <CloseModalButton onClick={closeMajorDetails}>
+                Close
+              </CloseModalButton>
+            </ModalActions>
+          </ModalContent>
+        </ModalOverlay>
       )}
-    </div>
+    </MajorsContainer>
   );
 };
+
+// Styled Components
+const MajorsContainer = styled.div`
+  width: 100%;
+`;
+
+const FiltersCard = styled(Card)`
+  margin-bottom: 2rem;
+`;
+
+const FilterGrid = styled.div`
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  margin-bottom: 1.5rem;
+  
+  @media (max-width: 768px) {
+    grid-template-columns: 1fr;
+  }
+`;
+
+const FilterGroup = styled.div`
+  display: flex;
+  flex-direction: column;
+`;
+
+const FilterLabel = styled.label`
+  margin-bottom: 0.5rem;
+  font-weight: 500;
+  color: ${props => props.theme.colors.textPrimary};
+`;
+
+const SearchInput = styled.input`
+  padding: 0.75rem;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  border-radius: 6px;
+  font-size: 1rem;
+  transition: all 0.3s ease;
+  
+  &:focus {
+    outline: none;
+    border-color: ${props => props.theme.colors.primary};
+    box-shadow: 0 0 0 2px rgba(63, 81, 181, 0.2);
+  }
+`;
+
+const FilterSelect = styled.select`
+  padding: 0.75rem;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  border-radius: 6px;
+  font-size: 1rem;
+  background-color: white;
+  transition: all 0.3s ease;
+  
+  &:focus {
+    outline: none;
+    border-color: ${props => props.theme.colors.primary};
+    box-shadow: 0 0 0 2px rgba(63, 81, 181, 0.2);
+  }
+`;
+
+const FilterActions = styled.div`
+  display: flex;
+  justify-content: flex-end;
+`;
+
+const ClearButton = styled.button`
+  padding: 0.6rem 1.2rem;
+  background-color: rgba(63, 81, 181, 0.1);
+  color: ${props => props.theme.colors.primary};
+  border: 1px solid ${props => props.theme.colors.primary};
+  border-radius: 6px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+  backdrop-filter: blur(4px);
+  
+  &:before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(45deg, transparent, rgba(63, 81, 181, 0.1), transparent);
+    transform: translateX(-100%);
+    transition: 0.6s;
+  }
+  
+  &:hover {
+    background-color: rgba(63, 81, 181, 0.15);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(63, 81, 181, 0.15);
+    
+    &:before {
+      transform: translateX(100%);
+    }
+  }
+  
+  &:focus {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(63, 81, 181, 0.3);
+  }
+`;
+
+const LoadingContainer = styled.div`
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem;
+`;
+
+const LoadingSpinner = styled.div`
+  width: 40px;
+  height: 40px;
+  border: 3px solid rgba(63, 81, 181, 0.1);
+  border-radius: 50%;
+  border-top-color: ${props => props.theme.colors.primary};
+  animation: spin 1s linear infinite;
+  margin-bottom: 1rem;
+  
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+`;
+
+const LoadingText = styled.p`
+  color: ${props => props.theme.colors.textSecondary};
+  font-size: 1rem;
+`;
+
+const MajorsGrid = styled.div`
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 1.5rem;
+`;
+
+const EmptyStateCard = styled(Card)`
+  text-align: center;
+  padding: 3rem 2rem;
+  grid-column: 1 / -1;
+`;
+
+const EmptyStateText = styled.p`
+  color: ${props => props.theme.colors.textSecondary};
+  font-size: 1.1rem;
+  margin-bottom: 1.5rem;
+`;
+
+const ViewAllButton = styled.button`
+  padding: 0.75rem 1.5rem;
+  background-color: rgba(63, 81, 181, 0.85);
+  color: white;
+  border: 1px solid rgba(63, 81, 181, 0.3);
+  border-radius: 6px;
+  font-size: 1rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+  backdrop-filter: blur(4px);
+  box-shadow: 0 4px 6px rgba(63, 81, 181, 0.1);
+  
+  &:before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+    transform: translateX(-100%);
+    transition: 0.6s;
+  }
+  
+  &:hover {
+    background-color: rgba(63, 81, 181, 0.95);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(63, 81, 181, 0.25);
+    
+    &:before {
+      transform: translateX(100%);
+    }
+  }
+  
+  &:focus {
+    outline: none;
+    animation: pulse 1.5s infinite;
+  }
+  
+  @keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(63, 81, 181, 0.7); }
+    70% { box-shadow: 0 0 0 10px rgba(63, 81, 181, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(63, 81, 181, 0); }
+  }
+`;
+
+const MajorCard = styled(Card)`
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  transition: all 0.3s ease;
+  
+  &:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  }
+`;
+
+const MajorCardContent = styled(CardBody)`
+  flex: 1;
+`;
+
+const MajorName = styled.h3`
+  margin: 0 0 0.75rem 0;
+  color: ${props => props.theme.colors.textPrimary};
+  font-size: 1.25rem;
+`;
+
+const FacultyBadge = styled.span`
+  display: inline-block;
+  padding: 0.25rem 0.75rem;
+  background-color: ${props => props.theme.colors.primaryLight};
+  color: ${props => props.theme.colors.primary};
+  border-radius: 20px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  margin-bottom: 1rem;
+`;
+
+const MajorDescription = styled.p`
+  color: ${props => props.theme.colors.textSecondary};
+  font-size: 0.95rem;
+  line-height: 1.5;
+  margin-bottom: 1rem;
+`;
+
+const MajorDuration = styled.p`
+  color: ${props => props.theme.colors.textPrimary};
+  font-size: 0.95rem;
+`;
+
+const MajorCardFooter = styled.div`
+  padding: 1.25rem;
+  border-top: 1px solid rgba(0, 0, 0, 0.05);
+  text-align: center;
+`;
+
+const ViewDetailsButton = styled.button`
+  width: 100%;
+  padding: 0.75rem;
+  background-color: rgba(63, 81, 181, 0.85);
+  color: white;
+  border: 1px solid rgba(63, 81, 181, 0.3);
+  border-radius: 6px;
+  font-size: 0.95rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+  backdrop-filter: blur(4px);
+  
+  &:before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+    transform: translateX(-100%);
+    transition: 0.6s;
+  }
+  
+  &:hover {
+    background-color: rgba(63, 81, 181, 0.95);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(63, 81, 181, 0.25);
+    
+    &:before {
+      transform: translateX(100%);
+    }
+  }
+  
+  &:focus {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(63, 81, 181, 0.3);
+  }
+`;
+
+const ModalTitle = styled.h2`
+  margin: 0 0 0.5rem 0;
+  font-size: 1.5rem;
+  color: ${props => props.theme.colors.textPrimary};
+`;
+
+const ProgramDetail = styled.p`
+  margin-bottom: 1.5rem;
+  font-size: 1rem;
+  color: ${props => props.theme.colors.textPrimary};
+`;
+
+const SemesterSection = styled.div`
+  margin-top: 1.5rem;
+`;
+
+const SemesterTitle = styled.h4`
+  margin-bottom: 1rem;
+  font-size: 1.1rem;
+  color: ${props => props.theme.colors.textPrimary};
+`;
+
+const SemesterGrid = styled.div`
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  gap: 1rem;
+`;
+
+const SemesterCard = styled.div`
+  padding: 0.75rem;
+  background-color: ${props => props.theme.colors.primaryLight};
+  color: ${props => props.theme.colors.primary};
+  border-radius: 6px;
+  text-align: center;
+  font-weight: 500;
+  font-size: 0.9rem;
+`;
+
+const CareersList = styled.ul`
+  list-style-type: none;
+  padding: 0;
+  margin: 0;
+`;
+
+const CareerItem = styled.li`
+  padding: 0.75rem 1rem;
+  background-color: rgba(63, 81, 181, 0.05);
+  border-radius: 6px;
+  margin-bottom: 0.75rem;
+  font-size: 1rem;
+  color: ${props => props.theme.colors.textPrimary};
+  
+  &:last-child {
+    margin-bottom: 0;
+  }
+`;
+
+const ModalActions = styled.div`
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 2rem;
+`;
+
+const CloseModalButton = styled.button`
+  padding: 0.75rem 1.5rem;
+  background-color: rgba(63, 81, 181, 0.85);
+  color: white;
+  border: 1px solid rgba(63, 81, 181, 0.3);
+  border-radius: 6px;
+  font-size: 1rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+  backdrop-filter: blur(4px);
+  box-shadow: 0 4px 6px rgba(63, 81, 181, 0.1);
+  
+  &:before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+    transform: translateX(-100%);
+    transition: 0.6s;
+  }
+  
+  &:hover {
+    background-color: rgba(63, 81, 181, 0.95);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(63, 81, 181, 0.25);
+    
+    &:before {
+      transform: translateX(100%);
+    }
+  }
+  
+  &:focus {
+    outline: none;
+    animation: pulse 1.5s infinite;
+  }
+`;
 
 export default MajorsList;

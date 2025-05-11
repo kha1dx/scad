@@ -1,4 +1,20 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { FaPlus, FaUsers } from 'react-icons/fa';
+import {
+  Container,
+  HeaderSection,
+  HeaderTitle,
+  CreateButton,
+  JobPostsGrid,
+  EmptyStateContainer,
+  ModalOverlay
+} from '../../../styles/components/JobPostManagement';
+import {
+  JobPostCard,
+  SearchFilters,
+  JobPostForm,
+  ApplicationsView
+} from './components';
 
 // Mock data for company job posts
 const mockJobPosts = [
@@ -79,27 +95,27 @@ const generateDummyApplications = (jobId, jobTitle, count) => {
       endDate = new Date(new Date().getTime() + Math.floor(Math.random() * 90) * 24 * 60 * 60 * 1000).toISOString().split('T')[0]; // Random end date up to 90 days in future
     } else if (randomStatus < 0.25) {
       appStatus = "internship complete";
-      startDate = new Date(new Date().getTime() - Math.floor(Math.random() * 180) * 24 * 60 * 60 * 1000).toISOString().split('T')[0]; // Random start date up to 180 days ago
+      startDate = new Date(new Date().getTime() - Math.floor(Math.random() * 120) * 24 * 60 * 60 * 1000).toISOString().split('T')[0]; // Random start date up to 120 days ago
       endDate = new Date(new Date().getTime() - Math.floor(Math.random() * 30) * 24 * 60 * 60 * 1000).toISOString().split('T')[0]; // Random end date up to 30 days ago
     }
     
     applications.push({
-      id: `${jobId}-${i + 1}`,
-      jobId: jobId,
-      jobTitle: jobTitle,
+      id: `app-${jobId}-${i+1}`,
+      jobId,
+      jobTitle,
       studentName: `${firstName} ${lastName}`,
       studentEmail: `${firstName.toLowerCase()}.${lastName.toLowerCase()}@example.com`,
-      studentPhone: `555-${Math.floor(100 + Math.random() * 900)}-${Math.floor(1000 + Math.random() * 9000)}`,
-      studentMajor: majors[Math.floor(Math.random() * majors.length)],
+      studentPhone: `(${Math.floor(Math.random() * 900) + 100}) ${Math.floor(Math.random() * 900) + 100}-${Math.floor(Math.random() * 9000) + 1000}`,
       studentUniversity: universities[Math.floor(Math.random() * universities.length)],
-      studentGPA: (Math.random() * (4.0 - 3.0) + 3.0).toFixed(2),
+      studentMajor: majors[Math.floor(Math.random() * majors.length)],
+      studentGPA: (Math.random() * 1 + 3).toFixed(2), // GPA between 3.0 and 4.0
       studentSkills: randSkills,
-      appliedDate: new Date(new Date().getTime() - Math.floor(Math.random() * 20) * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
-      status: appStatus,
-      startDate: startDate,
-      endDate: endDate,
       resumeUrl: "#",
-      coverLetterUrl: "#"
+      coverLetterUrl: "#",
+      appliedDate: new Date(new Date().getTime() - Math.floor(Math.random() * 30) * 24 * 60 * 60 * 1000).toISOString().split('T')[0], // Random date within last 30 days
+      status: appStatus,
+      startDate,
+      endDate
     });
   }
   
@@ -108,603 +124,250 @@ const generateDummyApplications = (jobId, jobTitle, count) => {
 
 const JobPostManagement = () => {
   const [jobPosts, setJobPosts] = useState(mockJobPosts);
-  const [searchTerm, setSearchTerm] = useState('');
-  const [durationFilter, setDurationFilter] = useState('');
-  const [paidFilter, setPaidFilter] = useState('');
-  const [showJobPostForm, setShowJobPostForm] = useState(false);
-  const [selectedJobPost, setSelectedJobPost] = useState(null);
-  const [showApplicationsModal, setShowApplicationsModal] = useState(false);
-  const [selectedJobApplications, setSelectedJobApplications] = useState([]);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [filters, setFilters] = useState({
+    showActive: true,
+    showPending: true,
+    showExpired: false,
+    showPaid: false
+  });
   
-  // Form state for creating/editing job posts
+  // Filtered job posts based on search and filters
+  const [filteredJobPosts, setFilteredJobPosts] = useState([]);
+  
+  // Job post form state
+  const [showForm, setShowForm] = useState(false);
   const [formData, setFormData] = useState({
     title: '',
     duration: '',
-    paid: true,
+    paid: false,
     salary: '',
     location: '',
-    skills: '',
-    description: ''
+    skills: [],
+    description: '',
+    status: 'pending'
   });
-
-  // Handle search and filters
-  const handleSearch = (e) => {
-    setSearchTerm(e.target.value);
-  };
-
-  // Filter job posts
-  const filteredJobPosts = jobPosts.filter(post => {
-    const matchesSearch = post.title.toLowerCase().includes(searchTerm.toLowerCase());
+  const [isEditMode, setIsEditMode] = useState(false);
+  const [selectedPostId, setSelectedPostId] = useState(null);
+  
+  // Applications view state
+  const [showApplications, setShowApplications] = useState(false);
+  const [selectedPost, setSelectedPost] = useState(null);
+  const [applications, setApplications] = useState([]);
+  
+  useEffect(() => {
+    let filtered = [...jobPosts];
     
-    const matchesDuration = 
-      durationFilter === '' || 
-      (durationFilter === '3 months or less' && parseInt(post.duration) <= 3) ||
-      (durationFilter === '3-6 months' && parseInt(post.duration) > 3 && parseInt(post.duration) <= 6) ||
-      (durationFilter === 'Over 6 months' && parseInt(post.duration) > 6);
+    // Apply search query
+    if (searchQuery) {
+      filtered = filtered.filter(post => 
+        post.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        post.location.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        post.skills.some(skill => skill.toLowerCase().includes(searchQuery.toLowerCase()))
+      );
+    }
     
-    const matchesPaid = 
-      paidFilter === '' || 
-      (paidFilter === 'Paid' && post.paid) ||
-      (paidFilter === 'Unpaid' && !post.paid);
+    // Apply status filters
+    if (!filters.showActive && !filters.showPending && !filters.showExpired) {
+      // If no filters are selected, show all
+    } else {
+      filtered = filtered.filter(post => 
+        (filters.showActive && post.status === 'active') ||
+        (filters.showPending && post.status === 'pending') ||
+        (filters.showExpired && post.status === 'expired')
+      );
+    }
     
-    return matchesSearch && matchesDuration && matchesPaid;
-  });
-
-  // Handle form input changes
-  const handleInputChange = (e) => {
-    const { name, value, type, checked } = e.target;
-    setFormData({
-      ...formData,
-      [name]: type === 'checkbox' ? checked : value
-    });
-  };
-
+    // Apply paid filter
+    if (filters.showPaid) {
+      filtered = filtered.filter(post => post.paid);
+    }
+    
+    setFilteredJobPosts(filtered);
+  }, [jobPosts, searchQuery, filters]);
+  
   // Open job post form for creating a new post
   const handleCreateJobPost = () => {
     setFormData({
       title: '',
       duration: '',
-      paid: true,
+      paid: false,
       salary: '',
       location: '',
-      skills: '',
-      description: ''
+      skills: [],
+      description: '',
+      status: 'pending'
     });
-    setSelectedJobPost(null);
-    setShowJobPostForm(true);
+    setIsEditMode(false);
+    setSelectedPostId(null);
+    setShowForm(true);
   };
-
+  
   // Open job post form for editing an existing post
   const handleEditJobPost = (post) => {
     setFormData({
       title: post.title,
-      duration: post.duration.split(' ')[0], // Extract the number from "3 months"
+      duration: post.duration,
       paid: post.paid,
       salary: post.salary || '',
       location: post.location,
-      skills: post.skills.join(', '),
-      description: post.description
+      skills: post.skills,
+      description: post.description,
+      status: post.status
     });
-    setSelectedJobPost(post);
-    setShowJobPostForm(true);
+    setIsEditMode(true);
+    setSelectedPostId(post.id);
+    setShowForm(true);
   };
-
+  
   // Submit job post form (create or update)
-  const handleSubmitJobPost = (e) => {
-    e.preventDefault();
-    
-    const skillsArray = formData.skills.split(',').map(skill => skill.trim());
-    
-    if (selectedJobPost) {
+  const handleSubmitJobPost = (data) => {
+    if (isEditMode) {
       // Update existing job post
       setJobPosts(prevPosts =>
         prevPosts.map(post =>
-          post.id === selectedJobPost.id
+          post.id === selectedPostId
             ? {
                 ...post,
-                title: formData.title,
-                duration: `${formData.duration} months`,
-                paid: formData.paid,
-                salary: formData.paid ? formData.salary : null,
-                location: formData.location,
-                skills: skillsArray,
-                description: formData.description
+                title: data.title,
+                duration: data.duration,
+                paid: data.paid,
+                salary: data.paid ? data.salary : null,
+                location: data.location,
+                skills: data.skills,
+                description: data.description,
+                status: data.status
               }
             : post
         )
       );
     } else {
       // Create new job post
-      const newJobPost = {
+      const newPost = {
         id: Date.now(),
-        title: formData.title,
-        duration: `${formData.duration} months`,
-        paid: formData.paid,
-        salary: formData.paid ? formData.salary : null,
-        location: formData.location,
-        skills: skillsArray,
-        description: formData.description,
+        title: data.title,
+        duration: data.duration,
+        paid: data.paid,
+        salary: data.paid ? data.salary : null,
+        location: data.location,
+        skills: data.skills,
+        description: data.description,
         applications: 0,
-        status: 'active',
+        status: data.status,
         createdAt: new Date().toISOString().split('T')[0]
       };
       
-      setJobPosts(prevPosts => [...prevPosts, newJobPost]);
+      setJobPosts(prevPosts => [...prevPosts, newPost]);
     }
     
     // Close the form
-    setShowJobPostForm(false);
+    setShowForm(false);
   };
-
+  
   // Delete a job post
   const handleDeleteJobPost = (postId) => {
-    if (window.confirm('Are you sure you want to delete this job post?')) {
-      setJobPosts(prevPosts => prevPosts.filter(post => post.id !== postId));
-    }
+    setJobPosts(prevPosts => prevPosts.filter(post => post.id !== postId));
   };
-
+  
   // Handle viewing applications for a job
   const handleViewApplications = (post) => {
-    const applications = generateDummyApplications(post.id, post.title, post.applications);
-    setSelectedJobPost(post);
-    setSelectedJobApplications(applications);
-    setShowApplicationsModal(true);
+    const applicationData = generateDummyApplications(post.id, post.title, post.applications);
+    setSelectedPost(post);
+    setApplications(applicationData);
+    setShowApplications(true);
   };
-
+  
   // Get status display text and color based on status
   const getStatusDisplay = (status) => {
-    switch(status) {
+    switch (status) {
+      case 'active':
+        return { text: 'Active', color: 'rgba(16, 185, 129, 0.8)' };
       case 'pending':
-        return { text: 'Pending', color: 'var(--warning-color)' };
+        return { text: 'Pending', color: 'rgba(245, 158, 11, 0.8)' };
+      case 'expired':
+        return { text: 'Expired', color: 'rgba(239, 68, 68, 0.8)' };
       case 'reviewing':
-        return { text: 'Reviewing', color: 'var(--info-color)' };
+        return { text: 'Reviewing', color: 'rgba(59, 130, 246, 0.8)' };
       case 'interview':
-        return { text: 'Interview', color: 'var(--success-light-color)' };
+        return { text: 'Interview', color: 'rgba(139, 92, 246, 0.8)' };
       case 'accepted':
-        return { text: 'Accepted', color: 'var(--success-color)' };
+        return { text: 'Accepted', color: 'rgba(16, 185, 129, 0.8)' };
       case 'rejected':
-        return { text: 'Rejected', color: 'var(--danger-color)' };
+        return { text: 'Rejected', color: 'rgba(239, 68, 68, 0.8)' };
       case 'current intern':
-        return { text: 'Current Intern', color: '#2e7d32' };
+        return { text: 'Current Intern', color: 'rgba(5, 150, 105, 0.8)' };
       case 'internship complete':
-        return { text: 'Internship Complete', color: '#9e9e9e' };
+        return { text: 'Internship Complete', color: 'rgba(79, 70, 229, 0.8)' };
       default:
-        return { text: status.charAt(0).toUpperCase() + status.slice(1), color: 'var(--primary-color)' };
+        return { text: 'Unknown', color: 'rgba(156, 163, 175, 0.8)' };
     }
   };
-
+  
   return (
-    <div className="container">
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
-        <h1>Manage Job Posts</h1>
-        <button onClick={handleCreateJobPost} className="btn-primary">Create New Job Post</button>
-      </div>
-      
-      {/* Search and Filter Section */}
-      <div className="card">
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '1rem' }}>
-          <div>
-            <label htmlFor="search">Search by job title</label>
-            <input 
-              type="text" 
-              id="search" 
-              placeholder="Search..." 
-              value={searchTerm}
-              onChange={handleSearch}
-            />
-          </div>
-          
-          <div>
-            <label htmlFor="duration">Filter by Duration</label>
-            <select 
-              id="duration" 
-              value={durationFilter}
-              onChange={(e) => setDurationFilter(e.target.value)}
-            >
-              <option value="">All Durations</option>
-              <option value="3 months or less">3 months or less</option>
-              <option value="3-6 months">3-6 months</option>
-              <option value="Over 6 months">Over 6 months</option>
-            </select>
-          </div>
-          
-          <div>
-            <label htmlFor="paid">Filter by Compensation</label>
-            <select 
-              id="paid" 
-              value={paidFilter}
-              onChange={(e) => setPaidFilter(e.target.value)}
-            >
-              <option value="">All</option>
-              <option value="Paid">Paid</option>
-              <option value="Unpaid">Unpaid</option>
-            </select>
-          </div>
-        </div>
+    <div className="job-post-management">
+      <Container>
+        <HeaderSection>
+          <HeaderTitle>Job Post Management</HeaderTitle>
+          <CreateButton onClick={handleCreateJobPost}>
+            <FaPlus /> Create New Job Post
+          </CreateButton>
+        </HeaderSection>
         
-        <div style={{ marginTop: '1rem', textAlign: 'center' }}>
-          <button onClick={() => {
-            setSearchTerm('');
-            setDurationFilter('');
-            setPaidFilter('');
-          }}>
-            Clear Filters
-          </button>
-        </div>
-      </div>
-      
-      {/* Job Posts List */}
-      <div style={{ marginTop: '2rem' }}>
-        {filteredJobPosts.length === 0 ? (
-          <div className="card text-center">
-            <p>No job posts match your search criteria.</p>
-          </div>
-        ) : (
-          filteredJobPosts.map(post => (
-            <div key={post.id} className="card">
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                <div>
-                  <h3 style={{ marginBottom: '0.5rem' }}>{post.title}</h3>
-                  <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap', marginBottom: '0.5rem' }}>
-                    <span><strong>Duration:</strong> {post.duration}</span>
-                    <span><strong>Compensation:</strong> {post.paid ? 'Paid' : 'Unpaid'}</span>
-                    {post.paid && <span><strong>Salary:</strong> {post.salary}</span>}
-                    <span><strong>Location:</strong> {post.location}</span>
-                  </div>
-                  <div style={{ marginBottom: '0.5rem' }}>
-                    <strong>Skills:</strong>{' '}
-                    {post.skills.map((skill, index) => (
-                      <span 
-                        key={index}
-                        style={{
-                          backgroundColor: 'var(--light-color)',
-                          padding: '0.1rem 0.5rem',
-                          borderRadius: '9999px',
-                          fontSize: '0.875rem',
-                          marginRight: '0.25rem'
-                        }}
-                      >
-                        {skill}
-                      </span>
-                    ))}
-                  </div>
-                  <div style={{ marginBottom: '0.5rem' }}>
-                    <p><strong>Description:</strong> {post.description}</p>
-                  </div>
-                  <div>
-                    <span><strong>Applications:</strong> {post.applications}</span>
-                    <span style={{ marginLeft: '1rem' }}><strong>Posted On:</strong> {post.createdAt}</span>
-                  </div>
-                </div>
-                <div>
-                  <div style={{ display: 'flex', gap: '0.5rem' }}>
-                    <button 
-                      onClick={() => handleEditJobPost(post)}
-                      style={{ 
-                        backgroundColor: 'var(--info-color)', 
-                        padding: '0.25rem 0.5rem',
-                        fontSize: '0.875rem'
-                      }}
-                    >
-                      Edit
-                    </button>
-                    <button 
-                      onClick={() => handleDeleteJobPost(post.id)}
-                      style={{ 
-                        backgroundColor: 'var(--danger-color)', 
-                        padding: '0.25rem 0.5rem',
-                        fontSize: '0.875rem'
-                      }}
-                    >
-                      Delete
-                    </button>
-                  </div>
-                  <button 
-                    onClick={() => handleViewApplications(post)}
-                    style={{ 
-                      marginTop: '0.5rem',
-                      backgroundColor: 'transparent',
-                      border: 'none',
-                      color: 'var(--primary-color)',
-                      textDecoration: 'underline',
-                      cursor: 'pointer',
-                      padding: 0,
-                      fontSize: '1rem',
-                      textAlign: 'left'
-                    }}
-                  >
-                    View Applications ({post.applications})
-                  </button>
-                </div>
-              </div>
-            </div>
-          ))
+        {/* Search and Filters */}
+        <SearchFilters 
+          searchQuery={searchQuery}
+          setSearchQuery={setSearchQuery}
+          filters={filters}
+          setFilters={setFilters}
+        />
+        
+        {/* Job Posts Grid */}
+        <JobPostsGrid>
+          {filteredJobPosts.length === 0 ? (
+            <EmptyStateContainer style={{ gridColumn: '1 / -1' }}>
+              <FaUsers />
+              <h3>No job posts found</h3>
+              <p>Create a new job post to start receiving applications from talented students.</p>
+              <CreateButton onClick={handleCreateJobPost}>
+                <FaPlus /> Create New Job Post
+              </CreateButton>
+            </EmptyStateContainer>
+          ) : (
+            filteredJobPosts.map(post => (
+              <JobPostCard
+                key={post.id}
+                post={post}
+                getStatusDisplay={getStatusDisplay}
+                onEdit={handleEditJobPost}
+                onDelete={handleDeleteJobPost}
+                onViewApplications={handleViewApplications}
+              />
+            ))
+          )}
+        </JobPostsGrid>
+        
+        {/* Job Post Form Modal */}
+        {showForm && (
+          <ModalOverlay>
+            <JobPostForm
+              postData={formData}
+              isEdit={isEditMode}
+              onSubmit={handleSubmitJobPost}
+              onCancel={() => setShowForm(false)}
+            />
+          </ModalOverlay>
         )}
-      </div>
-      
-      {/* Job Post Form Modal */}
-      {showJobPostForm && (
-        <div style={{
-          position: 'fixed',
-          top: 0,
-          left: 0,
-          right: 0,
-          bottom: 0,
-          backgroundColor: 'rgba(0, 0, 0, 0.5)',
-          display: 'flex',
-          justifyContent: 'center',
-          alignItems: 'center',
-          zIndex: 1000
-        }}>
-          <div style={{
-            backgroundColor: 'white',
-            borderRadius: '8px',
-            padding: '2rem',
-            maxWidth: '800px',
-            width: '90%',
-            maxHeight: '90vh',
-            overflow: 'auto'
-          }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
-              <h2>{selectedJobPost ? 'Edit Job Post' : 'Create New Job Post'}</h2>
-              <button 
-                onClick={() => setShowJobPostForm(false)}
-                style={{ 
-                  backgroundColor: 'transparent', 
-                  color: 'var(--text-primary)',
-                  fontSize: '1.5rem',
-                  padding: '0.25rem 0.5rem'
-                }}
-              >
-                &times;
-              </button>
-            </div>
-            
-            <form onSubmit={handleSubmitJobPost}>
-              <div style={{ marginBottom: '1rem' }}>
-                <label htmlFor="title">Job Title</label>
-                <input 
-                  type="text" 
-                  id="title" 
-                  name="title" 
-                  value={formData.title} 
-                  onChange={handleInputChange} 
-                  required 
-                />
-              </div>
-              
-              <div style={{ marginBottom: '1rem' }}>
-                <label htmlFor="duration">Duration (months)</label>
-                <input 
-                  type="number" 
-                  id="duration" 
-                  name="duration" 
-                  min="1" 
-                  max="12" 
-                  value={formData.duration} 
-                  onChange={handleInputChange} 
-                  required 
-                />
-              </div>
-              
-              <div style={{ marginBottom: '1rem' }}>
-                <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                  <input 
-                    type="checkbox" 
-                    name="paid" 
-                    checked={formData.paid} 
-                    onChange={handleInputChange} 
-                    style={{ width: 'auto' }}
-                  />
-                  Paid Internship
-                </label>
-              </div>
-              
-              {formData.paid && (
-                <div style={{ marginBottom: '1rem' }}>
-                  <label htmlFor="salary">Salary</label>
-                  <input 
-                    type="text" 
-                    id="salary" 
-                    name="salary" 
-                    placeholder="e.g. $1200/month" 
-                    value={formData.salary} 
-                    onChange={handleInputChange} 
-                    required={formData.paid} 
-                  />
-                </div>
-              )}
-              
-              <div style={{ marginBottom: '1rem' }}>
-                <label htmlFor="location">Location</label>
-                <input 
-                  type="text" 
-                  id="location" 
-                  name="location" 
-                  placeholder="e.g. New York, NY or Remote" 
-                  value={formData.location} 
-                  onChange={handleInputChange} 
-                  required 
-                />
-              </div>
-              
-              <div style={{ marginBottom: '1rem' }}>
-                <label htmlFor="skills">Required Skills (comma separated)</label>
-                <input 
-                  type="text" 
-                  id="skills" 
-                  name="skills" 
-                  placeholder="e.g. JavaScript, React, HTML, CSS" 
-                  value={formData.skills} 
-                  onChange={handleInputChange} 
-                  required 
-                />
-              </div>
-              
-              <div style={{ marginBottom: '1rem' }}>
-                <label htmlFor="description">Job Description</label>
-                <textarea 
-                  id="description" 
-                  name="description" 
-                  rows="5" 
-                  value={formData.description} 
-                  onChange={handleInputChange} 
-                  required 
-                />
-              </div>
-              
-              <div style={{ display: 'flex', justifyContent: 'center', gap: '1rem' }}>
-                <button type="submit" className="btn-primary">
-                  {selectedJobPost ? 'Update Job Post' : 'Create Job Post'}
-                </button>
-                <button 
-                  type="button" 
-                  className="btn-secondary" 
-                  onClick={() => setShowJobPostForm(false)}
-                >
-                  Cancel
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-      
-      {/* Applications Modal */}
-      {showApplicationsModal && (
-        <div style={{
-          position: 'fixed',
-          top: 0,
-          left: 0,
-          right: 0,
-          bottom: 0,
-          backgroundColor: 'rgba(0, 0, 0, 0.5)',
-          display: 'flex',
-          justifyContent: 'center',
-          alignItems: 'center',
-          zIndex: 1000
-        }}>
-          <div style={{
-            backgroundColor: 'white',
-            borderRadius: '8px',
-            padding: '2rem',
-            maxWidth: '900px',
-            width: '95%',
-            maxHeight: '90vh',
-            overflow: 'auto'
-          }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
-              <h2>Applications for {selectedJobPost.title}</h2>
-              <button 
-                onClick={() => setShowApplicationsModal(false)}
-                style={{ 
-                  backgroundColor: 'transparent', 
-                  color: 'var(--text-primary)',
-                  fontSize: '1.5rem',
-                  padding: '0.25rem 0.5rem',
-                  border: 'none',
-                  cursor: 'pointer'
-                }}
-              >
-                &times;
-              </button>
-            </div>
-            
-            <div style={{ marginBottom: '1.5rem' }}>
-              <p><strong>Total Applications:</strong> {selectedJobApplications.length}</p>
-            </div>
-            
-            {selectedJobApplications.length === 0 ? (
-              <div className="card text-center">
-                <p>No applications for this position yet.</p>
-              </div>
-            ) : (
-              <div>
-                {selectedJobApplications.map(application => (
-                  <div key={application.id} className="card" style={{ marginBottom: '1rem' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                      <div>
-                        <h3 style={{ marginBottom: '0.5rem' }}>{application.studentName}</h3>
-                        <div style={{ marginBottom: '0.25rem' }}>
-                          <p><strong>University:</strong> {application.studentUniversity}</p>
-                          <p><strong>Major:</strong> {application.studentMajor}</p>
-                          <p><strong>GPA:</strong> {application.studentGPA}</p>
-                          <p><strong>Applied On:</strong> {application.appliedDate}</p>
-                          {(application.status === 'current intern' || application.status === 'internship complete') && (
-                            <>
-                              <p><strong>Start Date:</strong> {application.startDate}</p>
-                              <p><strong>End Date:</strong> {application.endDate}</p>
-                            </>
-                          )}
-                        </div>
-                        <div style={{ marginBottom: '0.5rem' }}>
-                          <strong>Skills:</strong>{' '}
-                          {application.studentSkills.map((skill, index) => (
-                            <span 
-                              key={index}
-                              style={{
-                                backgroundColor: 'var(--light-color)',
-                                padding: '0.1rem 0.5rem',
-                                borderRadius: '9999px',
-                                fontSize: '0.875rem',
-                                marginRight: '0.25rem'
-                              }}
-                            >
-                              {skill}
-                            </span>
-                          ))}
-                        </div>
-                        <div style={{ marginBottom: '0.5rem' }}>
-                          <p><strong>Email:</strong> {application.studentEmail}</p>
-                          <p><strong>Phone:</strong> {application.studentPhone}</p>
-                        </div>
-                        <div style={{ display: 'flex', gap: '0.5rem' }}>
-                          <a href={application.resumeUrl} className="btn-small">View Resume</a>
-                          <a href={application.coverLetterUrl} className="btn-small">View Cover Letter</a>
-                        </div>
-                      </div>
-                      <div>
-                        <span style={{
-                          display: 'inline-block',
-                          padding: '0.25rem 0.5rem',
-                          borderRadius: '9999px',
-                          fontSize: '0.75rem',
-                          backgroundColor: getStatusDisplay(application.status).color,
-                          color: 'white'
-                        }}>
-                          {getStatusDisplay(application.status).text}
-                        </span>
-                        <div style={{ marginTop: '0.5rem' }}>
-                          <select
-                            value={application.status}
-                            onChange={(e) => {
-                              // In a real app, this would update the status
-                              console.log(`Changing status for ${application.studentName} to ${e.target.value}`);
-                            }}
-                            style={{ 
-                              width: '100%',
-                              padding: '0.25rem',
-                              marginBottom: '0.5rem'
-                            }}
-                          >
-                            <option value="pending">Pending</option>
-                            <option value="reviewing">Reviewing</option>
-                            <option value="interview">Interview</option>
-                            <option value="accepted">Accepted</option>
-                            <option value="rejected">Rejected</option>
-                            <option value="current intern">Current Intern</option>
-                            <option value="internship complete">Internship Complete</option>
-                          </select>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
-      )}
+        
+        {/* Applications Modal */}
+        {showApplications && selectedPost && (
+          <ApplicationsView
+            jobPost={selectedPost}
+            applications={applications}
+            onClose={() => setShowApplications(false)}
+            getStatusDisplay={getStatusDisplay}
+          />
+        )}
+      </Container>
     </div>
   );
 };

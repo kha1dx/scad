@@ -1,278 +1,349 @@
-import React, { useState,useEffect } from 'react';
-const initialAppointments = [];
+import React, { useState, useEffect } from 'react';
+import { 
+  Container, 
+  PageContainer, 
+  PageHeader, 
+  PageTitle
+} from '../../../styles/components';
+import StudentsList from '../../../components/scadOffice/StudentsList/StudentsList';
+import StudentProfile from '../../../components/scadOffice/StudentProfile/StudentProfile';
+import ReportsList from '../../../components/scadOffice/ReportsList/ReportsList';
+import CompaniesList from '../../../components/scadOffice/CompaniesList/CompaniesList';
+import DashboardNav from '../../../components/scadOffice/DashboardNav/DashboardNav';
+import CycleManagement from '../../../components/scadOffice/CycleManagement/CycleManagement';
+import StatisticsCards from '../../../components/scadOffice/StatisticsCards/StatisticsCards';
+import ActivityList from '../../../components/scadOffice/ActivityList/ActivityList';
+import ApprovalsList from '../../../components/scadOffice/ApprovalsList/ApprovalsList';
+import SettingsPanel from '../../../components/scadOffice/SettingsPanel/SettingsPanel';
+import WorkshopsManagement from '../../../components/scadOffice/WorkshopsManagement/WorkshopsManagement';
+import { CardGrid } from '../../../styles/components/ModernCard';
+import styled, { keyframes } from 'styled-components';
+import VideoCallSystemDemo from '../../../components/scadOffice/VideoCallSystem/VideoCallSystemDemo';
 
+// Space-themed styled components with explicit animation definitions
+const titleGlow = keyframes`
+  0% { text-shadow: 0 0 10px rgba(99, 102, 241, 0.5), 0 0 20px rgba(99, 102, 241, 0.3); }
+  50% { text-shadow: 0 0 20px rgba(99, 102, 241, 0.8), 0 0 30px rgba(99, 102, 241, 0.5); }
+  100% { text-shadow: 0 0 10px rgba(99, 102, 241, 0.5), 0 0 20px rgba(99, 102, 241, 0.3); }
+`;
+
+const floatAnimation = keyframes`
+  0% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+  100% { transform: translateY(0px); }
+`;
+
+const StyledPageContainer = styled(PageContainer)`
+  background: transparent;
+  min-height: 100vh;
+  position: relative;
+  overflow: hidden;
+`;
+
+const GlowingPageTitle = styled(PageTitle)`
+  color: rgba(255, 255, 255, 0.95);
+  position: relative;
+  animation: ${titleGlow} 4s infinite ease-in-out, ${floatAnimation} 6s infinite ease-in-out;
+  letter-spacing: 1px;
+  
+  &::after {
+    content: '';
+    position: absolute;
+    bottom: -10px;
+    left: 0;
+    width: 60px;
+    height: 2px;
+    background: linear-gradient(90deg, rgba(99, 102, 241, 0.8), transparent);
+    border-radius: 1px;
+  }
+`;
+
+const SpaceBackground = styled.div`
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: -1;
+  background-image: 
+    radial-gradient(1px 1px at 5% 5%, rgba(255, 255, 255, 0.6) 1px, transparent 0),
+    radial-gradient(1px 1px at 25% 20%, rgba(255, 255, 255, 0.6) 1px, transparent 0),
+    radial-gradient(1px 1px at 50% 5%, rgba(255, 255, 255, 0.6) 1px, transparent 0),
+    radial-gradient(1px 1px at 75% 25%, rgba(255, 255, 255, 0.6) 1px, transparent 0),
+    radial-gradient(1px 1px at 95% 15%, rgba(255, 255, 255, 0.6) 1px, transparent 0),
+    radial-gradient(1px 1px at 10% 40%, rgba(255, 255, 255, 0.6) 1px, transparent 0),
+    radial-gradient(1px 1px at 30% 65%, rgba(255, 255, 255, 0.6) 1px, transparent 0),
+    radial-gradient(1px 1px at 55% 45%, rgba(255, 255, 255, 0.6) 1px, transparent 0),
+    radial-gradient(1px 1px at 80% 70%, rgba(255, 255, 255, 0.6) 1px, transparent 0),
+    radial-gradient(1px 1px at 90% 55%, rgba(255, 255, 255, 0.6) 1px, transparent 0),
+    radial-gradient(1px 1px at 15% 80%, rgba(255, 255, 255, 0.6) 1px, transparent 0),
+    radial-gradient(1px 1px at 35% 95%, rgba(255, 255, 255, 0.6) 1px, transparent 0),
+    radial-gradient(1px 1px at 60% 85%, rgba(255, 255, 255, 0.6) 1px, transparent 0),
+    radial-gradient(1px 1px at 85% 90%, rgba(255, 255, 255, 0.6) 1px, transparent 0),
+    radial-gradient(1px 1px at 95% 80%, rgba(255, 255, 255, 0.6) 1px, transparent 0);
+  opacity: 0.3;
+`;
+
+// Styled Components
+const WelcomeSection = styled.div`
+  margin-bottom: 2rem;
+  padding: 2rem;
+  background: linear-gradient(135deg, rgba(41, 121, 255, 0.2) 0%, rgba(77, 171, 247, 0.3) 100%);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-radius: 16px;
+  color: white;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 8px 32px rgba(31, 38, 135, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: 
+      radial-gradient(circle at 10% 20%, rgba(28, 175, 252, 0.1) 0%, transparent 50%),
+      radial-gradient(circle at 80% 30%, rgba(117, 91, 255, 0.15) 0%, transparent 50%),
+      radial-gradient(circle at 30% 70%, rgba(252, 99, 251, 0.1) 0%, transparent 40%);
+    z-index: -1;
+    background: url('https://cdn-icons-png.flaticon.com/512/2534/2534204.png') no-repeat;
+ background-size: contain;
+ background-position: right center;
+ opacity: 0.1;
+  }
+  
+  &::after {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -50%;
+    width: 100%;
+    height: 200%;
+    background: linear-gradient(45deg, transparent 65%, rgba(255, 255, 255, 0.08) 75%, transparent 85%);
+    animation: lightSweep 8s infinite linear;
+    z-index: 1;
+    pointer-events: none;
+  }
+  
+  @keyframes lightSweep {
+    0% {
+      transform: rotate(0deg) translateX(0%);
+    }
+    100% {
+      transform: rotate(360deg) translateX(10%);
+    }
+  }
+`;
+
+const WelcomeTitle = styled.h2`
+  font-size: 2rem;
+  color: rgba(255, 255, 255, 0.95);
+  margin: 0 0 0.8rem 0;
+  font-weight: 500;
+  letter-spacing: 0.5px;
+  text-shadow: 0 0 15px rgba(114, 137, 218, 0.5);
+  position: relative;
+  z-index: 2;
+`;
+
+const WelcomeText = styled.p`
+  font-size: 1.1rem;
+  margin: 0;
+  max-width: 600px;
+  color: rgba(255, 255, 255, 0.85);
+  line-height: 1.6;
+  position: relative;
+  z-index: 2;
+  
+  &::after {
+    content: '';
+    position: absolute;
+    bottom: -10px;
+    left: 0;
+    width: 60px;
+    height: 2px;
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0.8), transparent);
+    border-radius: 1px;
+  }
+`;
 
 const ScadOfficeDashboard = () => {
-const [acceptedMessage, setAcceptedMessage] = useState('');
-const [confirmationMessages, setConfirmationMessages] = useState([
-  { text: "Your appointment was accepted by Ahmed (Pro Student)", type: "accepted" },
-  { text: "Your appointment was rejected by Noura (Pro Student)", type: "rejected" }
-]);
-
-
-  const [callActive, setCallActive] = useState(false);
-const [videoEnabled, setVideoEnabled] = useState(true);
-const [micMuted, setMicMuted] = useState(false);
-const [screenShared, setScreenShared] = useState(false);
-const [otherUserLeft, setOtherUserLeft] = useState(false);
-
-  const [callStatus, setCallStatus] = useState('idle'); // idle, accepted, rejected
+  const [activeView, setActiveView] = useState('dashboard');
+  const [selectedStudentId, setSelectedStudentId] = useState(null);
+  const [cycleStartDate, setCycleStartDate] = useState('2025-05-01');
+  const [cycleEndDate, setCycleEndDate] = useState('2025-08-31');
+  const [isEditingCycle, setIsEditingCycle] = useState(false);
+  const [currentTime, setCurrentTime] = useState(new Date());
   
-    const [isCalling, setIsCalling] = useState(false);
-const [incomingCall, setIncomingCall] = useState({ from: 'Ahmed (Pro Student)', status: 'ringing' }); // simulate call
-  const [isOtherUserOnline, setIsOtherUserOnline] = useState(true); // hardcoded for now
-
-  const [notification, setNotification] = useState('');
-const [appointments, setAppointments] = useState([
-  { id: 301, from: 'SCAD Office', to: 'Ahmed (Pro Student)', status: 'accepted' }
-]);
-const [appointmentDetails, setAppointmentDetails] = useState({ date: '', reason: '' });
-const [showForm, setShowForm] = useState(false);
-const [incomingRequests, setIncomingRequests] = useState([
-  { id: 101, from: 'Ahmed (Pro Student)', to: 'SCAD Office', status: 'pending' },
-  { id: 102, from: 'Noura (Pro Student)', to: 'SCAD Office', status: 'pending' }
-]);
-
-const respondToRequest = (id, decision) => {
-  setIncomingRequests(prev =>
-    prev.map(req =>
-      req.id === id ? { ...req, status: decision } : req
-    )
-  );
-  setNotification(`You ${decision} the appointment for ID ${id}`);
-  
-};
-
-useEffect(() => {
-  if (notification) {
-    const timer = setTimeout(() => setNotification(""), 3000);
-    return () => clearTimeout(timer);
-  }
-  
-}, [notification]);
-
-useEffect(() => {
-  const accepted = incomingRequests.find(req => req.status === 'accepted');
-  const rejected = incomingRequests.find(req => req.status === 'rejected');
-  if (accepted) {
-    setNotification(`You accepted an appointment with ${accepted.from}`);
-    const timer = setTimeout(() => setNotification(""), 3000);
-    return () => clearTimeout(timer);
-  }
-  else if (rejected) {
-    setNotification(`You rejected an appointment with ${rejected.from}`);
-    const timer = setTimeout(() => setNotification(""), 3000);
-    return () => clearTimeout(timer);
-  }
-}, [incomingRequests]); 
-
-
-
-
-
-  return (
-    <div className="container">
-      <h1>SCAD Office Dashboard</h1>
-      <div className="card">
-        <h2>Welcome to SCAD System</h2>
-        <p>Manage the SCAD system and monitor activities.</p>
-      </div>
-      <div className="card">
-        <h3>Pending Company Applications</h3>
-        <p>Review and approve company registrations.</p>
-        {/* Placeholder for company applications list */}
-      </div>
-      <div className="card">
-        <h3>Internship Reports</h3>
-        <p>Review student internship reports.</p>
-        {/* Placeholder for reports list */}
-      </div>
-      <div className="card">
-        <h3>System Statistics</h3>
-        <p>View system statistics and analytics.</p>
-        {/* Placeholder for statistics */}
-      </div>
-      <div className="card">
-  <h3>Generate Internship Report</h3>
-  <p>Click the button below to generate a summary report based on current stats.</p>
-  <button
-    onClick={() => alert('Report Generated!\n\n- Total Reports: 74\n- Avg Review Time: 1.3 days\n- Top Companies: Google, Amazon\n- Most Popular Courses: CS101, IT204')}
-    className="btn"
-  >
-    Generate Report
-  </button>
-</div>
-<div className="card">
-  <h3>Report Overview (Current Cycle)</h3>
-  <ul>
-    <li>✔ Accepted Reports: 42</li>
-    <li>❌ Rejected Reports: 7</li>
-    <li>⚠️ Flagged Reports: 3</li>
-    <li>⏱ Avg Review Time: 1.3 days</li>
-  </ul>
-</div>
-
-<div className="card">
-  <h3>Top Trends</h3>
-  <ul>
-    <li>🎓 Most Used Courses: CS101, MKT210, ENG303</li>
-    <li>🏢 Top Rated Companies: Google, IBM, Nestlé</li>
-    <li>📈 Most Frequent Companies: Amazon, Vodafone, Microsoft</li>
-  </ul>
-</div>
-
-<div style={{ marginBottom: '20px' }}>
-  {confirmationMessages.map((msg, index) => (
-    <div
-      key={index}
-      style={{
-        backgroundColor: msg.type === 'accepted' ? '#d4edda' : '#f8d7da',
-        color: msg.type === 'accepted' ? '#155724' : '#721c24',
-        border: '1px solid',
-        borderColor: msg.type === 'accepted' ? '#c3e6cb' : '#f5c6cb',
-        padding: '10px',
-        borderRadius: '5px',
-        marginBottom: '10px'
-      }}
-    >
-      {msg.text}
-    </div>
-  ))}
-</div>
-
-
-<div style={{ marginTop: '30px' }}>
-  <h3>Request a Video Call Appointment</h3>
-
-  {!showForm ? (
-    <button onClick={() => setShowForm(true)}>Request Appointment</button>
-  ) : (
-    <div style={{ marginTop: '10px' }}>
-      <input
-        type="datetime-local"
-        value={appointmentDetails.date}
-        onChange={(e) => setAppointmentDetails({ ...appointmentDetails, date: e.target.value })}
-        required
-      />
-      <input
-        type="text"
-        placeholder="Reason"
-        value={appointmentDetails.reason}
-        onChange={(e) => setAppointmentDetails({ ...appointmentDetails, reason: e.target.value })}
-        required
-        style={{ marginLeft: '10px' }}
-      />
-      <button
-        style={{ marginLeft: '10px' }}
-        onClick={() => {
-          if (appointmentDetails.date && appointmentDetails.reason) {
-            setAppointments([...appointments, appointmentDetails]);
-            setAppointmentDetails({ date: '', reason: '' });
-            setShowForm(false);
-            alert('Appointment requested successfully!');
-          } else {
-            alert('Please fill all fields.');
-          }
-        }}
-      >
-        Submit
-      </button>
-    </div>
-  )}
-  {notification && (
-  <div style={{ backgroundColor: '#dff0d8', padding: '10px', marginBottom: '15px', borderRadius: '5px' }}>
-    {notification}
-  </div>
-)}
-
-
-
-</div>
-<div className="appointment-requests">
-  <h3>Appointment Requests from Pro Students</h3>
-  {incomingRequests.length === 0 && <p>No appointment requests.</p>}
-  {incomingRequests.map(req => (
-    <div key={req.id} style={{ border: '1px solid gray', padding: '10px', marginBottom: '10px' }}>
-      <p><strong>From:</strong> {req.from} {isOtherUserOnline ? "🟢 Online" : "⚪ Offline"}</p>
-      <p><strong>Status:</strong> {req.status}</p>
-      {req.status === 'pending' && (
-        <>
-     
-          <button onClick={() => respondToRequest(req.id, 'accepted')}>Accept</button>
-          <button onClick={() => respondToRequest(req.id, 'rejected')} style={{ marginLeft: '10px' }}>Reject</button>
-        </>
-      )}
-         {req.status === 'accepted' && (
-  <button onClick={() => setIncomingCall(req)}>Start Call</button>
-)}
-
-    </div>
-  ))}
-</div>
-
-
-{incomingCall && (
-  <div style={{ backgroundColor: '#f0f8ff', padding: '15px', marginTop: '20px', border: '2px solid #007bff' }}>
-    <h4>📞 Incoming Call</h4>
-    <p>From: {incomingCall.from}</p>
-    <button onClick={() => {
-  setCallActive(true);
-  setIncomingCall(null);
-}}>Accept</button>
-
-    <button onClick={() => {
-      alert('Call rejected.');
-      setIncomingCall(null);
-    }} style={{ marginLeft: '10px' }}>Reject</button>
-  </div>
-)}
-{callActive && (
-  <div style={{ marginTop: '20px', padding: '15px', border: '2px solid green' }}>
-    <h4>🎥 Video Call In Progress</h4>
-    <p>Status: {videoEnabled ? "📹 Video On" : "📵 Video Off"}, {micMuted ? "🔇 Muted" : "🎤 Mic On"}, {screenShared ? "🖥 Sharing Screen" : "🛑 Not Sharing"}</p>
+  // Update current time every minute
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setCurrentTime(new Date());
+    }, 60000);
     
-    <button onClick={() => setVideoEnabled(prev => !prev)}>
-      {videoEnabled ? "Disable Video" : "Enable Video"}
-    </button>
+    return () => clearInterval(timer);
+  }, []);
+  
+  // Function to handle viewing a student profile
+  const handleViewStudentProfile = (studentId) => {
+    setSelectedStudentId(studentId);
+    setActiveView('studentProfile');
+  };
+  
+  // Function to go back to students list
+  const handleBackToStudents = () => {
+    setSelectedStudentId(null);
+    setActiveView('students');
+  };
 
-    <button onClick={() => setMicMuted(prev => !prev)} style={{ marginLeft: '10px' }}>
-      {micMuted ? "Unmute Mic" : "Mute Mic"}
-    </button>
+  // Function to save internship cycle dates
+  const saveCycleDates = () => {
+    // In a real application, this would update the dates in the database
+    console.log(`Setting internship cycle: ${cycleStartDate} to ${cycleEndDate}`);
+    setIsEditingCycle(false);
+  };
+  
+  // Format date for display
+  const formatDate = (dateString) => {
+    const options = { year: 'numeric', month: 'long', day: 'numeric' };
+    return new Date(dateString).toLocaleDateString(undefined, options);
+  };
 
-    <button onClick={() => setScreenShared(prev => !prev)} style={{ marginLeft: '10px' }}>
-      {screenShared ? "Stop Screen Share" : "Share Screen"}
-    </button>
+  // Mock data for statistics cards
+  const statisticsData = [
+    { value: '152', label: 'Active Students' },
+    { value: '43', label: 'Partner Companies' },
+    { value: '87', label: 'Active Internships' },
+    { value: '24', label: 'Pending Reports' }
+  ];
 
-    <button onClick={() => setCallActive(false)} style={{ marginLeft: '10px', backgroundColor: 'red', color: 'white' }}>
-      Leave Call
-    </button>
+  // Mock data for recent activities
+  const recentActivities = [
+    { 
+      type: 'company', 
+      title: 'New company registration: Tech Solutions Inc.', 
+      time: 'Today, 10:25 AM' 
+    },
+    { 
+      type: 'report', 
+      title: 'Student Ahmed Mohamed submitted a new report', 
+      time: 'Today, 09:15 AM' 
+    },
+    { 
+      type: 'company', 
+      title: '5 new internship opportunities posted', 
+      time: 'Yesterday, 04:30 PM' 
+    },
+    { 
+      type: 'approval', 
+      title: 'Faculty member approved 3 internship reports', 
+      time: 'Yesterday, 02:45 PM' 
+    },
+    { 
+      type: 'student', 
+      title: 'PRO student status granted to 2 students', 
+      time: 'May 8, 2025' 
+    }
+  ];
 
-    <button onClick={() => setOtherUserLeft(true)} style={{ marginLeft: '10px' }}>
-      Simulate Other User Leaving
-    </button>
+  // Mock data for pending approvals
+  const pendingApprovals = [
+    { type: 'companyReg', title: 'Company Registrations', count: '3 awaiting approval' },
+    { type: 'reports', title: 'Internship Reports', count: '12 need review' },
+    { type: 'proStatus', title: 'PRO Status Requests', count: '5 students requesting verification' },
+    { type: 'profileUpdates', title: 'Company Profile Updates', count: '2 companies requesting changes' }
+  ];
 
-    {otherUserLeft && (
-      <div style={{ marginTop: '10px', color: 'orange' }}>
-        ⚠️ The other participant has left the call.
-      </div>
-    )}
-  </div>
-)}
-
-<button
-  onClick={() =>
-    setIncomingCall({
-      from: 'Ahmed (Pro Student)',
-      time: new Date().toLocaleTimeString(),
-      status: 'ringing' 
-    })
-  }
->
-  Simulate Incoming Call
-</button>
-
-
-     </div>
+  // Render the appropriate view based on activeView state
+  const renderView = () => {
+    switch (activeView) {
+      case 'students':
+        return <StudentsList onViewProfile={handleViewStudentProfile} />;
+      case 'studentProfile':
+        return <StudentProfile studentId={selectedStudentId} onBack={handleBackToStudents} />;
+      case 'reports':
+        return <ReportsList />;
+      case 'companies':
+        return <CompaniesList />;
+      case 'workshops':
+        return <WorkshopsManagement />;
+      case 'calls':
+        return <VideoCallSystemDemo />;
+      case 'settings':
+        return (
+          <SettingsPanel
+            isEditingCycle={isEditingCycle}
+            cycleStartDate={cycleStartDate}
+            cycleEndDate={cycleEndDate}
+            formatDate={formatDate}
+            onStartDateChange={(value) => setCycleStartDate(value)}
+            onEndDateChange={(value) => setCycleEndDate(value)}
+            onSaveCycle={saveCycleDates}
+            onCancelEdit={() => setIsEditingCycle(false)}
+            onStartEdit={() => setIsEditingCycle(true)}
+            onArchiveData={() => console.log('Archiving old data...')}
+            onGenerateReport={() => console.log('Generating system report...')}
+            onBackupSystem={() => console.log('Backing up system...')}
+          />
+        );
+      case 'dashboard':
+      default:
+        return (
+          <>
+            <WelcomeSection>
+              <WelcomeTitle>Welcome to SCAD Office Dashboard</WelcomeTitle>
+              <WelcomeText>
+                Manage student internships, company partnerships, and monitor the overall internship program from this central dashboard.
+              </WelcomeText>
+            </WelcomeSection>
+            
+            <CycleManagement
+              startDate={cycleStartDate}
+              endDate={cycleEndDate}
+              formatDate={formatDate}
+              onOpenSettings={() => setActiveView('settings')}
+            />
+            
+            <StatisticsCards stats={statisticsData} />
+            
+            <CardGrid columns={2}>
+              <ActivityList 
+                activities={recentActivities}
+                date={currentTime.toLocaleDateString()}
+                onViewAll={() => console.log('Viewing all activities...')}
+              />
+              
+              <ApprovalsList 
+                approvals={pendingApprovals}
+                onProcessAll={() => setActiveView('reports')}
+                onReview={(type) => console.log(`Reviewing ${type}...`)}
+              />
+            </CardGrid>
+          </>
+        );
+    }
+  };
+  
+  return (
+    <StyledPageContainer>
+      <SpaceBackground />
+      <Container>
+        <PageHeader>
+          <GlowingPageTitle>SCAD Office Dashboard</GlowingPageTitle>
+        </PageHeader>
+        
+        <DashboardNav 
+          activeView={activeView} 
+          onChangeView={setActiveView} 
+        />
+        
+        {renderView()}
+      </Container>
+    </StyledPageContainer>
   );
 };
 

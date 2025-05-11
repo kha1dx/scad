@@ -6,20 +6,24 @@
  * import { Button, Card, FormInput } from '../styles/components';
  */
 
-import Button from './Button';
-import Card, { CardHeader, CardBody, CardFooter, CardTitle, CardSubtitle } from './Card';
+// Import all common components
+import * as CommonComponents from './common';
+
+// Import legacy components (will be gradually migrated to common)
+import { Button as LegacyButton, PrimaryButton, SecondaryButton, IconButton as LegacyIconButton } from './Button';
+import LegacyCard, { CardHeader as LegacyCardHeader, CardBody, CardFooter as LegacyCardFooter, CardTitle, CardSubtitle } from './Card';
 import {
-  FormGroup,
-  FormLabel,
-  FormInput,
-  FormSelect,
+  FormGroup as LegacyFormGroup,
+  FormLabel as LegacyFormLabel,
+  FormInput as LegacyFormInput,
+  FormSelect as LegacyFormSelect,
   FormTextarea,
   FormError,
   FormHint,
-  FormCheckboxGroup,
-  FormCheckbox,
-  FormRadioGroup,
-  FormRadio
+  FormCheckboxGroup as LegacyCheckboxGroup,
+  FormCheckbox as LegacyCheckbox,
+  FormRadioGroup as LegacyRadioGroup,
+  FormRadio as LegacyRadio
 } from './Form';
 import { 
   CompanyCard,
@@ -38,14 +42,14 @@ import {
   MatchPercentBadge
 } from './CompanyCard';
 import {
-  ModalOverlay,
-  ModalContent,
-  ModalHeader,
-  ModalTitle,
+  ModalOverlay as LegacyModalOverlay,
+  ModalContent as LegacyModalContent,
+  ModalHeader as LegacyModalHeader,
+  ModalTitle as LegacyModalTitle,
   ModalSection,
   SectionTitle,
-  CloseButton,
-  ModalFooter,
+  CloseButton as LegacyCloseButton,
+  ModalFooter as LegacyModalFooter,
   ActionButtons
 } from './Modal';
 import {
@@ -57,7 +61,7 @@ import {
   NotificationCloseButton
 } from './Notification';
 import {
-  Container,
+  Container as LegacyContainer,
   PageContainer,
   ContentWrapper,
   MainContent,
@@ -78,30 +82,179 @@ import AuthFooter from './AuthFooter';
 import { Badge, CountBadge } from './Badge';
 import { ProgressBar, ProgressText } from './Progress';
 
-export {
-  // Button
-  Button,
+// Extract common components for direct export
+const {
+  // Animations
+  floatAnimation,
+  pulseAnimation,
+  shimmerAnimation,
+  fadeInAnimation,
+  scaleInAnimation,
   
-  // Card
+  // Glassmorphism
+  glassBase,
+  glassMedium,
+  glassDeep,
+  glassPrimary,
+  glassSuccess,
+  glassWarning,
+  glassError,
+  glassHover,
+  
+  // Form components
+  Input,
+  Textarea,
+  Select,
+  Label,
+  FormGroup,
+  CheckboxGroup,
+  Checkbox,
+  RadioGroup,
+  RadioOption,
+  Radio,
+  FormActions,
+  ErrorMessage,
+  disabledStyles,
+  
+  // Button components
+  Button,
+  // eslint-disable-next-line no-unused-vars
+  SecondaryButton: CommonSecondaryButton,
+  SuccessButton,
+  WarningButton,
+  DangerButton,
+  OutlineButton,
+  LinkButton,
+  IconButton,
+  loadingStyles,
+  
+  // Card components
   Card,
+  CardWithHeader,
   CardHeader,
-  CardBody,
   CardFooter,
+  InteractiveCard,
+  CardGrid,
+  StatsCard,
+  EmptyStateCard,
+  
+  // Modal components
+  ModalOverlay,
+  ModalContent,
+  ModalHeader,
+  ModalTitle,
+  CloseButton,
+  ModalBody,
+  ModalFooter
+} = CommonComponents;
+
+// Export all components
+// Create direct compatibility exports for components used elsewhere in the app
+const Container = LegacyContainer;
+const FormLabel = LegacyFormLabel;
+const FormInput = LegacyFormInput;
+const FormSelect = LegacyFormSelect;
+const FormCheckbox = LegacyCheckbox;
+
+export {
+  // Compatibility exports for existing components
+  Container,
+  FormLabel,
+  FormInput, 
+  FormSelect,
+  FormCheckbox,
+  
+  // Animation components
+  floatAnimation,
+  pulseAnimation,
+  shimmerAnimation,
+  fadeInAnimation,
+  scaleInAnimation,
+  
+  // Glassmorphism components
+  glassBase,
+  glassMedium,
+  glassDeep,
+  glassPrimary,
+  glassSuccess,
+  glassWarning,
+  glassError,
+  glassHover,
+  
+  // Form components
+  Input,
+  Textarea,
+  Select,
+  Label,
+  FormGroup,
+  CheckboxGroup,
+  Checkbox,
+  RadioGroup,
+  RadioOption,
+  Radio,
+  FormActions,
+  ErrorMessage,
+  disabledStyles,
+  
+  // Button components
+  Button,
+  SuccessButton,
+  WarningButton,
+  DangerButton,
+  OutlineButton,
+  LinkButton,
+  IconButton,
+  loadingStyles,
+  
+  // Card components
+  Card,
+  CardWithHeader,
+  CardHeader,
+  CardFooter,
+  InteractiveCard,
+  CardGrid,
+  StatsCard,
+  EmptyStateCard,
+  
+  // Modal components
+  ModalOverlay,
+  ModalContent,
+  ModalHeader,
+  ModalTitle,
+  CloseButton,
+  ModalBody,
+  ModalFooter,
+  
+  // Import-then-export compatibility components directly
+  
+  // Legacy components (will be gradually migrated)
+  
+  // Button - Legacy exports for backward compatibility
+  LegacyButton,
+  PrimaryButton,
+  SecondaryButton,
+  LegacyIconButton,
+  
+  // Card - Legacy exports for backward compatibility
+  LegacyCard as CardLegacy,
+  LegacyCardHeader as CardHeaderLegacy,
+  CardBody,
+  LegacyCardFooter as CardFooterLegacy,
   CardTitle,
   CardSubtitle,
   
-  // Form
-  FormGroup,
-  FormLabel,
-  FormInput,
-  FormSelect,
+  // Form - Legacy exports for backward compatibility
+  LegacyFormGroup as FormGroupLegacy,
+  LegacyFormLabel as FormLabelLegacy,
+  LegacyFormInput as FormInputLegacy,
+  LegacyFormSelect as FormSelectLegacy,
   FormTextarea,
   FormError,
   FormHint,
-  FormCheckboxGroup,
-  FormCheckbox,
-  FormRadioGroup,
-  FormRadio,
+  LegacyCheckboxGroup as FormCheckboxGroupLegacy,
+  LegacyCheckbox as FormCheckboxLegacy,
+  LegacyRadioGroup as FormRadioGroupLegacy,
+  LegacyRadio as FormRadioLegacy,
   
   // Company Card
   CompanyCard,
@@ -119,15 +272,15 @@ export {
   CompanyFooter,
   MatchPercentBadge,
   
-  // Modal
-  ModalOverlay,
-  ModalContent,
-  ModalHeader,
-  ModalTitle,
+  // Modal - Legacy exports for backward compatibility
+  LegacyModalOverlay as ModalOverlayLegacy,
+  LegacyModalContent as ModalContentLegacy,
+  LegacyModalHeader as ModalHeaderLegacy,
+  LegacyModalTitle as ModalTitleLegacy,
   ModalSection,
   SectionTitle,
-  CloseButton,
-  ModalFooter,
+  LegacyCloseButton as CloseButtonLegacy,
+  LegacyModalFooter as ModalFooterLegacy,
   ActionButtons,
   
   // Notification
@@ -139,7 +292,7 @@ export {
   NotificationCloseButton,
   
   // Layout
-  Container,
+  LegacyContainer as ContainerLegacy,
   PageContainer,
   ContentWrapper,
   MainContent,

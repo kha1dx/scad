@@ -7,7 +7,6 @@ import {
   Button, 
   StatusBadge, 
   Tag, 
-  TagGroup,
   Divider,
   Section,
   SectionTitle,
@@ -15,13 +14,79 @@ import {
   GridItem,
   Flex
 } from '../../../styles/components';
-import styled from 'styled-components';
+import styled, { keyframes } from 'styled-components';
+
+// Animation keyframes
+const floatAnimation = keyframes`
+  0% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+  100% { transform: translateY(0); }
+`;
+
+const orbitAnimation = keyframes`
+  0% { transform: rotate(0deg) translateX(3px) rotate(0deg); }
+  100% { transform: rotate(360deg) translateX(3px) rotate(-360deg); }
+`;
+
+// Enhanced Container with space background
+const SpaceContainer = styled(Container)`
+  position: relative;
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  background: rgba(15, 23, 42, 0.25);
+  border-radius: 16px;
+  border: 1px solid rgba(99, 102, 241, 0.15);
+  padding: 1.5rem;
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.2);
+  
+  &:before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: -1;
+    opacity: 0.15;
+    background-image: 
+      radial-gradient(2px 2px at 40px 60px, rgba(255, 255, 255, 0.9), rgba(0, 0, 0, 0)),
+      radial-gradient(2px 2px at 100px 150px, rgba(255, 255, 255, 0.9), rgba(0, 0, 0, 0)),
+      radial-gradient(1px 1px at 200px 80px, rgba(255, 255, 255, 0.8), rgba(0, 0, 0, 0)),
+      radial-gradient(2px 2px at 300px 250px, rgba(255, 255, 255, 0.9), rgba(0, 0, 0, 0)),
+      radial-gradient(1px 1px at 400px 100px, rgba(255, 255, 255, 0.8), rgba(0, 0, 0, 0)),
+      radial-gradient(1px 1px at 500px 200px, rgba(255, 255, 255, 0.7), rgba(0, 0, 0, 0)),
+      radial-gradient(1px 1px at 50px 300px, rgba(255, 255, 255, 0.8), rgba(0, 0, 0, 0)),
+      radial-gradient(1px 1px at 250px 350px, rgba(255, 255, 255, 0.7), rgba(0, 0, 0, 0)),
+      radial-gradient(1px 1px at 550px 350px, rgba(255, 255, 255, 0.8), rgba(0, 0, 0, 0));
+  }
+`;
 
 // Styled components specific to this component
 const ProfileHeader = styled.div`
   display: flex;
   align-items: center;
   margin-bottom: 2rem;
+  padding: 1.5rem;
+  background: rgba(15, 23, 42, 0.4);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-radius: 16px;
+  border: 1px solid rgba(99, 102, 241, 0.2);
+  position: relative;
+  
+  &:before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    border-radius: inherit;
+    z-index: -1;
+    background: 
+      radial-gradient(circle at 20% 20%, rgba(99, 102, 241, 0.1) 0%, transparent 50%),
+      radial-gradient(circle at 80% 80%, rgba(124, 58, 237, 0.05) 0%, transparent 50%);
+  }
   
   @media (max-width: 768px) {
     flex-direction: column;
@@ -30,18 +95,35 @@ const ProfileHeader = styled.div`
 `;
 
 const ProfileAvatar = styled.div`
-  width: 100px;
-  height: 100px;
+  width: 120px;
+  height: 120px;
   border-radius: 50%;
-  background-color: ${props => props.theme.colors.primaryLight};
+  background: rgba(15, 23, 42, 0.6);
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 2.5rem;
-  font-weight: ${props => props.theme.typography.fontWeight.bold};
-  color: ${props => props.theme.colors.primary};
+  font-weight: 700;
+  color: #fff;
   margin-right: 2rem;
   overflow: hidden;
+  border: 2px solid rgba(99, 102, 241, 0.4);
+  box-shadow: 0 0 20px rgba(99, 102, 241, 0.4);
+  animation: ${floatAnimation} 5s infinite ease-in-out;
+  position: relative;
+  
+  &:before {
+    content: '';
+    position: absolute;
+    top: -10px;
+    right: -10px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: rgba(99, 102, 241, 0.7);
+    box-shadow: 0 0 15px rgba(99, 102, 241, 0.8);
+    animation: ${orbitAnimation} 8s infinite linear;
+  }
   
   img {
     width: 100%;
@@ -60,17 +142,33 @@ const ProfileInfo = styled.div`
 
 const ProfileName = styled.h2`
   margin: 0;
-  font-size: 1.8rem;
+  font-size: 2rem;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.95);
+  text-shadow: 0 0 10px rgba(99, 102, 241, 0.5);
+  position: relative;
+  
+  &:after {
+    content: '';
+    position: absolute;
+    bottom: -8px;
+    left: 0;
+    width: 60px;
+    height: 3px;
+    background: linear-gradient(90deg, rgba(99, 102, 241, 0.8), rgba(124, 58, 237, 0.8));
+    border-radius: 3px;
+    box-shadow: 0 0 10px rgba(99, 102, 241, 0.5);
+  }
 `;
 
 const ProfileId = styled.p`
-  margin: 0.25rem 0 0.5rem 0;
-  color: ${props => props.theme.colors.textSecondary};
-  font-size: ${props => props.theme.typography.fontSize.md};
+  margin: 1rem 0 0.5rem 0;
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 1rem;
 `;
 
 const ProfileContact = styled.div`
-  margin-top: 0.5rem;
+  margin-top: 1rem;
   display: flex;
   align-items: center;
   gap: 1rem;
@@ -78,10 +176,35 @@ const ProfileContact = styled.div`
 
 const InfoCard = styled(Card)`
   height: 100%;
+  background: rgba(15, 23, 42, 0.5);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(99, 102, 241, 0.2);
+  border-radius: 12px;
+  transition: all 0.3s ease;
+  
+  &:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1), 0 0 15px rgba(99, 102, 241, 0.2);
+  }
 `;
 
 const InfoItem = styled.div`
-  margin-bottom: 1rem;
+  margin-bottom: 1.25rem;
+  position: relative;
+  padding-left: 0.5rem;
+  
+  &:before {
+    content: '';
+    position: absolute;
+    left: -5px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: linear-gradient(to bottom, rgba(99, 102, 241, 0.7), rgba(124, 58, 237, 0.3));
+    border-radius: 2px;
+    opacity: 0.5;
+  }
   
   &:last-child {
     margin-bottom: 0;
@@ -89,73 +212,85 @@ const InfoItem = styled.div`
 `;
 
 const InfoLabel = styled.div`
-  font-size: ${props => props.theme.typography.fontSize.sm};
-  color: ${props => props.theme.colors.textSecondary};
+  font-size: 0.9rem;
+  color: rgba(255, 255, 255, 0.5);
   margin-bottom: 0.25rem;
 `;
 
 const InfoValue = styled.div`
-  font-size: ${props => props.theme.typography.fontSize.md};
-  font-weight: ${props => props.theme.typography.fontWeight.medium};
+  font-size: 1rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.9);
 `;
 
-const BackButton = styled(Button)`
-  margin-bottom: 1rem;
-`;
-
-const CompanyLogo = styled.div`
-  width: 40px;
-  height: 40px;
+const ActionButton = styled(Button)`
+  background: rgba(79, 70, 229, 0.7);
+  color: white;
+  border: 1px solid rgba(99, 102, 241, 0.3);
   border-radius: 8px;
-  overflow: hidden;
-  background-color: ${props => props.theme.colors.primaryLight};
-  margin-right: 0.75rem;
+  padding: 0.6rem 1.2rem;
+  transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
   
-  img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
+  &:hover {
+    background: rgba(79, 70, 229, 0.9);
+    transform: translateY(-2px);
+    box-shadow: 0 0 15px rgba(99, 102, 241, 0.4);
+  }
+  
+  &:active {
+    transform: translateY(0);
   }
 `;
 
-// Modal component for displaying details
-const Modal = styled.div`
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background-color: rgba(0, 0, 0, 0.5);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  z-index: 1100;
-`;
-
-const ModalContent = styled.div`
-  background-color: white;
-  border-radius: 8px;
-  padding: 2rem;
-  max-width: 800px;
-  width: 90%;
-  max-height: 90vh;
-  overflow-y: auto;
-  position: relative;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
-`;
-
-const CloseButton = styled.button`
-  position: absolute;
-  top: 1rem;
-  right: 1rem;
-  background: none;
-  border: none;
-  font-size: 1.5rem;
-  cursor: pointer;
-  color: #666;
+const SpaceTag = styled(Tag)`
+  background: rgba(15, 23, 42, 0.5);
+  color: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(99, 102, 241, 0.3);
+  border-radius: 6px;
+  padding: 0.4rem 0.8rem;
+  transition: all 0.3s ease;
   
   &:hover {
-    color: #333;
+    background: rgba(99, 102, 241, 0.2);
+    transform: translateY(-2px);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+  }
+`;
+
+const TagGroup = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1rem 0;
+`;
+
+const SpaceDivider = styled(Divider)`
+  background: linear-gradient(90deg, 
+    rgba(15, 23, 42, 0), 
+    rgba(99, 102, 241, 0.3) 50%, 
+    rgba(15, 23, 42, 0) 100%
+  );
+  height: 1px;
+  margin: 2rem 0;
+`;
+
+const SectionHeader = styled(SectionTitle)`
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 1.4rem;
+  margin-bottom: 1.5rem;
+  position: relative;
+  display: inline-block;
+  padding-bottom: 0.5rem;
+  
+  &:after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: linear-gradient(90deg, rgba(99, 102, 241, 0.8), rgba(99, 102, 241, 0.1));
+    border-radius: 2px;
   }
 `;
 
@@ -274,10 +409,10 @@ const StudentProfile = ({ studentId, onBack }) => {
   };
 
   return (
-    <Container>
-      <BackButton variant="outline" onClick={onBack}>
+    <SpaceContainer>
+      <ActionButton variant="outline" onClick={onBack}>
         &larr; Back to Students List
-      </BackButton>
+      </ActionButton>
       
       <Card>
         <CardBody>
@@ -310,14 +445,14 @@ const StudentProfile = ({ studentId, onBack }) => {
           
           <TagGroup>
             {student.skills.map((skill, index) => (
-              <Tag key={index} color="primary">{skill}</Tag>
+              <SpaceTag key={index} color="primary">{skill}</SpaceTag>
             ))}
           </TagGroup>
         </CardBody>
       </Card>
       
       <Section>
-        <SectionTitle>Academic Information</SectionTitle>
+        <SectionHeader>Academic Information</SectionHeader>
         <Grid columns={2} mobileColumns={1}>
           <GridItem>
             <InfoCard>
@@ -368,13 +503,13 @@ const StudentProfile = ({ studentId, onBack }) => {
       
       {student.currentInternship && (
         <Section>
-          <SectionTitle>Current Internship</SectionTitle>
+          <SectionHeader>Current Internship</SectionHeader>
           <Card>
             <CardBody>
               <Flex alignItems="center" marginBottom="1rem">
-                <CompanyLogo>
+                <ProfileAvatar style={{ width: '60px', height: '60px' }}>
                   <img src={student.currentInternship.companyLogo} alt={student.currentInternship.company} />
-                </CompanyLogo>
+                </ProfileAvatar>
                 <div>
                   <h3 style={{ margin: '0 0 0.25rem 0' }}>{student.currentInternship.position}</h3>
                   <p style={{ margin: 0, color: '#666' }}>{student.currentInternship.company}</p>
@@ -399,7 +534,7 @@ const StudentProfile = ({ studentId, onBack }) => {
               </Grid>
             </CardBody>
             <CardFooter>
-              <Button variant="primary" onClick={handleViewInternshipDetails}>View Internship Details</Button>
+              <ActionButton variant="primary" onClick={handleViewInternshipDetails}>View Internship Details</ActionButton>
             </CardFooter>
           </Card>
         </Section>
@@ -407,15 +542,15 @@ const StudentProfile = ({ studentId, onBack }) => {
       
       {student.previousInternships && student.previousInternships.length > 0 && (
         <Section>
-          <SectionTitle>Previous Internships</SectionTitle>
+          <SectionHeader>Previous Internships</SectionHeader>
           {student.previousInternships.map((internship, index) => (
             <Card key={index} style={{ marginBottom: '1rem' }}>
               <CardBody>
                 <Flex justifyContent="space-between" alignItems="flex-start">
                   <Flex>
-                    <CompanyLogo>
+                    <ProfileAvatar style={{ width: '40px', height: '40px' }}>
                       <img src={internship.companyLogo} alt={internship.company} />
-                    </CompanyLogo>
+                    </ProfileAvatar>
                     <div>
                       <h3 style={{ margin: '0 0 0.5rem 0' }}>{internship.position}</h3>
                       <p style={{ margin: '0 0 0.5rem 0' }}>{internship.company}</p>
@@ -429,7 +564,7 @@ const StudentProfile = ({ studentId, onBack }) => {
                 </Flex>
               </CardBody>
               <CardFooter>
-                <Button variant="outline" onClick={() => handleViewReport(internship)}>View Report</Button>
+                <ActionButton variant="outline" onClick={() => handleViewReport(internship)}>View Report</ActionButton>
               </CardFooter>
             </Card>
           ))}
@@ -438,14 +573,14 @@ const StudentProfile = ({ studentId, onBack }) => {
     
       {/* Internship Details Modal */}
       {showInternshipDetails && selectedInternship && (
-        <Modal>
-          <ModalContent>
-            <CloseButton onClick={() => setShowInternshipDetails(false)}>&times;</CloseButton>
+        <SpaceContainer>
+          <CardBody>
+            <ActionButton onClick={() => setShowInternshipDetails(false)}>&times;</ActionButton>
             
             <Flex alignItems="center" marginBottom="1.5rem">
-              <CompanyLogo style={{ width: '60px', height: '60px' }}>
+              <ProfileAvatar style={{ width: '60px', height: '60px' }}>
                 <img src={selectedInternship.companyLogo} alt={selectedInternship.company} />
-              </CompanyLogo>
+              </ProfileAvatar>
               <div>
                 <h2 style={{ margin: '0 0 0.25rem 0' }}>{selectedInternship.position}</h2>
                 <p style={{ margin: 0, color: '#666' }}>{selectedInternship.company}</p>
@@ -471,7 +606,7 @@ const StudentProfile = ({ studentId, onBack }) => {
               </GridItem>
             </Grid>
             
-            <Divider margin="1.5rem 0" />
+            <SpaceDivider />
             
             <h3>Supervisor Information</h3>
             <Flex alignItems="center" marginBottom="1rem">
@@ -489,7 +624,7 @@ const StudentProfile = ({ studentId, onBack }) => {
               </div>
             </Flex>
             
-            <Divider margin="1.5rem 0" />
+            <SpaceDivider />
             
             <h3>Internship Description</h3>
             <p>{selectedInternship.description}</p>
@@ -497,7 +632,7 @@ const StudentProfile = ({ studentId, onBack }) => {
             <h3>Technologies Used</h3>
             <TagGroup>
               {selectedInternship.technologies && selectedInternship.technologies.map((tech, index) => (
-                <Tag key={index}>{tech}</Tag>
+                <SpaceTag key={index}>{tech}</SpaceTag>
               ))}
             </TagGroup>
             
@@ -507,24 +642,24 @@ const StudentProfile = ({ studentId, onBack }) => {
                 <li key={index}>{achievement}</li>
               ))}
             </ul>
-          </ModalContent>
-        </Modal>
+          </CardBody>
+        </SpaceContainer>
       )}
 
       {/* Report Details Modal */}
       {showReportDetails && selectedInternship && selectedInternship.report && (
-        <Modal>
-          <ModalContent>
-            <CloseButton onClick={() => setShowReportDetails(false)}>&times;</CloseButton>
+        <SpaceContainer>
+          <CardBody>
+            <ActionButton onClick={() => setShowReportDetails(false)}>&times;</ActionButton>
             
             <h2>{selectedInternship.report.title}</h2>
             <p style={{ color: '#666' }}>Submitted on {new Date(selectedInternship.report.submissionDate).toLocaleDateString()}</p>
             
             <Flex justifyContent="space-between" alignItems="center" marginTop="1rem" marginBottom="1.5rem">
               <Flex alignItems="center">
-                <CompanyLogo>
+                <ProfileAvatar style={{ width: '40px', height: '40px' }}>
                   <img src={selectedInternship.companyLogo} alt={selectedInternship.company} />
-                </CompanyLogo>
+                </ProfileAvatar>
                 <div>
                   <p style={{ margin: 0, fontWeight: 500 }}>{selectedInternship.position}</p>
                   <p style={{ margin: 0, color: '#666', fontSize: '0.9rem' }}>{selectedInternship.company}</p>
@@ -533,7 +668,7 @@ const StudentProfile = ({ studentId, onBack }) => {
               {getStatusBadge(selectedInternship.report.status)}
             </Flex>
             
-            <Divider margin="1.5rem 0" />
+            <SpaceDivider />
             
             <p>{selectedInternship.report.content}</p>
             
@@ -575,10 +710,10 @@ const StudentProfile = ({ studentId, onBack }) => {
               <InfoLabel>Overall Score</InfoLabel>
               <InfoValue style={{ fontSize: '1.2rem', color: '#4CAF50' }}>{selectedInternship.report.evaluation.overall}/100</InfoValue>
             </InfoItem>
-          </ModalContent>
-        </Modal>
+          </CardBody>
+        </SpaceContainer>
       )}
-    </Container>
+    </SpaceContainer>
   );
 };
 

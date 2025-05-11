@@ -122,9 +122,11 @@ export const workshops = [
   }
 ];
 
-export default {
+const studentInternshipsData = {
   suggestedInternships,
   applicationStatus,
   upcomingDeadlines,
   workshops
 };
+
+export default studentInternshipsData;

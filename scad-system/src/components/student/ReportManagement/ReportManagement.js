@@ -4,6 +4,8 @@ import { PageHeader, PageTitle } from '../../../styles/components';
 import CompanyEvaluation from '../CompanyEvaluation/CompanyEvaluation';
 import InternshipReport from '../InternshipReport/InternshipReport';
 import MajorCoursesSelection from '../MajorCoursesSelection/MajorCoursesSelection';
+import AppealForm from './components/AppealForm';
+import ClarificationComments from './components/ClarificationComments';
 import { completedInternshipsData } from '../../../data/mock/internshipReports';
 import { mockMajorCourses } from '../../../data/mock/majorCourses';
 
@@ -15,6 +17,7 @@ const ReportManagement = () => {
   const [showEvaluationForm, setShowEvaluationForm] = useState(false);
   const [showReportForm, setShowReportForm] = useState(false);
   const [showCoursesForm, setShowCoursesForm] = useState(false);
+  const [showAppealForm, setShowAppealForm] = useState(false);
   const [activeTab, setActiveTab] = useState('reports');
 
   // Dummy current user for demonstration
@@ -84,6 +87,19 @@ const ReportManagement = () => {
     }
   };
 
+  const handleShowAppealForm = () => {
+    if (selectedInternship && selectedInternship.report && 
+        (selectedInternship.report.status === 'flagged' || selectedInternship.report.status === 'rejected')) {
+      setShowAppealForm(true);
+    } else {
+      addNotification({
+        title: "Error",
+        message: "You can only appeal flagged or rejected reports.",
+        type: "error",
+      });
+    }
+  };
+
   const handleSaveEvaluation = (evaluation) => {
     setCompletedInternships(internships => 
       internships.map(internship => 
@@ -130,6 +146,45 @@ const ReportManagement = () => {
     
     setSelectedInternship(prev => ({ ...prev, helpfulCourses: courses }));
     setShowCoursesForm(false);
+  };
+
+  const handleSubmitAppeal = (appealMessage) => {
+    if (!appealMessage.trim()) {
+      addNotification({
+        title: "Error",
+        message: "Please provide an appeal message.",
+        type: "error",
+      });
+      return;
+    }
+
+    const updatedReport = {
+      ...selectedInternship.report,
+      appealMessage,
+      appealDate: new Date().toISOString(),
+      status: 'under_appeal'
+    };
+
+    setCompletedInternships(internships => 
+      internships.map(internship => 
+        internship.id === selectedInternship.id
+          ? { ...internship, report: updatedReport }
+          : internship
+      )
+    );
+    
+    setSelectedInternship(prev => ({ 
+      ...prev, 
+      report: updatedReport
+    }));
+    
+    setShowAppealForm(false);
+    
+    addNotification({
+      title: "Appeal Submitted",
+      message: "Your appeal has been submitted successfully and is under review.",
+      type: "success",
+    });
   };
 
   const handleDeleteEvaluation = () => {
@@ -189,6 +244,26 @@ const ReportManagement = () => {
         message: "Your helpful courses selection has been cleared.",
         type: "success",
       });
+    }
+  };
+
+  const getStatusLabel = (status) => {
+    switch(status) {
+      case 'accepted': return 'Accepted';
+      case 'flagged': return 'Flagged';
+      case 'rejected': return 'Rejected';
+      case 'under_appeal': return 'Under Appeal';
+      case 'pending': default: return 'Pending Review';
+    }
+  };
+  
+  const getStatusColor = (status) => {
+    switch(status) {
+      case 'accepted': return 'var(--success-color)';
+      case 'flagged': return 'var(--warning-color)';
+      case 'rejected': return 'var(--danger-color)';
+      case 'under_appeal': return 'var(--info-color)';
+      case 'pending': default: return 'var(--text-secondary)';
     }
   };
 
@@ -272,10 +347,24 @@ const ReportManagement = () => {
                       fontSize: '0.75rem',
                       padding: '0.25rem 0.5rem',
                       borderRadius: '4px',
-                      backgroundColor: internship.report.isFinalized ? 'var(--success-light-color)' : 'var(--warning-light-color)',
-                      color: internship.report.isFinalized ? 'var(--success-color)' : 'var(--warning-color)'
+                      backgroundColor: (() => {
+                        const status = internship.report.status;
+                        if (status === 'accepted') return 'var(--success-light-color)';
+                        if (status === 'flagged') return 'var(--warning-light-color)';
+                        if (status === 'rejected') return 'var(--danger-light-color)';
+                        if (status === 'under_appeal') return 'var(--info-light-color)';
+                        return 'var(--light-color)';
+                      })(),
+                      color: (() => {
+                        const status = internship.report.status;
+                        if (status === 'accepted') return 'var(--success-color)';
+                        if (status === 'flagged') return 'var(--warning-color)';
+                        if (status === 'rejected') return 'var(--danger-color)';
+                        if (status === 'under_appeal') return 'var(--info-color)';
+                        return 'var(--text-secondary)';
+                      })()
                     }}>
-                      {internship.report.isFinalized ? 'Report Submitted' : 'Report Draft'}
+                      {internship.report.isFinalized ? getStatusLabel(internship.report.status) : 'Draft'}
                     </span>
                   )}
                   {internship.evaluation && (
@@ -377,6 +466,15 @@ const ReportManagement = () => {
                   <div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
                       <h3>Internship Report</h3>
+                      {selectedInternship.report && (selectedInternship.report.status === 'flagged' || selectedInternship.report.status === 'rejected') && (
+                        <button 
+                          className="btn-warning"
+                          onClick={handleShowAppealForm}
+                          disabled={selectedInternship.report.status === 'under_appeal'}
+                        >
+                          {selectedInternship.report.status === 'under_appeal' ? 'Appeal Submitted' : 'Appeal Report'}
+                        </button>
+                      )}
                     </div>
 
                     {!selectedInternship.report ? (
@@ -413,9 +511,9 @@ const ReportManagement = () => {
                             <div style={{ 
                               fontSize: '1.25rem',
                               fontWeight: 'bold',
-                              color: selectedInternship.report.status === 'accepted' ? 'var(--success-color)' : 'var(--warning-color)'
+                              color: getStatusColor(selectedInternship.report.status)
                             }}>
-                              {selectedInternship.report.status === 'accepted' ? 'Accepted' : 'Pending Review'}
+                              {getStatusLabel(selectedInternship.report.status)}
                             </div>
                           </div>
                           <div style={{ 
@@ -432,6 +530,39 @@ const ReportManagement = () => {
                           </div>
                         </div>
 
+                        {/* Show clarification comments if the report is flagged or rejected */}
+                        {selectedInternship.report.clarificationComments && 
+                         selectedInternship.report.clarificationComments.length > 0 && 
+                         (selectedInternship.report.status === 'flagged' || 
+                          selectedInternship.report.status === 'rejected' || 
+                          selectedInternship.report.status === 'under_appeal') && (
+                          <ClarificationComments 
+                            comments={selectedInternship.report.clarificationComments} 
+                            status={selectedInternship.report.status}
+                          />
+                        )}
+
+                        {/* Show appeal message if applicable */}
+                        {selectedInternship.report.appealMessage && selectedInternship.report.status === 'under_appeal' && (
+                          <div style={{ 
+                            padding: '1rem',
+                            backgroundColor: 'var(--info-light-color)',
+                            borderRadius: '8px',
+                            marginBottom: '1.5rem',
+                            border: '1px solid var(--info-color)'
+                          }}>
+                            <h4 style={{ marginBottom: '0.5rem', color: 'var(--info-color)' }}>Your Appeal</h4>
+                            <p style={{ marginBottom: '0.5rem' }}>{selectedInternship.report.appealMessage}</p>
+                            <p style={{ 
+                              fontSize: '0.875rem', 
+                              color: 'var(--text-secondary)',
+                              margin: 0 
+                            }}>
+                              Submitted on {new Date(selectedInternship.report.appealDate).toLocaleDateString()}
+                            </p>
+                          </div>
+                        )}
+
                         <div style={{ marginBottom: '1.5rem' }}>
                           <h4>Introduction</h4>
                           <p style={{ whiteSpace: 'pre-line' }}>{selectedInternship.report.introduction}</p>
@@ -445,6 +576,29 @@ const ReportManagement = () => {
                         <div style={{ marginBottom: '1.5rem' }}>
                           <h4>Conclusion</h4>
                           <p>{selectedInternship.report.conclusion}</p>
+                        </div>
+
+                        {/* Action buttons */}
+                        <div style={{ 
+                          display: 'flex', 
+                          gap: '1rem', 
+                          justifyContent: 'flex-end',
+                          marginTop: '2rem' 
+                        }}>
+                          {selectedInternship.report.status !== 'accepted' && (
+                            <button 
+                              className="btn-primary"
+                              onClick={handleShowReportForm}
+                            >
+                              Edit Report
+                            </button>
+                          )}
+                          <button 
+                            className="btn-danger"
+                            onClick={handleDeleteReport}
+                          >
+                            Delete Report
+                          </button>
                         </div>
                       </div>
                     )}
@@ -759,6 +913,38 @@ const ReportManagement = () => {
               onClose={() => setShowCoursesForm(false)}
               onSave={handleSaveCourses}
               selectedCourses={selectedInternship.helpfulCourses || []}
+            />
+          </div>
+        </div>
+      )}
+
+      {showAppealForm && selectedInternship && selectedInternship.report && (
+        <div style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          backgroundColor: 'rgba(0, 0, 0, 0.5)',
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center',
+          zIndex: 1000
+        }}>
+          <div style={{
+            backgroundColor: 'var(--card-bg)',
+            borderRadius: '8px',
+            maxWidth: '600px',
+            width: '90%',
+            maxHeight: '90vh',
+            overflow: 'auto',
+            padding: '2rem',
+            position: 'relative'
+          }}>
+            <AppealForm 
+              report={selectedInternship.report}
+              onClose={() => setShowAppealForm(false)}
+              onSubmit={handleSubmitAppeal}
             />
           </div>
         </div>

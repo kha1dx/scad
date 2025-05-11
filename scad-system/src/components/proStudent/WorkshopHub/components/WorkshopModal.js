@@ -127,20 +127,21 @@ const WorkshopModal = ({
   workshop, 
   onClose, 
   onRegister, 
+  onUnregister,
   onJoin,
-  onViewNotes,
   isRegistered,
-  isCompleted,
-  completedData
+  completedData 
 }) => {
   const [isRegistering, setIsRegistering] = useState(false);
-  const [notes, setNotes] = useState('');
 
   const handleRegister = async () => {
-    if (isRegistered) return;
     setIsRegistering(true);
     await onRegister(workshop);
     setIsRegistering(false);
+  };
+
+  const handleUnregister = () => {
+    onUnregister(workshop);
   };
 
   const handleJoinSession = () => {
@@ -148,21 +149,22 @@ const WorkshopModal = ({
       onJoin(workshop);
     }
   };
+
   const getWorkshopStatus = () => {
-    if (isCompleted && workshop.type !== 'live') return 'completed';
+    if (completedData && workshop.type !== 'live') return 'completed';
     
     const now = new Date();
     const [startTime, endTime] = workshop.time.split(' - ');
     const workshopDate = new Date(`${workshop.date} ${startTime}`);
     const workshopEndDate = new Date(`${workshop.date} ${endTime}`);
-      if (workshop.type === 'live') {
+    if (workshop.type === 'live') {
       return 'in-progress';
     }
     
     if (workshop.type === 'recorded' || workshop.type === 'pre-recorded') {
       return 'recorded';
     }
-      if (now < workshopDate) {
+    if (now < workshopDate) {
       return 'upcoming';
     }
     
@@ -177,7 +179,8 @@ const WorkshopModal = ({
       <ModalContent onClick={e => e.stopPropagation()}>
         <CloseButton onClick={onClose}>&times;</CloseButton>
         
-        <WorkshopTitle>{workshop.title}</WorkshopTitle>        <div style={{ display: 'flex', gap: '8px', marginBottom: '16px' }}>
+        <WorkshopTitle>{workshop.title}</WorkshopTitle>
+        <div style={{ display: 'flex', gap: '8px', marginBottom: '16px' }}>
           <WorkshopStatus status={status}>
             {status === 'in-progress' ? 'In Progress' : 
              status.charAt(0).toUpperCase() + status.slice(1)}
@@ -248,6 +251,12 @@ const WorkshopModal = ({
             </Button>
           )}
           
+          {status === 'upcoming' && isRegistered && (
+            <Button onClick={handleUnregister}>
+              Unregister
+            </Button>
+          )}
+          
           {status === 'live' && isRegistered && (
             <Button primary onClick={handleJoinSession}>
               Join Live Session
@@ -257,12 +266,6 @@ const WorkshopModal = ({
           {status === 'recorded' && workshop.videoUrl && (
             <Button primary onClick={() => onJoin(workshop)}>
               Watch Recording
-            </Button>
-          )}
-          
-          {isRegistered && (
-            <Button onClick={onViewNotes}>
-              View Notes
             </Button>
           )}
           

@@ -59,25 +59,40 @@ const WorkshopHub = () => {
   const [showModal, setShowModal] = useState(false);
   const [showLivePanel, setShowLivePanel] = useState(false);
   const [showPreRecordedPanel, setShowPreRecordedPanel] = useState(false);
+  const [registeredWorkshops, setRegisteredWorkshops] = useState([]);
 
   const filteredWorkshops = diverseWorkshops.filter(workshop => {
+    if (filter === 'registered') {
+      return registeredWorkshops.includes(workshop.id);
+    }
     if (filter === 'all') return true;
     return workshop.type === filter;
   });
+
+  const handleRegister = async (workshop) => {
+    setRegisteredWorkshops(prev => [...prev, workshop.id]);
+  };
+
+  const handleUnregister = (workshop) => {
+    setRegisteredWorkshops(prev => prev.filter(id => id !== workshop.id));
+  };
 
   const handleViewDetails = (workshop) => {
     setSelectedWorkshop(workshop);
     setShowModal(true);
   };
-
   const handleWorkshopAction = (workshop) => {
     if (workshop.type === 'live') {
       setSelectedWorkshop(workshop);
       setShowLivePanel(true);
     } else if (workshop.type === 'upcoming') {
-      // Handle registration
-      setSelectedWorkshop(workshop);
-      setShowModal(true);
+      const isRegistered = registeredWorkshops.includes(workshop.id);
+      if (isRegistered) {
+        handleUnregister(workshop);
+      } else {
+        setSelectedWorkshop(workshop);
+        setShowModal(true);
+      }
     } else if (workshop.type === 'pre-recorded') {
       // Show pre-recorded workshop player
       setSelectedWorkshop(workshop);
@@ -116,15 +131,21 @@ const WorkshopHub = () => {
         >
           Pre-recorded
         </FilterButton>
+        <FilterButton 
+          active={filter === 'registered'} 
+          onClick={() => setFilter('registered')}
+        >
+          Registered
+        </FilterButton>
       </FiltersContainer>
 
-      <WorkshopsGrid>
-        {filteredWorkshops.map(workshop => (
+      <WorkshopsGrid>        {filteredWorkshops.map(workshop => (
           <WorkshopCard
             key={workshop.id}
             workshop={workshop}
             onClick={handleWorkshopAction}
             onViewDetails={handleViewDetails}
+            isRegistered={registeredWorkshops.includes(workshop.id)}
           />
         ))}
       </WorkshopsGrid>
@@ -132,15 +153,13 @@ const WorkshopHub = () => {
       {showModal && selectedWorkshop && (
         <WorkshopModal
           workshop={selectedWorkshop}
+          isRegistered={registeredWorkshops.includes(selectedWorkshop.id)}
           onClose={() => {
             setShowModal(false);
             setSelectedWorkshop(null);
           }}
-          onRegister={async (workshop) => {
-            // In a real app, this would make an API call
-            console.log('Registering for workshop:', workshop.id);
-            return new Promise(resolve => setTimeout(resolve, 1000));
-          }}
+          onRegister={handleRegister}
+          onUnregister={handleUnregister}
           onJoin={(workshop) => {
             setShowModal(false);
             setShowLivePanel(true);

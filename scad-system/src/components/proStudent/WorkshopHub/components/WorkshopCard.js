@@ -28,16 +28,23 @@ const StatusBadge = styled.div`
   position: absolute;
   top: 1rem;
   right: 1rem;
-  padding: 4px 8px;
-  border-radius: 4px;
-  font-size: 0.75rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: 1rem;
+  font-size: 0.875rem;
   font-weight: 500;
-  background: ${({ theme, status }) => 
-    status === 'in-progress' ? '#FF5722CC' :
-    status === 'upcoming' ? theme.warning + 'CC' :
-    status === 'completed' ? theme.textSecondary + 'CC' :
-    theme.primary + 'CC'
-  };
+  background: ${({ theme, status }) => {
+    switch (status) {
+      case 'live':
+      case 'in-progress':
+        return '#2196F3CC';
+      case 'upcoming':
+        return '#FF9800CC';
+      case 'pre-recorded':
+        return '#4CAF50CC';
+      default:
+        return theme.primary + 'CC';
+    }
+  }};
   color: white;
 `;
 
@@ -143,48 +150,48 @@ const WorkshopCard = ({ workshop, onClick, onViewDetails, isRegistered, isComple
     e.stopPropagation();
     onViewDetails(workshop);
   };
+
   const getWorkshopStatus = () => {
-    if (isCompleted && workshop.type !== 'live') return 'completed';
-    if (workshop.type === 'live') return 'in-progress';
+    if (workshop.type === 'live') return 'live';
     if (isRegistered) return 'registered';
     return workshop.type;
   };
 
   const getActionButton = () => {
-    if (isCompleted) {
-      return {
-        show: true,
-        label: 'View Certificate',
-        action: 'certificate'
-      };
-    }
+    const status = getWorkshopStatus();
 
-    const status = getWorkshopStatus();    // Always show Join Now for live workshops
+    // Always show Join Now for live workshops
     if (workshop.type === 'live') {
       return {
         show: true,
         label: 'Join Now',
-        action: 'join',
-        disabled: false
-      };
-    }
-
-    // Handle recorded workshops
-    if (workshop.type === 'pre-recorded') {
-      return {
-        show: true,
-        label: 'Watch Now',
-        action: 'watch'
+        action: 'join'
       };
     }
 
     // Handle upcoming workshops
-    if (status === 'upcoming') {
+    if (workshop.type === 'upcoming') {
+      if (isRegistered) {
+        return {
+          show: true,
+          label: 'Unregister',
+          action: 'unregister'
+        };
+      }
       return {
         show: true,
         label: 'Register',
         action: 'register',
         disabled: workshop.currentAttendees >= workshop.maxAttendees
+      };
+    }
+
+    // Handle pre-recorded workshops
+    if (workshop.type === 'pre-recorded') {
+      return {
+        show: true,
+        label: 'Watch Now',
+        action: 'watch'
       };
     }
 
@@ -197,13 +204,17 @@ const WorkshopCard = ({ workshop, onClick, onViewDetails, isRegistered, isComple
   const actionButton = getActionButton();
 
   return (
-    <Card>      <CardImage>
+    <Card>
+      <CardImage>
         <img 
           src={workshop.thumbnailUrl} 
-          alt={workshop.title} 
-          style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', objectFit: 'cover' }} 
-        />        <StatusBadge status={status}>
-          {status === 'in-progress' ? 'Live' : 
+          alt={workshop.title}
+          style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', objectFit: 'cover' }}
+        />
+        <StatusBadge status={status}>
+          {workshop.type === 'live' ? 'Live' :
+           workshop.type === 'upcoming' ? 'Upcoming' :
+           workshop.type === 'pre-recorded' ? 'Pre-recorded' :
            status.charAt(0).toUpperCase() + status.slice(1)}
         </StatusBadge>
       </CardImage>

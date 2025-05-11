@@ -39,16 +39,10 @@ const ChatHeader = styled.div`
       content: '';
       width: 6px;
       height: 6px;
-      background: currentColor;
+      background: white;
       border-radius: 50%;
       animation: pulse 2s infinite;
     }
-  }
-
-  @keyframes pulse {
-    0% { opacity: 1; }
-    50% { opacity: 0.5; }
-    100% { opacity: 1; }
   }
 `;
 
@@ -73,20 +67,18 @@ const Message = styled.div`
     
     .name {
       font-weight: 500;
-      color: #263238;
+      color: #37474F;
     }
     
     .time {
-      font-size: 0.75rem;
       color: #757575;
+      font-size: 0.75rem;
     }
   }
   
   .content {
     color: #37474F;
-    font-size: 0.875rem;
-    line-height: 1.4;
-    word-break: break-word;
+    line-height: 1.5;
   }
 `;
 
@@ -99,10 +91,10 @@ const InputContainer = styled.div`
 
 const Input = styled.input`
   flex: 1;
-  padding: 0.75rem;
   border: 1px solid #E0E0E0;
   border-radius: 6px;
-  font-size: 0.875rem;
+  padding: 0.75rem;
+  font-family: inherit;
   
   &:focus {
     outline: none;
@@ -135,11 +127,9 @@ const mockMessages = [
   { id: 1, user: 'Alice Chen', content: 'Great session! Looking forward to learning more.', time: '2:30 PM' },
   { id: 2, user: 'Mohammed Ali', content: 'Could you explain the previous slide in more detail?', time: '2:32 PM' },
   { id: 3, user: 'Sarah Johnson', content: 'The practical example really helped clarify things.', time: '2:35 PM' },
-  { id: 4, user: 'David Kim', content: 'Love how interactive this workshop is!', time: '2:36 PM' },
-  { id: 5, user: 'Fatima Hassan', content: 'Does anyone have experience implementing this in a real project?', time: '2:38 PM' }
 ];
 
-const LiveChat = ({ onlineCount = 0 }) => {
+const LiveChat = ({ onlineCount }) => {
   const [messages, setMessages] = useState(mockMessages);
   const [newMessage, setNewMessage] = useState('');
   const messagesEndRef = useRef(null);
@@ -155,14 +145,18 @@ const LiveChat = ({ onlineCount = 0 }) => {
   const handleSend = () => {
     if (!newMessage.trim()) return;
     
-    const message = {
-      id: Date.now(),
-      user: 'You',
-      content: newMessage,
-      time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-    };
-    
-    setMessages([...messages, message]);
+    setMessages([
+      ...messages,
+      {
+        id: messages.length + 1,
+        user: 'You',
+        content: newMessage.trim(),
+        time: new Intl.DateTimeFormat('en-US', {
+          hour: 'numeric',
+          minute: 'numeric',
+        }).format(new Date()),
+      },
+    ]);
     setNewMessage('');
   };
 
@@ -174,8 +168,8 @@ const LiveChat = ({ onlineCount = 0 }) => {
       </ChatHeader>
       
       <MessagesContainer>
-        {messages.map(message => (
-          <Message key={message.id} isOwnMessage={message.user === 'You'}>
+        {messages.map((message) => (
+          <Message key={message.id}>
             <div className="header">
               <span className="name">{message.user}</span>
               <span className="time">{message.time}</span>

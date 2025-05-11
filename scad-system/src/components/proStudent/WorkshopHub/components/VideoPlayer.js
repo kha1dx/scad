@@ -4,8 +4,7 @@ import styled from 'styled-components';
 const VideoContainer = styled.div`
   position: relative;
   width: 100%;
-  aspect-ratio: 16/9;
-  background: #000;
+  background: black;
   border-radius: 8px;
   overflow: hidden;
 `;
@@ -13,7 +12,6 @@ const VideoContainer = styled.div`
 const Video = styled.video`
   width: 100%;
   height: 100%;
-  object-fit: contain;
 `;
 
 const Controls = styled.div`
@@ -21,13 +19,13 @@ const Controls = styled.div`
   bottom: 0;
   left: 0;
   right: 0;
-  background: linear-gradient(transparent, rgba(0, 0, 0, 0.7));
+  background: linear-gradient(to top, rgba(0,0,0,0.7), transparent);
   padding: 1rem;
   display: flex;
   align-items: center;
   gap: 1rem;
   opacity: 0;
-  transition: opacity 0.3s ease;
+  transition: opacity 0.2s;
 
   ${VideoContainer}:hover & {
     opacity: 1;
@@ -43,41 +41,55 @@ const Button = styled.button`
   display: flex;
   align-items: center;
   justify-content: center;
-  opacity: 0.8;
-  transition: opacity 0.2s;
-
-  &:hover {
-    opacity: 1;
-  }
+  width: 32px;
+  height: 32px;
 
   svg {
     width: 24px;
     height: 24px;
+  }
+
+  &:hover {
+    background: rgba(255,255,255,0.1);
+    border-radius: 4px;
   }
 `;
 
 const Progress = styled.input`
   flex: 1;
   height: 4px;
-  -webkit-appearance: none;
-  background: rgba(255, 255, 255, 0.2);
   border-radius: 2px;
+  background: rgba(255,255,255,0.2);
   cursor: pointer;
+  -webkit-appearance: none;
+  transition: height 0.2s;
 
   &::-webkit-slider-thumb {
     -webkit-appearance: none;
     width: 12px;
     height: 12px;
-    background: #2196F3;
+    background: white;
     border-radius: 50%;
     cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  &::-webkit-slider-runnable-track {
+    height: 4px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 2px;
+  }
+
+  &:hover {
+    height: 6px;
   }
 `;
 
-const Time = styled.span`
+const Time = styled.div`
   color: white;
   font-size: 0.875rem;
-  min-width: 5rem;
+  font-variant-numeric: tabular-nums;
+  min-width: 100px;
   text-align: right;
 `;
 
@@ -99,7 +111,7 @@ const LiveIndicator = styled.div`
     content: '';
     width: 8px;
     height: 8px;
-    background: currentColor;
+    background: white;
     border-radius: 50%;
     animation: pulse 2s infinite;
   }
@@ -112,6 +124,7 @@ const LiveIndicator = styled.div`
 `;
 
 const formatTime = (seconds) => {
+  if (!seconds) return '0:00';
   const mins = Math.floor(seconds / 60);
   const secs = Math.floor(seconds % 60);
   return `${mins}:${secs.toString().padStart(2, '0')}`;
@@ -141,22 +154,22 @@ const VideoPlayer = ({ src, isLive, poster, onTimeUpdate }) => {
     }
   };
 
+  const handleStop = () => {
+    videoRef.current.pause();
+    videoRef.current.currentTime = 0;
+    setIsPlaying(false);
+    setCurrentTime(0);
+  };
+
   const handleTimeUpdate = () => {
     setCurrentTime(videoRef.current.currentTime);
     onTimeUpdate?.(videoRef.current.currentTime);
   };
 
   const handleProgress = (e) => {
-    const time = e.target.value;
+    const time = parseFloat(e.target.value);
     videoRef.current.currentTime = time;
     setCurrentTime(time);
-  };
-
-  const handleStop = () => {
-    videoRef.current.pause();
-    videoRef.current.currentTime = 0;
-    setIsPlaying(false);
-    setCurrentTime(0);
   };
 
   return (
@@ -181,17 +194,17 @@ const VideoPlayer = ({ src, isLive, poster, onTimeUpdate }) => {
             </svg>
           )}
         </Button>
+        <Button onClick={handleStop}>
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path d="M6 6h12v12H6z"/>
+          </svg>
+        </Button>
         {!isLive && (
           <>
-            <Button onClick={handleStop}>
-              <svg viewBox="0 0 24 24" fill="currentColor">
-                <path d="M6 6h12v12H6z"/>
-              </svg>
-            </Button>
             <Progress
               type="range"
               min="0"
-              max={duration}
+              max={duration || 0}
               value={currentTime}
               onChange={handleProgress}
             />

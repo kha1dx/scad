@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { PageHeader, Grid, GridItem } from '../../../styles/components';
 import { SpacePageContainer, GlassContainer, GlowingPageTitle } from '../../../styles/components/CompaniesList';
+import { useNotifications } from '../../../contexts/NotificationContext';
+import { scadOfficeReportsData } from '../../../data/mock/scadOffice/reportsData';
 import {
   ReportCardItem,
   ReportDetailModal,
@@ -11,169 +13,10 @@ import {
 } from './components';
 
 const ReportsList = () => {
-  // Dummy data for reports with real images
-  const initialReports = [
-    {
-      id: 'R-2025-001',
-      title: 'Frontend Development Internship Report',
-      studentName: 'Ahmed Mohamed',
-      studentId: 'S-2025-001',
-      studentMajor: 'Computer Science',
-      company: 'Tech Solutions Inc.',
-      companyLogo: 'https://images.unsplash.com/photo-1560179707-f14e90ef3623?ixlib=rb-1.2.1&auto=format&fit=crop&w=300&q=80',
-      studentImage: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-1.2.1&auto=format&fit=crop&w=300&q=80',
-      submissionDate: '2025-04-15',
-      status: 'pending',
-      type: 'internship',
-      supervisor: {
-        name: 'Sarah Johnson',
-        position: 'Senior Frontend Developer',
-        email: 'sarah.j@techsolutions.com',
-        phone: '+20 123 456 7890',
-        image: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?ixlib=rb-1.2.1&auto=format&fit=crop&w=300&q=80'
-      },
-      internshipDates: {
-        startDate: '2025-01-15',
-        endDate: '2025-04-15'
-      },
-      evaluationScore: 85,
-      skills: ['React', 'JavaScript', 'CSS', 'UI/UX Design']
-    },
-    {
-      id: 'R-2025-002',
-      title: 'Data Analysis Project Report',
-      studentName: 'Sara Ahmed',
-      studentId: 'S-2025-002',
-      studentMajor: 'Data Science',
-      company: 'Data Insights Co.',
-      companyLogo: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?ixlib=rb-1.2.1&auto=format&fit=crop&w=300&q=80',
-      studentImage: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?ixlib=rb-1.2.1&auto=format&fit=crop&w=300&q=80',
-      submissionDate: '2025-04-10',
-      status: 'accepted',
-      type: 'internship',
-      supervisor: {
-        name: 'Michael Chen',
-        position: 'Lead Data Scientist',
-        email: 'm.chen@datainsights.com',
-        phone: '+20 123 456 7891',
-        image: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?ixlib=rb-1.2.1&auto=format&fit=crop&w=300&q=80'
-      },
-      internshipDates: {
-        startDate: '2025-01-10',
-        endDate: '2025-04-10'
-      },
-      evaluationScore: 92,
-      skills: ['Python', 'SQL', 'Data Visualization', 'Machine Learning']
-    },
-    {
-      id: 'R-2025-003',
-      title: 'Mobile App Development Experience',
-      studentName: 'Omar Ibrahim',
-      studentId: 'S-2025-003',
-      studentMajor: 'Computer Science',
-      company: 'App Innovators',
-      companyLogo: 'https://images.unsplash.com/photo-1572044162444-ad60f128bdea?ixlib=rb-1.2.1&auto=format&fit=crop&w=300&q=80',
-      studentImage: 'https://images.unsplash.com/photo-1568602471122-7832951cc4c5?ixlib=rb-1.2.1&auto=format&fit=crop&w=300&q=80',
-      submissionDate: '2025-04-05',
-      status: 'flagged',
-      type: 'internship',
-      supervisor: {
-        name: 'Alex Rodriguez',
-        position: 'Mobile Development Manager',
-        email: 'alex@appinnovators.com',
-        phone: '+20 123 456 7892',
-        image: 'https://images.unsplash.com/photo-1566492031773-4f4e44671857?ixlib=rb-1.2.1&auto=format&fit=crop&w=300&q=80'
-      },
-      internshipDates: {
-        startDate: '2025-01-05',
-        endDate: '2025-04-05'
-      },
-      evaluationScore: 75,
-      skills: ['Flutter', 'Dart', 'Firebase', 'Git']
-    },
-    {
-      id: 'R-2025-004',
-      title: 'Marketing Internship Final Report',
-      studentName: 'Nour Mahmoud',
-      studentId: 'S-2025-004',
-      studentMajor: 'Business Administration',
-      company: 'Global Marketing',
-      companyLogo: 'https://images.unsplash.com/photo-1542744173-8e7e53415bb0?ixlib=rb-1.2.1&auto=format&fit=crop&w=300&q=80',
-      studentImage: 'https://images.unsplash.com/photo-1489424731084-a5d8b219a5bb?ixlib=rb-1.2.1&auto=format&fit=crop&w=300&q=80',
-      submissionDate: '2025-04-01',
-      status: 'rejected',
-      type: 'internship',
-      supervisor: {
-        name: 'Emily Watson',
-        position: 'Marketing Director',
-        email: 'emily@globalmarketing.com',
-        phone: '+20 123 456 7893',
-        image: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?ixlib=rb-1.2.1&auto=format&fit=crop&w=300&q=80'
-      },
-      internshipDates: {
-        startDate: '2025-01-01',
-        endDate: '2025-04-01'
-      },
-      evaluationScore: 65,
-      skills: ['Digital Marketing', 'Social Media', 'Content Creation', 'SEO']
-    },
-    {
-      id: 'R-2025-005',
-      title: 'Software Engineering Practices',
-      studentName: 'Youssef Ali',
-      studentId: 'S-2025-005',
-      studentMajor: 'Software Engineering',
-      company: 'Software Solutions',
-      companyLogo: 'https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?ixlib=rb-1.2.1&auto=format&fit=crop&w=300&q=80',
-      studentImage: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?ixlib=rb-1.2.1&auto=format&fit=crop&w=300&q=80',
-      submissionDate: '2025-03-28',
-      status: 'pending',
-      type: 'internship',
-      supervisor: {
-        name: 'David Miller',
-        position: 'CTO',
-        email: 'david@softwaresolutions.com',
-        phone: '+20 123 456 7894',
-        image: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-1.2.1&auto=format&fit=crop&w=300&q=80'
-      },
-      internshipDates: {
-        startDate: '2024-12-28',
-        endDate: '2025-03-28'
-      },
-      evaluationScore: 88,
-      skills: ['Java', 'Spring Boot', 'Microservices', 'DevOps']
-    },
-    {
-      id: 'R-2025-006',
-      title: 'UX/UI Design Internship Report',
-      studentName: 'Mariam Hassan',
-      studentId: 'S-2025-006',
-      studentMajor: 'Design',
-      company: 'Design Studio',
-      companyLogo: 'https://images.unsplash.com/photo-1561070791-2526d30994b5?ixlib=rb-1.2.1&auto=format&fit=crop&w=300&q=80',
-      studentImage: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?ixlib=rb-1.2.1&auto=format&fit=crop&w=300&q=80',
-      submissionDate: '2025-03-25',
-      status: 'accepted',
-      type: 'internship',
-      supervisor: {
-        name: 'Sophia Lee',
-        position: 'Lead UX Designer',
-        email: 'sophia@designstudio.com',
-        phone: '+20 123 456 7895',
-        image: 'https://images.unsplash.com/photo-1487412720507-e7ab37603c6f?ixlib=rb-1.2.1&auto=format&fit=crop&w=300&q=80'
-      },
-      internshipDates: {
-        startDate: '2024-12-25',
-        endDate: '2025-03-25'
-      },
-      evaluationScore: 95,
-      skills: ['Figma', 'Adobe XD', 'Prototyping', 'User Research']
-    }
-  ];
-
   // State for reports data
-  const [reports, setReports] = useState(initialReports);
+  const [reports, setReports] = useState(scadOfficeReportsData);
   const [notification, setNotification] = useState(null);
+  const { addNotification } = useNotifications();
 
   // Get unique majors for filter dropdown
   const uniqueMajors = [...new Set(reports.map(report => report.studentMajor))];
@@ -194,6 +37,13 @@ const ReportsList = () => {
     setTimeout(() => {
       setNotification(null);
     }, 3000);
+    
+    // Also use the global notification system
+    addNotification({
+      title: type.charAt(0).toUpperCase() + type.slice(1),
+      message,
+      type
+    });
   };
 
   // Filter reports based on search query, status filter, and major filter
@@ -224,6 +74,7 @@ const ReportsList = () => {
   const openReportDetails = (report) => {
     setSelectedReport(report);
     setIsModalOpen(true);
+    setFeedbackComment(''); // Reset feedback comment when opening a new report
   };
 
   const closeModal = () => {
@@ -234,10 +85,50 @@ const ReportsList = () => {
 
   // Function to handle report status change
   const handleStatusChange = (status) => {
-    // Update the report status in our state
+    // Check if feedback is provided for flagged or rejected reports
+    if ((status === 'flagged' || status === 'rejected') && !feedbackComment.trim()) {
+      showNotification(`Please provide clarification comments before changing the status to ${status}.`, 'error');
+      return;
+    }
+    
+    // Create the feedback history entry
+    const newFeedback = {
+      id: Date.now(),
+      date: new Date().toISOString(),
+      comment: feedbackComment,
+      status: status,
+      reviewer: "SCAD Office", // In a real application, this would be the current user's name
+    };
+    
+    // Update the report status and feedback in our state
     const updatedReports = reports.map(report => {
       if (report.id === selectedReport.id) {
-        return { ...report, status };
+        // Prepare feedback history - either create a new array or add to existing one
+        const feedbackHistory = report.feedbackHistory 
+          ? [...report.feedbackHistory, newFeedback] 
+          : [newFeedback];
+        
+        // Add clarification comments for flagged or rejected reports
+        const clarificationComments = (status === 'flagged' || status === 'rejected')
+          ? (report.clarificationComments || []).concat({
+              id: Date.now(),
+              author: "SCAD Office Reviewer",
+              authorRole: "Faculty Member",
+              date: new Date().toISOString(),
+              comment: feedbackComment,
+              status: status
+            })
+          : report.clarificationComments;
+        
+        // Return updated report with new status and feedback
+        return { 
+          ...report, 
+          status, 
+          feedbackHistory,
+          clarificationComments,
+          // If the report was under appeal and is now accepted, remove the appeal status
+          ...(status === 'accepted' && report.status === 'under_appeal' ? { appealMessage: null, appealDate: null } : {})
+        };
       }
       return report;
     });
@@ -248,24 +139,48 @@ const ReportsList = () => {
     if (status === 'accepted') {
       showNotification(`Report "${selectedReport.title}" has been accepted.`, 'success');
     } else if (status === 'rejected') {
-      showNotification(`Report "${selectedReport.title}" has been rejected.`, 'error');
+      showNotification(`Report "${selectedReport.title}" has been rejected with clarification comments.`, 'error');
     } else if (status === 'flagged') {
-      showNotification(`Report "${selectedReport.title}" has been flagged for review.`, 'warning');
+      showNotification(`Report "${selectedReport.title}" has been flagged for review with clarification comments.`, 'warning');
     }
     
     // In a real application, this would update the report status in the database
-    console.log(`Changing status of report ${selectedReport.id} to ${status}`);
+    console.log(`Changing status of report ${selectedReport.id} to ${status} with feedback: ${feedbackComment}`);
     
     // Close the modal
     closeModal();
   };
 
-  // Function to submit feedback
+  // Function to submit feedback without changing status
   const submitFeedback = () => {
     if (!feedbackComment.trim()) {
       showNotification('Please enter feedback before submitting.', 'error');
       return;
     }
+    
+    // Create the feedback history entry
+    const newFeedback = {
+      id: Date.now(),
+      date: new Date().toISOString(),
+      comment: feedbackComment,
+      status: selectedReport.status, // Keep the existing status
+      reviewer: "SCAD Office" // In a real application, this would be the current user's name
+    };
+    
+    // Update the report feedback in our state
+    const updatedReports = reports.map(report => {
+      if (report.id === selectedReport.id) {
+        // Prepare feedback history - either create a new array or add to existing one
+        const feedbackHistory = report.feedbackHistory 
+          ? [...report.feedbackHistory, newFeedback] 
+          : [newFeedback];
+        
+        return { ...report, feedbackHistory };
+      }
+      return report;
+    });
+    
+    setReports(updatedReports);
     
     // In a real application, this would save the feedback to the database
     console.log(`Submitting feedback for report ${selectedReport.id}: ${feedbackComment}`);

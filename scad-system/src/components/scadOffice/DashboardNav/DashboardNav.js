@@ -2,7 +2,7 @@ import React from 'react';
 import styled from 'styled-components';
 import { keyframes } from 'styled-components';
 import { Button } from '../../../styles/components';
-import { FaUserGraduate, FaBuilding, FaFileAlt, FaCog, FaChartLine, FaPhone } from 'react-icons/fa';
+import { FaUserGraduate, FaBuilding, FaFileAlt, FaCog, FaChartLine, FaPhone, FaCalendarAlt } from 'react-icons/fa';
 
 // Advanced moving neon glow animations
 const neonPulse = keyframes`
@@ -276,6 +276,12 @@ const DashboardNav = ({ activeView, onChangeView }) => {
         onClick={() => onChangeView('companies')}
       >
         <FaBuilding /> Companies
+      </NavButton>
+      <NavButton 
+        active={activeView === 'workshops'} 
+        onClick={() => onChangeView('workshops')}
+      >
+        <FaCalendarAlt /> Workshops
       </NavButton>
       <NavButton 
         active={activeView === 'calls'} 

@@ -304,16 +304,7 @@ const Header = () => {
                 {/* SCAD Office specific links */}
                 {user.role === 'scadOffice' && (
                   <>
-                    <NavItem>
-                      <NavLink to="/companies" active={isActive('/companies')}>
-                        Companies
-                      </NavLink>
-                    </NavItem>
-                    <NavItem>
-                      <NavLink to="/reports" active={isActive('/reports')}>
-                        Reports
-                      </NavLink>
-                    </NavItem>
+                    
                   </>
                 )}
 

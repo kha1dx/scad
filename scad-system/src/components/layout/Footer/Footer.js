@@ -1,17 +1,19 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import styled, { keyframes } from 'styled-components';
+import styled from 'styled-components';
+import { keyframes } from 'styled-components';
 
-// Animations
+// Subtle star twinkle animation
 const twinkle = keyframes`
   0% { opacity: 0.3; }
   50% { opacity: 0.8; }
   100% { opacity: 0.3; }
 `;
 
+// Subtle floating animation
 const float = keyframes`
   0% { transform: translateY(0px); }
-  50% { transform: translateY(-10px); }
+  50% { transform: translateY(-5px); }
   100% { transform: translateY(0px); }
 `;
 
@@ -171,49 +173,74 @@ const LogoText = styled.div`
     color: rgba(99, 102, 241, 0.95);
     position: relative;
     
-    /* Subtle glowing underline */
-    &:after {
+    &:before {
       content: '';
       position: absolute;
-      bottom: -2px;
-      left: 0;
-      width: 100%;
-      height: 1px;
+      top: 100%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 2px;
       background: linear-gradient(
         to right,
-        rgba(99, 102, 241, 0),
+        transparent,
         rgba(99, 102, 241, 0.8),
-        rgba(99, 102, 241, 0)
+        transparent
       );
+      transition: width 0.3s ease;
+    }
+    
+    &:hover {
+      text-shadow: 0 0 20px rgba(99, 102, 241, 0.6);
+      
+      &:before {
+        width: 100%;
+      }
     }
   }
 `;
 
 const FooterLink = styled(Link)`
-  color: rgba(255, 255, 255, 0.7);
+  color: rgba(255, 255, 255, 0.75);
   text-decoration: none;
-  display: block;
-  margin-bottom: 0.85rem;
+  font-size: 0.95rem;
   transition: all 0.3s ease;
   position: relative;
-  padding-left: 0;
-  font-size: 0.95rem;
-  
+  display: block;
+  padding: 0.4rem 0;
+  margin-bottom: 0.5rem;
+
   &:before {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 0;
+    height: 1px;
+    background: linear-gradient(
+      to right,
+      rgba(99, 102, 241, 0.8),
+      rgba(124, 58, 237, 0.8)
+    );
+    transition: width 0.3s ease;
+  }
+
+  &:after {
     content: '›';
     position: absolute;
-    left: -10px;
+    left: -15px;
+    top: 50%;
+    transform: translateY(-50%);
     opacity: 0;
     transition: all 0.3s ease;
-    color: rgba(99, 102, 241, 0.9);
-    text-shadow: 0 0 8px rgba(99, 102, 241, 0.5);
+    color: rgba(99, 102, 241, 0.95);
   }
-  
+
   &:hover {
-    color: rgba(255, 255, 255, 1);
-    padding-left: 12px;
-    text-shadow: 0 0 8px rgba(99, 102, 241, 0.4);
-    
+    color: rgba(255, 255, 255, 0.95);
+    text-shadow: 0 0 10px rgba(99, 102, 241, 0.4);
+    padding-left: 15px;
+
     &:before {
       opacity: 1;
       left: 0;

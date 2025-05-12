@@ -27,17 +27,17 @@ const AppRoutes = () => {
 
 function App() {
   return (
-    <AuthProvider>
-      <ThemeProvider>
-        <NotificationProvider>
-          <Router>
+    <Router>
+      <AuthProvider>
+        <ThemeProvider>
+          <NotificationProvider>
             <Layout>
               <AppRoutes />
             </Layout>
-          </Router>
-        </NotificationProvider>
-      </ThemeProvider>
-    </AuthProvider>
+          </NotificationProvider>
+        </ThemeProvider>
+      </AuthProvider>
+    </Router>
   );
   
 }

@@ -20,6 +20,7 @@ import { CardGrid } from '../../../styles/components/ModernCard';
 import styled, { keyframes } from 'styled-components';
 import VideoCallSystemDemo from '../../../components/scadOffice/VideoCallSystem/VideoCallSystemDemo';
 
+
 // Space-themed styled components with explicit animation definitions
 const titleGlow = keyframes`
   0% { text-shadow: 0 0 10px rgba(99, 102, 241, 0.5), 0 0 20px rgba(99, 102, 241, 0.3); }
@@ -34,10 +35,10 @@ const floatAnimation = keyframes`
 `;
 
 const StyledPageContainer = styled(PageContainer)`
-  background: transparent;
-  min-height: 100vh;
   position: relative;
   overflow: hidden;
+  min-height: unset;
+  padding: 2rem 0;
 `;
 
 const GlowingPageTitle = styled(PageTitle)`
@@ -335,16 +336,17 @@ const ScadOfficeDashboard = () => {
         <PageHeader>
           <GlowingPageTitle>SCAD Office Dashboard</GlowingPageTitle>
         </PageHeader>
-        
-        <DashboardNav 
-          activeView={activeView} 
-          onChangeView={setActiveView} 
+
+        <DashboardNav
+          activeView={activeView}
+          onChangeView={setActiveView}
         />
-        
+
         {renderView()}
       </Container>
     </StyledPageContainer>
   );
+  
 };
 
 export default ScadOfficeDashboard;

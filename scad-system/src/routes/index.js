@@ -17,6 +17,7 @@ import WorkshopHub from '../pages/WorkshopHub/WorkshopHub';
 import AssessmentCenter from '../pages/AssessmentCenter/AssessmentCenter';
 import Certificates from '../pages/Certificates/Certificates';
 import Reports from '../pages/Reports';
+import FacultyEvaluations from '../pages/FacultyEvaluations';
 import { useAuth } from '../contexts/AuthContext';
 
 // A wrapper component to protect routes requiring authentication
@@ -101,6 +102,12 @@ export const appRoutes = [
     element: <Reports />,
     protected: true,
     requiredRoles: ['student', 'proStudent']
+  },
+  {
+    path: '/evaluations',
+    element: <FacultyEvaluations />,
+    protected: true,
+    requiredRoles: ['faculty']
   },
   {
     path: '/suggested-companies',

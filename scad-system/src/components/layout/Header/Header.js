@@ -156,6 +156,7 @@ const NavItem = styled.li`
   align-items: center;
 `;
 
+// eslint-disable-next-line no-unused-vars
 const GlowDot = styled.span`
   display: inline-block;
   width: 8px;
@@ -171,21 +172,18 @@ const GlowDot = styled.span`
 const NotificationBell = () => {
   return (
     <div style={{ position: 'relative', cursor: 'pointer' }}>
-      <FaBell color="#7EB6FF" size={20} />
+      <FaBell size={18} color="rgba(255, 255, 255, 0.8)" />
       <span style={{
         position: 'absolute',
-        top: '-5px',
-        right: '-5px',
-        background: 'red',
-        color: 'white',
+        top: -5,
+        right: -5,
+        width: 12,
+        height: 12,
         borderRadius: '50%',
-        width: '15px',
-        height: '15px',
-        fontSize: '10px',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center'
-      }}>3</span>
+        background: 'linear-gradient(135deg, #FF6B6B, #FF4757)',
+        border: '2px solid rgba(13, 18, 30, 0.7)',
+        boxShadow: '0 0 8px rgba(255, 107, 107, 0.7)'
+      }}></span>
     </div>
   );
 };
@@ -194,46 +192,41 @@ const Header = () => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+  
   const isActive = (path) => location.pathname === path;
-
+  
   const handleLogout = () => {
     logout();
-    setTimeout(() => {
-      navigate('/login');
-    }, 10);
+    navigate('/login');
   };
-
+  
   return (
     <HeaderContainer>
       <HeaderContent>
-        <Logo to="/">
-          <LogoImage>IC</LogoImage>
-          <span>Inter<strong>Connect</strong></span>
+        <Logo to={user ? "/dashboard" : "/"}>
+          <LogoImage>S</LogoImage>
+          <span>SCAD</span>
         </Logo>
-
+        
         <nav>
-          <ul style={{
-            display: 'flex',
-            listStyle: 'none',
-            margin: 0,
-            padding: 0,
-            gap: '1.5rem',
-            alignItems: 'center'
+          <ul style={{ 
+            display: 'flex', 
+            listStyle: 'none', 
+            margin: 0, 
+            padding: 0, 
+            gap: '0.5rem' 
           }}>
             {user ? (
               <>
                 <NavItem>
                   <NavLink to="/dashboard" active={isActive('/dashboard')}>
-                    <GlowDot />Dashboard
+                    Dashboard
                   </NavLink>
                 </NavItem>
-
                 
-
-                {/* Student & Pro Student specific links */}
-                {(user.role === 'student' || user.role === 'proStudent') && (
+                {/* Student specific links */}
+                {user.role === 'student' && (
                   <>
-                
                     <NavItem>
                       <NavLink to="/my-applications" active={isActive('/my-applications')}>
                         My Applications
@@ -241,12 +234,12 @@ const Header = () => {
                     </NavItem>
                     <NavItem>
                       <NavLink to="/profile" active={isActive('/profile')}>
-                        My Profile
+                        Profile
                       </NavLink>
                     </NavItem>
                     <NavItem>
                       <NavLink to="/reports" active={isActive('/reports')}>
-                        Reports & Evaluations
+                        Reports
                       </NavLink>
                     </NavItem>
                     <NavItem>
@@ -327,9 +320,18 @@ const Header = () => {
 
                 {/* Faculty specific links */}
                 {user.role === 'faculty' && (
-                  <NavItem>
-                   
-                  </NavItem>
+                  <>
+                    <NavItem>
+                      <NavLink to="/evaluations" active={isActive('/evaluations')}>
+                        Reports & Evaluations
+                      </NavLink>
+                    </NavItem>
+                    <NavItem>
+                      <NavLink to="/internships" active={isActive('/internships')}>
+                        Internships
+                      </NavLink>
+                    </NavItem>
+                  </>                  
                 )}
 
                 <NavItem>

@@ -3,96 +3,43 @@ import { PageHeader, Grid, GridItem } from '../../../styles/components';
 import { SpacePageContainer, GlassContainer, GlowingPageTitle } from '../../../styles/components/CompaniesList';
 import { useNotifications } from '../../../contexts/NotificationContext';
 import { scadOfficeReportsData } from '../../../data/mock/scadOffice/reportsData';
-import styled from 'styled-components';
 
 // Reuse the components from the ReportsList
 import {
   ReportCardItem,
-  ReportDetailModal,
   EmptyStateComponent,
   SearchFilters,
   PaginationControls,
   NotificationComponent
 } from '../../../components/scadOffice/ReportsList/components';
+import FacultyReportDetailModal from './components/FacultyReportDetailModal';
 
-// Faculty-specific styling
-const FacultyActions = styled.div`
-  display: flex;
-  gap: 1rem;
-  margin-top: 1.5rem;
-`;
-
-const ActionButton = styled.button`
-  padding: 0.6rem 1.2rem;
-  border-radius: 8px;
-  border: none;
-  color: white;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  
-  &:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
-  }
-  
-  &.accept {
-    background: linear-gradient(135deg, #4ade80 0%, #22c55e 100%);
-    &:hover {
-      background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
-    }
-  }
-  
-  &.flag {
-    background: linear-gradient(135deg, #facc15 0%, #eab308 100%);
-    &:hover {
-      background: linear-gradient(135deg, #eab308 0%, #ca8a04 100%);
-    }
-  }
-  
-  &.reject {
-    background: linear-gradient(135deg, #f87171 0%, #ef4444 100%);
-    &:hover {
-      background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
-    }
-  }
-`;
-
-const ReportNotes = styled.textarea`
-  width: 100%;
-  padding: 1rem;
-  border-radius: 8px;
-  background: rgba(15, 23, 42, 0.4);
-  border: 1px solid rgba(99, 102, 241, 0.3);
-  color: rgba(255, 255, 255, 0.9);
-  margin-bottom: 1rem;
-  min-height: 120px;
-  resize: vertical;
-  
-  &:focus {
-    outline: none;
-    border-color: rgba(99, 102, 241, 0.6);
-    box-shadow: 0 0 15px rgba(99, 102, 241, 0.3);
-  }
-  
-  &::placeholder {
-    color: rgba(255, 255, 255, 0.6);
-  }
-`;
-
-const NoteLabel = styled.label`
-  display: block;
-  margin-bottom: 0.5rem;
-  color: rgba(255, 255, 255, 0.9);
-  font-weight: 500;
-`;
+// Note: We've removed the unused styled components that were previously here.
+// These components were used in the renderFacultyModalContent function
+// but are no longer needed since we're using the FacultyReportDetailModal component
 
 const FacultyReportsList = () => {
   // State for reports data
-  const [reports, setReports] = useState(scadOfficeReportsData);
+  const [reports, setReports] = useState(() => {
+    // Enhance the mock data with additional fields needed for faculty view
+    return scadOfficeReportsData.map(report => ({
+      ...report,
+      studentId: report.studentId || `STU-${Math.floor(Math.random() * 10000)}`,
+      studentGPA: report.studentGPA || (Math.random() * 1.5 + 2.5).toFixed(2),
+      supervisor: report.supervisor || 'Dr. ' + ['Ahmed', 'Sarah', 'Mohamed', 'Layla', 'Omar'][Math.floor(Math.random() * 5)] + ' ' + ['Hassan', 'Ibrahim', 'Ali', 'Mahmoud', 'Nour'][Math.floor(Math.random() * 5)],
+      internshipStartDate: report.internshipStartDate || new Date(2025, 0, Math.floor(Math.random() * 30) + 1).toISOString(),
+      internshipEndDate: report.internshipEndDate || new Date(2025, 5, Math.floor(Math.random() * 30) + 1).toISOString(),
+      evaluation: report.evaluation || {
+        technical: Math.floor(Math.random() * 30) + 70,
+        communication: Math.floor(Math.random() * 30) + 70,
+        problemSolving: Math.floor(Math.random() * 30) + 70,
+        teamwork: Math.floor(Math.random() * 30) + 70,
+        overall: Math.floor(Math.random() * 30) + 70,
+        strengths: 'Strong analytical skills and quick learner.',
+        improvements: 'Could improve on time management and documentation.',
+      }
+    }));
+  });
   const [notification, setNotification] = useState(null);
   const { addNotification } = useNotifications();
 
@@ -269,45 +216,8 @@ const FacultyReportsList = () => {
     closeModal();
   };
 
-  // Custom modal content for faculty
-  const renderFacultyModalContent = () => {
-    if (!selectedReport) return null;
-    
-    return (
-      <>
-        <NoteLabel htmlFor="feedbackComment">Faculty Notes & Feedback</NoteLabel>
-        <ReportNotes
-          id="feedbackComment"
-          placeholder="Enter your feedback, clarifications, or review notes here..."
-          value={feedbackComment}
-          onChange={(e) => setFeedbackComment(e.target.value)}
-        />
-        
-        <FacultyActions>
-          <ActionButton 
-            className="accept"
-            onClick={() => handleStatusChange('accepted')}
-          >
-            Accept Report
-          </ActionButton>
-          
-          <ActionButton 
-            className="flag"
-            onClick={() => handleStatusChange('flagged')}
-          >
-            Flag for Review
-          </ActionButton>
-          
-          <ActionButton 
-            className="reject"
-            onClick={() => handleStatusChange('rejected')}
-          >
-            Reject Report
-          </ActionButton>
-        </FacultyActions>
-      </>
-    );
-  };
+  // Note: We previously had a renderFacultyModalContent function here,
+  // but it's no longer needed since we're using the FacultyReportDetailModal component
 
   return (
     <SpacePageContainer>
@@ -353,16 +263,13 @@ const FacultyReportsList = () => {
       </GlassContainer>
       
       {isModalOpen && selectedReport && (
-        <ReportDetailModal 
+        <FacultyReportDetailModal 
           report={selectedReport}
           onClose={closeModal}
           onStatusChange={handleStatusChange}
           feedbackComment={feedbackComment}
           setFeedbackComment={setFeedbackComment}
           onSubmitFeedback={submitFeedback}
-          renderCustomContent={renderFacultyModalContent}
-          // This flag indicates we're in faculty view to the modal
-          isFacultyView={true}
         />
       )}
       

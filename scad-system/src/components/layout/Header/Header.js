@@ -205,15 +205,12 @@ const Header = () => {
                   </NavLink>
                 </NavItem>
 
-                <NavItem>
-                  <NavLink to="/internships" active={isActive('/internships')}>
-                    Internships
-                  </NavLink>
-                </NavItem>
+                
 
                 {/* Student & Pro Student specific links */}
                 {(user.role === 'student' || user.role === 'proStudent') && (
                   <>
+                
                     <NavItem>
                       <NavLink to="/my-applications" active={isActive('/my-applications')}>
                         My Applications
@@ -239,6 +236,11 @@ const Header = () => {
                         Majors
                       </NavLink>
                     </NavItem>
+                    <NavItem>
+                  <NavLink to="/internships" active={isActive('/internships')}>
+                    Internships
+                  </NavLink>
+                </NavItem>
                   </>
                 )}
 
@@ -255,6 +257,11 @@ const Header = () => {
                         Online Assessments
                       </NavLink>
                     </NavItem>
+                    <NavItem>
+                  <NavLink to="/internships" active={isActive('/internships')}>
+                    Internships
+                  </NavLink>
+                </NavItem>
                   </>
                 )}                  
                 
@@ -271,6 +278,11 @@ const Header = () => {
                         Applications
                       </NavLink>
                     </NavItem>
+                    <NavItem>
+                  <NavLink to="/internships" active={isActive('/internships')}>
+                    Internships
+                  </NavLink>
+                </NavItem>
                   </>
                 )}
                 
@@ -284,25 +296,19 @@ const Header = () => {
                 {/* SCAD Office specific links */}
                 {user.role === 'scadOffice' && (
                   <>
-                    <NavItem>
-                      <NavLink to="/companies" active={isActive('/companies')}>
-                        Companies
-                      </NavLink>
-                    </NavItem>
-                    <NavItem>
-                      <NavLink to="/reports" active={isActive('/reports')}>
-                        Reports
-                      </NavLink>
-                    </NavItem>
+                  <NavItem>
+                  <NavLink to="/internships" active={isActive('/internships')}>
+                    Internships
+                  </NavLink>
+                </NavItem>
+                    
                   </>
                 )}
 
                 {/* Faculty specific links */}
                 {user.role === 'faculty' && (
                   <NavItem>
-                    <NavLink to="/student-reports" active={isActive('/student-reports')}>
-                      Student Reports
-                    </NavLink>
+                   
                   </NavItem>
                 )}
 

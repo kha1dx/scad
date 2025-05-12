@@ -1,6 +1,6 @@
 import React from 'react';
 import Header from '../Header/Header';
-import Footer from '../Footer/Footer';
+import Footer from '../../../components/layout/Footer/Footer';
 import AnimatedBackground from '../AnimatedBackground/AnimatedBackground';
 import { useAuth } from '../../../contexts/AuthContext';
 import { useLocation } from 'react-router-dom';

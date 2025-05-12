@@ -128,12 +128,7 @@ const Tab = styled.button`
 
 const FacultyStatistics = () => {
   const [activeTab, setActiveTab] = useState('department');
-  const [charts, setCharts] = useState({
-    internshipTypeChart: null,
-    reportStatusChart: null,
-    studentPerformanceChart: null,
-    industryDistributionChart: null
-  });
+  const chartsRef = React.useRef({});
   
   // Mock statistics data
   const stats = {
@@ -143,39 +138,53 @@ const FacultyStatistics = () => {
     acceptedReports: 43
   };
   
-  // Initialize and update charts
-  useEffect(() => {
-    // Cleanup previous charts to prevent memory leaks
-    Object.values(charts).forEach(chart => {
-      if (chart) chart.destroy();
-    });
-    
-    // Create new charts only if the DOM elements exist
-    const newCharts = {};
-    
-    // Helper function to safely create a chart
-    const createChart = (elementId, config) => {
+  // Helper function to safely create a chart
+  const createChart = (elementId, config) => {
+    // Wait for next frame to ensure DOM is ready
+    setTimeout(() => {
       const element = document.getElementById(elementId);
-      if (!element) return null;
+      if (!element) {
+        console.warn(`Element with id ${elementId} not found`);
+        return;
+      }
       
       try {
         // Check if there's already a chart instance attached to this canvas
-        const existingChart = Chart.getChart(element);
-        if (existingChart) {
-          existingChart.destroy();
+        if (Chart.getChart(element)) {
+          Chart.getChart(element).destroy();
         }
         
-        return new Chart(element, config);
+        // Create new chart and store in ref
+        chartsRef.current[elementId] = new Chart(element, config);
       } catch (error) {
         console.error(`Error creating chart for ${elementId}:`, error);
-        return null;
       }
-    };
+    }, 0);
+  };
+  
+  // Cleanup function to destroy charts
+  const cleanupCharts = () => {
+    Object.values(chartsRef.current).forEach(chart => {
+      if (chart && typeof chart.destroy === 'function') {
+        try {
+          chart.destroy();
+        } catch (error) {
+          console.error('Error destroying chart:', error);
+        }
+      }
+    });
+    chartsRef.current = {};
+  };
+  
+  // Initialize charts when component mounts or tab changes
+  useEffect(() => {
+    // Clean up any existing charts first
+    cleanupCharts();
     
-    // Only create charts for the active tab
+    // Initialize charts based on active tab
     if (activeTab === 'department') {
       // Internship Type Chart
-      newCharts.internshipTypeChart = createChart('internshipTypeChart', {
+      createChart('internshipTypeChart', {
         type: 'doughnut',
         data: {
           labels: ['Paid', 'Unpaid', 'Scholarship-based'],
@@ -209,7 +218,7 @@ const FacultyStatistics = () => {
       });
       
       // Report Status Chart
-      newCharts.reportStatusChart = createChart('reportStatusChart', {
+      createChart('reportStatusChart', {
         type: 'bar',
         data: {
           labels: ['Submitted', 'Reviewed', 'Accepted', 'Rejected', 'Needs Revision'],
@@ -254,7 +263,7 @@ const FacultyStatistics = () => {
       });
     } else if (activeTab === 'performance') {
       // Student Performance Chart
-      newCharts.studentPerformanceChart = createChart('studentPerformanceChart', {
+      createChart('studentPerformanceChart', {
         type: 'line',
         data: {
           labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
@@ -309,7 +318,7 @@ const FacultyStatistics = () => {
       });
       
       // Industry Distribution Chart
-      newCharts.industryDistributionChart = createChart('industryDistributionChart', {
+      createChart('industryDistributionChart', {
         type: 'pie',
         data: {
           labels: ['Technology', 'Finance', 'Healthcare', 'Education', 'Manufacturing', 'Other'],
@@ -341,19 +350,9 @@ const FacultyStatistics = () => {
       });
     }
     
-    // Update charts state
-    setCharts(prevCharts => ({
-      ...prevCharts,
-      ...newCharts
-    }));
-    
-    // Cleanup function
-    return () => {
-      Object.values(newCharts).forEach(chart => {
-        if (chart) chart.destroy();
-      });
-    };
-  }, [activeTab, charts]);
+    // Cleanup when component unmounts or tab changes
+    return cleanupCharts;
+  }, [activeTab]);
 
   
   // Render different tabs

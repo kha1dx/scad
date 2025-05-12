@@ -27,7 +27,7 @@ const ApplicationsManagement = () => {
   const [statusFilter, setStatusFilter] = useState("");
   const [jobFilter, setJobFilter] = useState("");
   const [selectedApplication, setSelectedApplication] = useState(null);
-  const { notifyNewApplication, notifyApplicationStatusChange } = useCompanyNotifications();
+  const { notifyApplicationStatusChange } = useCompanyNotifications();
 
   // Define unique job titles for filter
   const jobTitles = [...new Set(applications.map(app => app.jobTitle))];
@@ -57,29 +57,6 @@ const ApplicationsManagement = () => {
     
     setFilteredApplications(filtered);
   }, [applications, searchTerm, statusFilter, jobFilter]);
-
-  // Simulate receiving a new application (this would normally come from API)
-  const simulateNewApplication = () => {
-    const newApplication = {
-      id: `APP-${new Date().getFullYear()}-${Math.floor(Math.random() * 1000).toString().padStart(3, '0')}`,
-      jobTitle: "Frontend Developer Intern",
-      studentName: "Alex Brown",
-      studentEmail: "alex.brown@example.com",
-      studentPhone: "555-111-2222",
-      studentMajor: "Information Technology",
-      studentGPA: 3.6,
-      appliedDate: new Date().toISOString().split('T')[0],
-      status: "pending",
-      resumeUrl: "#",
-      coverLetterUrl: "#",
-      companyLogo: "https://images.unsplash.com/photo-1560179707-f14e90ef3623?ixlib=rb-1.2.1&auto=format&fit=crop&w=300&q=80"
-    };
-    
-    setApplications(prev => [newApplication, ...prev]);
-    
-    // Notify the company of the new application (both email and in-app notification)
-    notifyNewApplication(newApplication);
-  };
 
   // Handle status changes
   const handleStatusChange = (appId, newStatus) => {
@@ -150,9 +127,6 @@ const ApplicationsManagement = () => {
         <PageHeader>
           <PageTitle>Applications Management</PageTitle>
         </PageHeader>
-        <button onClick={simulateNewApplication} style={{ padding: '0.5rem 1rem' }}>
-          Simulate New Application
-        </button>
       </div>
       
       {/* Filters */}

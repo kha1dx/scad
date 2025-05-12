@@ -32,9 +32,9 @@ const theme = {
     error: '#F44336', // Red
     errorLight: '#FFEBEE',
     errorDark: '#D32F2F',
-    
-    // UI colors
+      // UI colors
     background: '#F9FAFC',
+    backgroundLight: '#F5F7FA',
     backgroundPattern: 'linear-gradient(135deg, #F9FAFC 25%, #F5F7FA 25%, #F5F7FA 50%, #F9FAFC 50%, #F9FAFC 75%, #F5F7FA 75%, #F5F7FA 100%)',
     backgroundSize: '40px 40px',
     surface: '#FFFFFF',

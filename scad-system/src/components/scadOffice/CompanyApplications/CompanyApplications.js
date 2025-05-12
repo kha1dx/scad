@@ -1,79 +1,31 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { companyApplicationsData } from '../../../data/mock/companyApplications';
 
 // Mock data for company applications
-const mockCompanies = [
-  {
-    id: 1,
-    name: 'Tech Solutions Inc.',
-    industry: 'Technology',
-    size: 'medium',
-    email: 'hr@techsolutions.com',
-    logo: 'https://via.placeholder.com/100',
-    status: 'pending',
-    documents: ['tax_doc.pdf', 'business_license.pdf'],
-    applicationDate: '2025-04-15'
-  },
-  {
-    id: 2,
-    name: 'Financial Experts Corp',
-    industry: 'Finance',
-    size: 'large',
-    email: 'careers@financialexperts.com',
-    logo: 'https://via.placeholder.com/100',
-    status: 'pending',
-    documents: ['tax_doc.pdf', 'business_registration.pdf'],
-    applicationDate: '2025-04-18'
-  },
-  {
-    id: 3,
-    name: 'Green Health',
-    industry: 'Healthcare',
-    size: 'small',
-    email: 'jobs@greenhealth.org',
-    logo: 'https://via.placeholder.com/100',
-    status: 'pending',
-    documents: ['tax_doc.pdf', 'medical_license.pdf'],
-    applicationDate: '2025-04-20'
-  },
-  {
-    id: 4,
-    name: 'Global Education',
-    industry: 'Education',
-    size: 'small',
-    email: 'careers@globaledu.org',
-    logo: 'https://via.placeholder.com/100',
-    status: 'pending',
-    documents: ['tax_doc.pdf', 'education_certification.pdf'],
-    applicationDate: '2025-04-22'
-  },
-  {
-    id: 5,
-    name: 'Manufacturing Pro',
-    industry: 'Manufacturing',
-    size: 'corporate',
-    email: 'recruiting@manufacturingpro.com',
-    logo: 'https://via.placeholder.com/100',
-    status: 'pending',
-    documents: ['tax_doc.pdf', 'safety_certification.pdf'],
-    applicationDate: '2025-04-25'
-  }
-];
 
 const CompanyApplications = () => {
-  const [companies, setCompanies] = useState(mockCompanies);
-  const [searchTerm, setSearchTerm] = useState('');
-  const [industryFilter, setIndustryFilter] = useState('');
+  const [applications, setApplications] = useState([]);
+  const [filters, setFilters] = useState({
+    status: 'all',
+    industry: 'all',
+    searchTerm: ''
+  });
   const [selectedCompany, setSelectedCompany] = useState(null);
+
+  useEffect(() => {
+    // In a real application, this would be an API call
+    setApplications(companyApplicationsData);
+  }, []);
 
   // Handle search
   const handleSearch = (e) => {
-    setSearchTerm(e.target.value);
+    setFilters({ ...filters, searchTerm: e.target.value });
   };
 
   // Filter companies based on search and industry filter
-  const filteredCompanies = companies.filter(company => {
-    const matchesSearch = company.name.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesIndustry = industryFilter === '' || company.industry === industryFilter;
+  const filteredCompanies = applications.filter(company => {
+    const matchesSearch = company.name.toLowerCase().includes(filters.searchTerm.toLowerCase());
+    const matchesIndustry = filters.industry === 'all' || company.industry === filters.industry;
     return matchesSearch && matchesIndustry;
   });
 
@@ -89,8 +41,8 @@ const CompanyApplications = () => {
 
   // Handle approve/reject company application
   const handleApplicationDecision = (companyId, decision) => {
-    setCompanies(prevCompanies =>
-      prevCompanies.map(company =>
+    setApplications(prevApplications =>
+      prevApplications.map(company =>
         company.id === companyId ? { ...company, status: decision } : company
       )
     );
@@ -116,7 +68,7 @@ const CompanyApplications = () => {
               type="text" 
               id="search" 
               placeholder="Search..." 
-              value={searchTerm}
+              value={filters.searchTerm}
               onChange={handleSearch}
             />
           </div>
@@ -125,15 +77,15 @@ const CompanyApplications = () => {
             <label htmlFor="industry">Filter by Industry</label>
             <select 
               id="industry" 
-              value={industryFilter}
-              onChange={(e) => setIndustryFilter(e.target.value)}
+              value={filters.industry}
+              onChange={(e) => setFilters({ ...filters, industry: e.target.value })}
             >
-              <option value="">All Industries</option>
-              <option value="Technology">Technology</option>
-              <option value="Finance">Finance</option>
-              <option value="Healthcare">Healthcare</option>
-              <option value="Education">Education</option>
-              <option value="Manufacturing">Manufacturing</option>
+              <option value="all">All Industries</option>
+              <option value="Information Technology">Information Technology</option>
+              <option value="Data Analytics">Data Analytics</option>
+              <option value="Mobile Development">Mobile Development</option>
+              <option value="Marketing">Marketing</option>
+              <option value="Software Development">Software Development</option>
               <option value="Retail">Retail</option>
             </select>
           </div>
@@ -141,8 +93,11 @@ const CompanyApplications = () => {
         
         <div style={{ marginTop: '1rem', textAlign: 'center' }}>
           <button onClick={() => {
-            setSearchTerm('');
-            setIndustryFilter('');
+            setFilters({
+              status: 'all',
+              industry: 'all',
+              searchTerm: ''
+            });
           }}>
             Clear Filters
           </button>
@@ -175,7 +130,12 @@ const CompanyApplications = () => {
                   <h3 style={{ marginBottom: '0.25rem' }}>{company.name}</h3>
                   <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
                     <span><strong>Industry:</strong> {company.industry}</span>
-                    <span><strong>Size:</strong> {company.size}</span>
+                    <span><strong>Size:</strong> {
+                      company.size === 'small' ? 'Small (50 employees or less)' :
+                      company.size === 'medium' ? 'Medium (51-100 employees)' :
+                      company.size === 'large' ? 'Large (101-500 employees)' :
+                      'Corporate (500+ employees)'
+                    }</span>
                     <span><strong>Applied:</strong> {company.applicationDate}</span>
                     <span>
                       <strong>Status:</strong>{' '}
@@ -278,8 +238,8 @@ const CompanyApplications = () => {
               <ul>
                 {selectedCompany.documents.map((doc, index) => (
                   <li key={index} style={{ marginBottom: '0.5rem' }}>
-                    <a href={`/document/${selectedCompany.id}/${doc}`} onClick={(e) => e.preventDefault()}>
-                      {doc} <span style={{ color: 'var(--primary-color)' }}>(View)</span>
+                    <a href={`/document/${selectedCompany.id}/${doc.name}`} onClick={(e) => e.preventDefault()}>
+                      {doc.name} ({doc.type}, {doc.size}) <span style={{ color: 'var(--primary-color)' }}>(View)</span>
                     </a>
                   </li>
                 ))}

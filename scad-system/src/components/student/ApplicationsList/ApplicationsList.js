@@ -1,68 +1,9 @@
 import React, { useState } from 'react';
-
-// Mock data for student applications
-const mockApplications = [
-  {
-    id: 1,
-    internshipTitle: "Frontend Developer Intern",
-    company: "Tech Solutions Inc.",
-    companyLogo: "https://via.placeholder.com/50",
-    industry: "Technology",
-    duration: "3 months",
-    paid: true,
-    salary: "$1200/month",
-    location: "New York, NY",
-    applicationDate: "2025-04-20",
-    status: "pending",
-    documents: ["CV.pdf", "Cover Letter.pdf", "Certificate.pdf"]
-  },
-  {
-    id: 2,
-    internshipTitle: "Data Analyst Intern",
-    company: "Financial Experts Corp",
-    companyLogo: "https://via.placeholder.com/50",
-    industry: "Finance",
-    duration: "6 months",
-    paid: true,
-    salary: "$1500/month",
-    location: "Chicago, IL",
-    applicationDate: "2025-04-15",
-    status: "finalized",
-    documents: ["CV.pdf", "Cover Letter.pdf"]
-  },
-  {
-    id: 3,
-    internshipTitle: "Marketing Intern",
-    company: "Global Education",
-    companyLogo: "https://via.placeholder.com/50",
-    industry: "Education",
-    duration: "3 months",
-    paid: false,
-    salary: null,
-    location: "Remote",
-    applicationDate: "2025-04-10",
-    status: "accepted",
-    documents: ["CV.pdf", "Portfolio.pdf"]
-  },
-  {
-    id: 4,
-    internshipTitle: "UX Design Intern",
-    company: "Tech Solutions Inc.",
-    companyLogo: "https://via.placeholder.com/50",
-    industry: "Technology",
-    duration: "4 months",
-    paid: true,
-    salary: "$1300/month",
-    location: "San Francisco, CA",
-    applicationDate: "2025-04-05",
-    status: "rejected",
-    documents: ["CV.pdf", "Portfolio.pdf"]
-  }
-];
+import { PageHeader, PageTitle } from '../../../styles/components';
+import { applicationStatus } from '../../../data/mock/studentInternships';
 
 const ApplicationsList = () => {
-  // eslint-disable-next-line no-unused-vars
-  const [applications, setApplications] = useState(mockApplications);
+  const [applications] = useState(applicationStatus);
   const [statusFilter, setStatusFilter] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedApplication, setSelectedApplication] = useState(null);
@@ -75,8 +16,8 @@ const ApplicationsList = () => {
   // Filter applications
   const filteredApplications = applications.filter(application => {
     const matchesSearch = 
-      application.internshipTitle.toLowerCase().includes(searchTerm.toLowerCase()) || 
-      application.company.toLowerCase().includes(searchTerm.toLowerCase());
+      (application.internshipTitle?.toLowerCase() || '').includes(searchTerm.toLowerCase()) || 
+      (application.company?.toLowerCase() || '').includes(searchTerm.toLowerCase());
     
     const matchesStatus = 
       statusFilter === '' || application.status === statusFilter;
@@ -153,7 +94,9 @@ const ApplicationsList = () => {
 
   return (
     <div className="container">
-      <h1>My Applications</h1>
+      <PageHeader>
+        <PageTitle>My Applications</PageTitle>
+      </PageHeader>
       
       {/* Search and Filter Section */}
       <div className="card">
@@ -315,13 +258,16 @@ const ApplicationsList = () => {
               <div>
                 <h4 style={{ marginTop: '1rem' }}>Submitted Documents</h4>
                 <ul>
-                  {selectedApplication.documents.map((doc, index) => (
+                  {selectedApplication.documents && selectedApplication.documents.map((doc, index) => (
                     <li key={index} style={{ marginBottom: '0.5rem' }}>
                       <a href={`/documents/${selectedApplication.id}/${doc}`} onClick={(e) => e.preventDefault()}>
                         {doc} <span style={{ color: 'var(--primary-color)' }}>(View)</span>
                       </a>
                     </li>
                   ))}
+                  {(!selectedApplication.documents || selectedApplication.documents.length === 0) && (
+                    <li>No documents submitted</li>
+                  )}
                 </ul>
               </div>
             </div>

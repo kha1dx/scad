@@ -1,71 +1,22 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
+import { PageHeader, PageTitle } from '../../../styles/components';
+import { recentApplicationsData, currentInternsData } from '../../../data/mock/companyDashboard';
 
 const CompanyDashboard = () => {
-  // Mock data for recent applications
-  const recentApplications = [
-    {
-      id: 1,
-      studentName: "John Smith",
-      jobTitle: "Frontend Developer Intern",
-      university: "Stanford University",
-      appliedDate: "2025-05-06",
-      status: "pending"
-    },
-    {
-      id: 2,
-      studentName: "Emily Johnson",
-      jobTitle: "UI/UX Design Intern",
-      university: "MIT",
-      appliedDate: "2025-05-05",
-      status: "reviewing"
-    },
-    {
-      id: 3,
-      studentName: "Michael Brown",
-      jobTitle: "Backend Developer Intern",
-      university: "Harvard University",
-      appliedDate: "2025-05-04",
-      status: "interview"
-    }
-  ];
+  const [recentApplications, setRecentApplications] = useState([]);
+  const [currentInterns, setCurrentInterns] = useState([]);
 
-  // Mock data for current interns
-  const currentInterns = [
-    {
-      id: 101,
-      studentName: "Sarah Wilson",
-      jobTitle: "Frontend Developer Intern",
-      university: "UC Berkeley",
-      startDate: "2025-03-15",
-      endDate: "2025-06-15",
-      supervisor: "Alex Thompson",
-      status: "current intern"
-    },
-    {
-      id: 102,
-      studentName: "David Lee",
-      jobTitle: "Data Science Intern",
-      university: "Columbia University",
-      startDate: "2025-02-01",
-      endDate: "2025-07-31",
-      supervisor: "Jennifer Garcia",
-      status: "current intern"
-    },
-    {
-      id: 103,
-      studentName: "Jessica Martinez",
-      jobTitle: "Marketing Intern",
-      university: "UCLA",
-      startDate: "2025-01-10",
-      endDate: "2025-05-10",
-      supervisor: "Robert Chen",
-      status: "internship complete"
-    }
-  ];
+  useEffect(() => {
+    // In a real application, this would be an API call
+    setRecentApplications(recentApplicationsData);
+    setCurrentInterns(currentInternsData);
+  }, []);
 
   return (
     <div className="container">
-      <h1>Company Dashboard</h1>
+      <PageHeader>
+        <PageTitle>Company Dashboard</PageTitle>
+      </PageHeader>
       <div className="card">
         <h2>Welcome to SCAD System</h2>
         <p>Manage your internship postings and applications.</p>

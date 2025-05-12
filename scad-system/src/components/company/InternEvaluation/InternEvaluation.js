@@ -27,6 +27,7 @@ const InternEvaluation = ({
     );
     setEvaluation((prev) => ({ ...prev, overall: overallScore }));
   }, [
+    evaluation,
     evaluation.technical,
     evaluation.communication,
     evaluation.problemSolving,

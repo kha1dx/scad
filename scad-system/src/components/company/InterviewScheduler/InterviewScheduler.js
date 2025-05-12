@@ -1,91 +1,52 @@
-// filepath: /Users/omaric/Desktop/GUC/SE_Mil2/scad-system/src/components/company/InterviewScheduler/InterviewScheduler.js
-import React, { useState } from 'react';
-
-// Mock data for finalized applications
-const mockApplications = [
-  {
-    id: 101,
-    studentName: "Alex Johnson",
-    studentEmail: "alex.johnson@university.edu",
-    studentPhone: "555-123-4567",
-    studentImage: "https://via.placeholder.com/50",
-    internshipTitle: "Frontend Developer Intern",
-    applicationDate: "2025-04-15",
-    status: "finalized",
-    resumeUrl: "/documents/alex_johnson_resume.pdf"
-  },
-  {
-    id: 102,
-    studentName: "Taylor Smith",
-    studentEmail: "taylor.smith@university.edu",
-    studentPhone: "555-987-6543",
-    studentImage: "https://via.placeholder.com/50",
-    internshipTitle: "Data Analyst Intern",
-    applicationDate: "2025-04-12",
-    status: "finalized",
-    resumeUrl: "/documents/taylor_smith_resume.pdf"
-  },
-  {
-    id: 103,
-    studentName: "Jordan Lee",
-    studentEmail: "jordan.lee@university.edu",
-    studentPhone: "555-456-7890",
-    studentImage: "https://via.placeholder.com/50",
-    internshipTitle: "Backend Developer Intern",
-    applicationDate: "2025-04-10",
-    status: "interview_scheduled",
-    resumeUrl: "/documents/jordan_lee_resume.pdf",
-    interviewDate: "2025-05-15T14:00:00",
-    interviewType: "video",
-    interviewNotes: "Focus on system design and API development experience"
-  },
-  {
-    id: 104,
-    studentName: "Casey Rivera",
-    studentEmail: "casey.rivera@university.edu",
-    studentPhone: "555-789-0123",
-    studentImage: "https://via.placeholder.com/50",
-    internshipTitle: "UX Design Intern",
-    applicationDate: "2025-04-08",
-    status: "interview_scheduled",
-    resumeUrl: "/documents/casey_rivera_resume.pdf",
-    interviewDate: "2025-05-10T10:30:00",
-    interviewType: "in_person",
-    interviewLocation: "Company HQ, Room 304",
-    interviewNotes: "Bring portfolio. Will discuss recent projects."
-  }
-];
+import React, { useState, useEffect } from 'react';
+import { finalizedApplicationsData } from '../../../data/mock/interviewScheduler';
 
 const InterviewScheduler = () => {
-  const [applications, setApplications] = useState(mockApplications);
-  const [searchTerm, setSearchTerm] = useState('');
-  const [statusFilter, setStatusFilter] = useState('');
+  const [applications, setApplications] = useState([]);
+  const [filteredApplications, setFilteredApplications] = useState([]);
+  const [filters, setFilters] = useState({
+    status: 'all',
+    searchTerm: ''
+  });
   const [selectedApplication, setSelectedApplication] = useState(null);
   const [isSchedulingModalOpen, setIsSchedulingModalOpen] = useState(false);
-  const [interviewForm, setInterviewForm] = useState({
+  const [interviewDetails, setInterviewDetails] = useState({
     date: '',
     time: '',
-    type: 'video',
+    type: '',
+    interviewer: '',
     location: '',
     notes: ''
   });
 
+  useEffect(() => {
+    // In a real application, this would be an API call
+    setApplications(finalizedApplicationsData);
+    setFilteredApplications(finalizedApplicationsData);
+  }, []);
+
   // Handle search
   const handleSearch = (e) => {
-    setSearchTerm(e.target.value);
+    setFilters({
+      ...filters,
+      searchTerm: e.target.value
+    });
   };
 
   // Filter applications
-  const filteredApplications = applications.filter(application => {
+  useEffect(() => {
+    const filtered = applications.filter(application => {
     const matchesSearch = 
-      application.studentName.toLowerCase().includes(searchTerm.toLowerCase()) || 
-      application.internshipTitle.toLowerCase().includes(searchTerm.toLowerCase());
+        application.studentName.toLowerCase().includes(filters.searchTerm.toLowerCase()) || 
+        application.internshipTitle.toLowerCase().includes(filters.searchTerm.toLowerCase());
     
     const matchesStatus = 
-      statusFilter === '' || application.status === statusFilter;
+        filters.status === 'all' || application.status === filters.status;
     
     return matchesSearch && matchesStatus;
   });
+    setFilteredApplications(filtered);
+  }, [applications, filters]);
 
   // Select application for scheduling
   const handleSelectApplication = (application) => {
@@ -96,7 +57,7 @@ const InterviewScheduler = () => {
     if (application.status === 'interview_scheduled' && application.interviewDate) {
       const dateTime = new Date(application.interviewDate);
       
-      setInterviewForm({
+      setInterviewDetails({
         date: dateTime.toISOString().split('T')[0],
         time: dateTime.toTimeString().slice(0, 5),
         type: application.interviewType || 'video',
@@ -105,7 +66,7 @@ const InterviewScheduler = () => {
       });
     } else {
       // Reset form for new scheduling
-      setInterviewForm({
+      setInterviewDetails({
         date: '',
         time: '',
         type: 'video',
@@ -118,8 +79,8 @@ const InterviewScheduler = () => {
   // Update interview form
   const handleInterviewFormChange = (e) => {
     const { name, value } = e.target;
-    setInterviewForm({
-      ...interviewForm,
+    setInterviewDetails({
+      ...interviewDetails,
       [name]: value
     });
   };
@@ -127,7 +88,7 @@ const InterviewScheduler = () => {
   // Schedule interview
   const handleScheduleInterview = () => {
     // Create ISO date-time string
-    const dateTimeString = `${interviewForm.date}T${interviewForm.time}:00`;
+    const dateTimeString = `${interviewDetails.date}T${interviewDetails.time}:00`;
     
     // Update application with interview details
     const updatedApplications = applications.map(app => {
@@ -136,9 +97,9 @@ const InterviewScheduler = () => {
           ...app,
           status: 'interview_scheduled',
           interviewDate: dateTimeString,
-          interviewType: interviewForm.type,
-          interviewLocation: interviewForm.location,
-          interviewNotes: interviewForm.notes
+          interviewType: interviewDetails.type,
+          interviewLocation: interviewDetails.location,
+          interviewNotes: interviewDetails.notes
         };
       }
       return app;
@@ -204,7 +165,7 @@ const InterviewScheduler = () => {
               type="text" 
               id="search" 
               placeholder="Search..." 
-              value={searchTerm}
+              value={filters.searchTerm}
               onChange={handleSearch}
             />
           </div>
@@ -213,10 +174,13 @@ const InterviewScheduler = () => {
             <label htmlFor="status">Filter by Status</label>
             <select 
               id="status" 
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
+              value={filters.status}
+              onChange={(e) => setFilters({
+                ...filters,
+                status: e.target.value
+              })}
             >
-              <option value="">All Statuses</option>
+              <option value="all">All Statuses</option>
               <option value="finalized">Finalized</option>
               <option value="interview_scheduled">Interview Scheduled</option>
             </select>
@@ -225,8 +189,10 @@ const InterviewScheduler = () => {
         
         <div style={{ marginTop: '1rem', textAlign: 'center' }}>
           <button onClick={() => {
-            setSearchTerm('');
-            setStatusFilter('');
+            setFilters({
+              status: 'all',
+              searchTerm: ''
+            });
           }}>
             Clear Filters
           </button>
@@ -348,7 +314,7 @@ const InterviewScheduler = () => {
                   type="date" 
                   id="date" 
                   name="date"
-                  value={interviewForm.date}
+                  value={interviewDetails.date}
                   onChange={handleInterviewFormChange}
                   required
                 />
@@ -360,7 +326,7 @@ const InterviewScheduler = () => {
                   type="time" 
                   id="time" 
                   name="time"
-                  value={interviewForm.time}
+                  value={interviewDetails.time}
                   onChange={handleInterviewFormChange}
                   required
                 />
@@ -371,7 +337,7 @@ const InterviewScheduler = () => {
                 <select 
                   id="type" 
                   name="type"
-                  value={interviewForm.type}
+                  value={interviewDetails.type}
                   onChange={handleInterviewFormChange}
                   required
                 >
@@ -380,7 +346,7 @@ const InterviewScheduler = () => {
                 </select>
               </div>
               
-              {interviewForm.type === 'in_person' && (
+              {interviewDetails.type === 'in_person' && (
                 <div style={{ marginBottom: '1rem' }}>
                   <label htmlFor="location">Interview Location</label>
                   <input 
@@ -388,7 +354,7 @@ const InterviewScheduler = () => {
                     id="location" 
                     name="location"
                     placeholder="e.g., Company HQ, Room 304"
-                    value={interviewForm.location}
+                    value={interviewDetails.location}
                     onChange={handleInterviewFormChange}
                     required
                   />
@@ -401,7 +367,7 @@ const InterviewScheduler = () => {
                   id="notes" 
                   name="notes"
                   placeholder="Additional notes or instructions for the candidate"
-                  value={interviewForm.notes}
+                  value={interviewDetails.notes}
                   onChange={handleInterviewFormChange}
                   rows={4}
                 />

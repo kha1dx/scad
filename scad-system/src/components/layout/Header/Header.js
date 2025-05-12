@@ -1,38 +1,192 @@
 import React from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../../contexts/AuthContext';
-import NotificationSystem from '../../common/NotificationSystem/NotificationSystem';
+import styled from 'styled-components';
+import { FaBell } from 'react-icons/fa';
+import NotificationBell from '../../common/NotificationBell/NotificationBell';
+
+const HeaderContainer = styled.header`
+  background-color: rgba(13, 18, 30, 0.7);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.15), 
+              inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 0.75rem 0;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  height: 64px;
+  display: flex;
+  align-items: center;
+  
+  &:hover {
+    background-color: rgba(15, 23, 42, 0.85);
+    box-shadow: 0 6px 30px rgba(0, 0, 0, 0.25), 
+                inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  }
+`;
+
+const HeaderContent = styled.div`
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  max-width: 1280px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+`;
+
+const Logo = styled(Link)`
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+  color: #7EB6FF;
+  font-weight: 700;
+  font-size: 1.5rem;
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  white-space: nowrap;
+  letter-spacing: 0.5px;
+  
+  &:hover {
+    transform: translateY(-2px);
+    text-shadow: 0 0 15px rgba(126, 182, 255, 0.5);
+  }
+  
+  span {
+    color: rgba(255, 255, 255, 0.95);
+  }
+`;
+
+const LogoImage = styled.div`
+  width: 40px;
+  height: 40px;
+  background: linear-gradient(135deg, #396AFC 0%, #2948FF 100%);
+  border-radius: 12px;
+  margin-right: 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-weight: bold;
+  font-size: 1.2rem;
+  box-shadow: 0 4px 15px rgba(41, 72, 255, 0.3),
+              inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative;
+  overflow: hidden;
+  
+  &:before {
+    content: '';
+    position: absolute;
+    top: -10px;
+    left: -10px;
+    right: -10px;
+    bottom: -10px;
+    background: linear-gradient(45deg, #396AFC, transparent, #2948FF, transparent);
+    background-size: 400% 400%;
+    opacity: 0;
+    transition: opacity 0.8s ease;
+    z-index: -1;
+    animation: none;
+  }
+  
+  &:hover {
+    transform: rotate(5deg) scale(1.05);
+    box-shadow: 0 8px 25px rgba(41, 72, 255, 0.45),
+                inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+  }
+  
+  &:hover:before {
+    opacity: 1;
+    animation: shimmer 3s linear infinite;
+  }
+  
+  @keyframes shimmer {
+    0% { background-position: 0% 0%; }
+    50% { background-position: 100% 100%; }
+    100% { background-position: 0% 0%; }
+  }
+`;
+
+const NavLink = styled(Link).withConfig({
+  shouldForwardProp: (prop) => prop !== 'active',
+})`
+  color: ${props => props.active ? '#7EB6FF' : 'rgba(255, 255, 255, 0.8)'};
+  text-decoration: none;
+  font-weight: 500;
+  font-size: 0.95rem;
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  position: relative;
+  letter-spacing: 0.3px;
+
+  &:hover {
+    color: #7EB6FF;
+    background-color: rgba(126, 182, 255, 0.1);
+  }
+  
+  &:after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #7EB6FF, transparent);
+    transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    border-radius: 2px;
+  }
+  
+  &:hover:after {
+    width: 70%;
+  }
+`;
+
+const NavItem = styled.li`
+  position: relative;
+  display: flex;
+  align-items: center;
+`;
+
+const GlowDot = styled.span`
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #7EB6FF, #5E8BFF);
+  box-shadow: 0 0 10px rgba(126, 182, 255, 0.7);
+  margin-right: 6px;
+  position: relative;
+  top: -1px;
+`;
 
 const Header = () => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const isActive = (path) => location.pathname === path;
 
   const handleLogout = () => {
-    // First log the user out
     logout();
-    // Then navigate to login page with a slight delay to ensure state update completes
     setTimeout(() => {
       navigate('/login');
     }, 10);
   };
 
   return (
-    <header style={{
-      backgroundColor: 'var(--primary-color)',
-      color: 'white',
-      padding: '1rem 0',
-      boxShadow: '0 2px 4px rgba(0, 0, 0, 0.1)'
-    }}>
-      <div className="container" style={{
-        display: 'flex',
-        justifyContent: 'space-between',
-        alignItems: 'center'
-      }}>
-        <div>
-          <Link to="/" style={{ color: 'white', textDecoration: 'none' }}>
-            <h1 style={{ margin: 0, fontSize: '1.5rem' }}>SCAD System</h1>
-          </Link>
-        </div>
+    <HeaderContainer>
+      <HeaderContent>
+        <Logo to="/">
+          <LogoImage>IC</LogoImage>
+          <span>Inter<strong>Connect</strong></span>
+        </Logo>
 
         <nav>
           <ul style={{
@@ -45,105 +199,134 @@ const Header = () => {
           }}>
             {user ? (
               <>
-                <li>
-                  <Link to="/dashboard" style={{ color: 'white', textDecoration: 'none' }}>Dashboard</Link>
-                </li>
+                <NavItem>
+                  <NavLink to="/dashboard" active={isActive('/dashboard')}>
+                    <GlowDot />Dashboard
+                  </NavLink>
+                </NavItem>
 
-                <li>
-                  <Link to="/internships" style={{ color: 'white', textDecoration: 'none' }}>Internships</Link>
-                </li>
-
-                {/* Student & Pro Student specific links */}
-                {(user.role === 'student' || user.role === 'proStudent') && (
-                  <>
-                    <li>
-                      <Link to="/my-applications" style={{ color: 'white', textDecoration: 'none' }}>My Applications</Link>
-                    </li>
-                    <li>
-                      <Link to="/profile" style={{ color: 'white', textDecoration: 'none' }}>My Profile</Link>
-                    </li>
-                    <li>
-                      <Link to="/suggested-companies" style={{ color: 'white', textDecoration: 'none' }}>Suggested Companies</Link>
-                    </li>
-                    <li>
-                      <Link to="/majors" style={{ color: 'white', textDecoration: 'none' }}>Majors</Link>
-                    </li>
-                  </>
-                )}
-
+                
                 {/* Pro Student specific links */}
-                {user.role === 'proStudent' && (
+                {(user.role === 'proStudent') && (
                   <>
-                    <li>
-                      <Link to="/workshops" style={{ color: 'white', textDecoration: 'none' }}>Workshops</Link>
-                    </li>
+                  <NavItem>
+                  <NavLink to="/internships" active={isActive('/internships')}>
+                    Internships
+                  </NavLink>
+                  </NavItem>
                   </>
                 )}
 
+                {/* Student specific links */}
+                {(user.role === 'student') && (
+                  <>     
+                    <NavItem>
+                      <NavLink to="/my-applications" active={isActive('/my-applications')}>
+                        My Applications
+                      </NavLink>
+                    </NavItem>
+                    <NavItem>
+                      <NavLink to="/profile" active={isActive('/profile')}>
+                        My Profile
+                      </NavLink>
+                    </NavItem>
+                    <NavItem>
+                      <NavLink to="/reports" active={isActive('/reports')}>
+                        Reports & Evaluations
+                      </NavLink>
+                    </NavItem>
+                    <NavItem>
+                      <NavLink to="/suggested-companies" active={isActive('/suggested-companies')}>
+                        Suggested Companies
+                      </NavLink>
+                    </NavItem>
+                    <NavItem>
+                      <NavLink to="/majors" active={isActive('/majors')}>
+                        Majors
+                      </NavLink>
+                    </NavItem>
+                    <NavItem>
+                  <NavLink to="/internships" active={isActive('/internships')}>
+                    Internships
+                  </NavLink>
+                </NavItem>
+                  </>
+                )}
+                           
+                
                 {/* Company specific links */}
                 {user.role === 'company' && (
                   <>
-                    <li>
-                      <Link to="/job-posts" style={{ color: 'white', textDecoration: 'none' }}>Job Posts</Link>
-                    </li>
-                    <li>
-                      <Link to="/applications" style={{ color: 'white', textDecoration: 'none' }}>Applications</Link>
-                    </li>
-                    <li style={{ position: 'relative' }}>
-                      <NotificationSystem />
-                    </li>
+                    <NavItem>
+                      <NavLink to="/job-posts" active={isActive('/job-posts')}>
+                        Job Posts
+                      </NavLink>
+                    </NavItem>
+                    <NavItem>
+                      <NavLink to="/applications" active={isActive('/applications')}>
+                        Applications
+                      </NavLink>
+                    </NavItem>
+                    <NavItem>
+                  <NavLink to="/internships" active={isActive('/internships')}>
+                    Internships
+                  </NavLink>
+                </NavItem>
                   </>
+                )}
+                
+                {/* Show notification bell to all users except faculty */}
+                {user.role !== 'faculty' && (
+                  <li style={{ position: 'relative' }}>
+                    <NotificationBell />
+                  </li>
                 )}
 
                 {/* SCAD Office specific links */}
                 {user.role === 'scadOffice' && (
                   <>
-                    <li>
-                      <Link to="/companies" style={{ color: 'white', textDecoration: 'none' }}>Companies</Link>
-                    </li>
-                    <li>
-                      <Link to="/reports" style={{ color: 'white', textDecoration: 'none' }}>Reports</Link>
-                    </li>
+                  <NavItem>
+                  <NavLink to="/internships" active={isActive('/internships')}>
+                    Internships
+                  </NavLink>
+                </NavItem>
+                    
                   </>
                 )}
 
                 {/* Faculty specific links */}
                 {user.role === 'faculty' && (
-                  <li>
-                    <Link to="/student-reports" style={{ color: 'white', textDecoration: 'none' }}>Student Reports</Link>
-                  </li>
+                  <NavItem>
+                  <NavLink to="/evaluations" active={isActive('/evaluations')}>
+                    Reports & Evaluations
+                  </NavLink>
+                  </NavItem>
                 )}
 
-                <li>
-                  <button 
-                    onClick={handleLogout}
-                    style={{
-                      backgroundColor: 'transparent',
-                      color: 'white',
-                      border: '1px solid white',
-                      padding: '0.25rem 0.75rem',
-                      borderRadius: '4px',
-                      cursor: 'pointer'
-                    }}
-                  >
+                <NavItem>
+                  <NavLink as="button" onClick={handleLogout}>
                     Logout
-                  </button>
-                </li>
+                  </NavLink>
+                </NavItem>
               </>
             ) : (
               <>
-                <li>
-                  <Link to="/login" style={{ color: 'white', textDecoration: 'none' }}>Login</Link>
-                </li>
-                <li>
-                  <Link to="/company-register" style={{ color: 'white', textDecoration: 'none' }}>Company Register</Link>
-                </li>
+                <NavItem>
+                  <NavLink to="/login">
+                    Login
+                  </NavLink>
+                </NavItem>
+                <NavItem>
+                  <NavLink to="/company-register">
+                    Company Register
+                  </NavLink>
+                </NavItem>
               </>
             )}
           </ul>
         </nav>
-      </div>
-    </header>
+      </HeaderContent>
+    </HeaderContainer>
   );
 };
 

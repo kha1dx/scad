@@ -1,108 +1,16 @@
 import React, { useState, useEffect } from 'react';
-import { useNotifications } from '../../../contexts/NotificationContext';
-
-// Mock data for applications
-const mockApplications = [
-  {
-    id: 1,
-    jobId: 1,
-    jobTitle: "Frontend Developer Intern",
-    studentName: "John Doe",
-    studentEmail: "john.doe@example.com",
-    studentPhone: "555-123-4567",
-    studentMajor: "Computer Science",
-    studentGPA: 3.8,
-    appliedDate: "2025-05-01",
-    status: "pending",
-    resumeUrl: "#",
-    coverLetterUrl: "#"
-  },
-  {
-    id: 2,
-    jobId: 1,
-    jobTitle: "Frontend Developer Intern",
-    studentName: "Jane Smith",
-    studentEmail: "jane.smith@example.com",
-    studentPhone: "555-987-6543",
-    studentMajor: "Computer Engineering",
-    studentGPA: 3.9,
-    appliedDate: "2025-05-02",
-    status: "reviewing",
-    resumeUrl: "#",
-    coverLetterUrl: "#"
-  },
-  {
-    id: 3,
-    jobId: 2,
-    jobTitle: "Backend Developer Intern",
-    studentName: "Michael Johnson",
-    studentEmail: "michael.johnson@example.com",
-    studentPhone: "555-456-7890",
-    studentMajor: "Computer Science",
-    studentGPA: 3.7,
-    appliedDate: "2025-05-03",
-    status: "pending",
-    resumeUrl: "#",
-    coverLetterUrl: "#"
-  },
-  {
-    id: 4,
-    jobId: 3,
-    jobTitle: "UI/UX Design Intern",
-    studentName: "Sarah Wilson",
-    studentEmail: "sarah.wilson@example.com",
-    studentPhone: "555-222-3333",
-    studentMajor: "Design",
-    studentGPA: 3.85,
-    appliedDate: "2025-03-15",
-    startDate: "2025-04-01",
-    endDate: "2025-07-01",
-    status: "current intern",
-    resumeUrl: "#",
-    coverLetterUrl: "#"
-  },
-  {
-    id: 5,
-    jobId: 2,
-    jobTitle: "Backend Developer Intern",
-    studentName: "David Lee",
-    studentEmail: "david.lee@example.com",
-    studentPhone: "555-444-5555",
-    studentMajor: "Computer Science",
-    studentGPA: 3.92,
-    appliedDate: "2025-02-10",
-    startDate: "2025-03-01",
-    endDate: "2025-06-01",
-    status: "current intern",
-    resumeUrl: "#",
-    coverLetterUrl: "#"
-  },
-  {
-    id: 6,
-    jobId: 1,
-    jobTitle: "Frontend Developer Intern",
-    studentName: "Jessica Martinez",
-    studentEmail: "jessica.martinez@example.com",
-    studentPhone: "555-666-7777",
-    studentMajor: "Web Development",
-    studentGPA: 3.7,
-    appliedDate: "2025-01-05",
-    startDate: "2025-01-15",
-    endDate: "2025-04-15",
-    status: "internship complete",
-    resumeUrl: "#",
-    coverLetterUrl: "#"
-  }
-];
+import { useCompanyNotifications } from '../../../utils/notificationUtils';
+import { PageHeader, PageTitle } from '../../../styles/components';
+import { applicationStatus } from '../../../data/mock/studentInternships';
 
 const ApplicationsManagement = () => {
-  const [applications, setApplications] = useState(mockApplications);
-  const [filteredApplications, setFilteredApplications] = useState(mockApplications);
-  const [searchTerm, setSearchTerm] = useState('');
-  const [statusFilter, setStatusFilter] = useState('');
-  const [jobFilter, setJobFilter] = useState('');
+  const [applications, setApplications] = useState(applicationStatus);
+  const [filteredApplications, setFilteredApplications] = useState(applicationStatus);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [statusFilter, setStatusFilter] = useState("");
+  const [jobFilter, setJobFilter] = useState("");
   const [selectedApplication, setSelectedApplication] = useState(null);
-  const { addNotification } = useNotifications();
+  const { notifyNewApplication, notifyApplicationStatusChange } = useCompanyNotifications();
 
   // Define unique job titles for filter
   const jobTitles = [...new Set(applications.map(app => app.jobTitle))];
@@ -152,12 +60,8 @@ const ApplicationsManagement = () => {
     
     setApplications(prev => [newApplication, ...prev]);
     
-    // Create a notification for the new application
-    addNotification({
-      title: 'New Application Received',
-      message: `${newApplication.studentName} applied for the ${newApplication.jobTitle} position.`,
-      type: 'application'
-    });
+    // Notify the company of the new application (both email and in-app notification)
+    notifyNewApplication(newApplication);
   };
 
   // Handle status changes
@@ -190,12 +94,10 @@ const ApplicationsManagement = () => {
     
     const application = applications.find(app => app.id === appId);
     
-    // Add notification for status change
-    addNotification({
-      title: 'Application Status Updated',
-      message: `${application.studentName}'s application for ${application.jobTitle} was changed to ${newStatus}.`,
-      type: 'status'
-    });
+    // Notify about application status change if accepted or rejected
+    if (newStatus === 'accepted' || newStatus === 'rejected') {
+      notifyApplicationStatusChange(application, newStatus);
+    }
   };
 
   // View application details
@@ -228,7 +130,9 @@ const ApplicationsManagement = () => {
   return (
     <div className="container">
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
-        <h1>Applications Management</h1>
+        <PageHeader>
+          <PageTitle>Applications Management</PageTitle>
+        </PageHeader>
         <button onClick={simulateNewApplication} style={{ padding: '0.5rem 1rem' }}>
           Simulate New Application
         </button>

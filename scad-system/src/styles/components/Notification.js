@@ -82,13 +82,30 @@ export const NotificationCloseButton = styled.button`
   cursor: pointer;
   margin-left: 12px;
   font-size: 18px;
+  transition: all 0.25s ease;
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
   
   &:hover {
     opacity: 1;
+    background: rgba(255, 255, 255, 0.1);
+    transform: scale(1.1);
+  }
+  
+  &:focus {
+    outline: none;
+  }
+  
+  &:active {
+    transform: scale(0.95);
   }
 `;
 
-export default {
+const NotificationComponents = {
   NotificationBar,
   NotificationIcon,
   NotificationContent,
@@ -96,3 +113,5 @@ export default {
   NotificationMessage,
   NotificationCloseButton
 };
+
+export default NotificationComponents;

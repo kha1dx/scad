@@ -1,6 +1,5 @@
 import styled, { css } from 'styled-components';
-// eslint-disable-next-line no-unused-vars
-import { glassMedium, glassHover } from './glassmorphism';
+import { glassMedium } from './glassmorphism';
 
 /**
  * Common form elements with consistent styling

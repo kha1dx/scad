@@ -1,19 +1,17 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import styled from 'styled-components';
-import { keyframes } from 'styled-components';
+import styled, { keyframes } from 'styled-components';
 
-// Subtle star twinkle animation
+// Animations
 const twinkle = keyframes`
   0% { opacity: 0.3; }
   50% { opacity: 0.8; }
   100% { opacity: 0.3; }
 `;
 
-// Subtle floating animation
 const float = keyframes`
   0% { transform: translateY(0px); }
-  50% { transform: translateY(-5px); }
+  50% { transform: translateY(-10px); }
   100% { transform: translateY(0px); }
 `;
 

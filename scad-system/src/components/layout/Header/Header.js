@@ -1,8 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../../contexts/AuthContext';
-import NotificationSystem from '../../common/NotificationSystem/NotificationSystem';
 import styled from 'styled-components';
+import { FaBell } from 'react-icons/fa';
 
 const HeaderContainer = styled.header`
   background-color: rgba(13, 18, 30, 0.7);
@@ -109,74 +109,35 @@ const LogoImage = styled.div`
   }
 `;
 
-const Nav = styled.nav`
-  @media (max-width: 768px) {
-    display: ${props => props.isOpen ? 'block' : 'none'};
-    position: absolute;
-    top: 64px;
-    left: 0;
-    right: 0;
-    background-color: rgba(13, 18, 30, 0.95);
-    backdrop-filter: blur(20px);
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
-    padding: 1.5rem;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-    animation: ${props => props.isOpen ? 'slideDown 0.3s forwards' : 'none'};
-  }
-  
-  @keyframes slideDown {
-    from { opacity: 0; transform: translateY(-10px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-`;
-
-const NavList = styled.ul`
-  display: flex;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  gap: 1.2rem;
-  align-items: center;
-  
-  @media (max-width: 768px) {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 1.5rem;
-  }
-`;
-
-const NavItem = styled.li`
-  position: relative;
-  white-space: nowrap;
-`;
-
-const NavLink = styled(Link)`
-  color: ${props => props.active ? '#7EB6FF' : 'rgba(255, 255, 255, 0.75)'};
+const NavLink = styled(Link).withConfig({
+  shouldForwardProp: (prop) => prop !== 'active',
+})`
+  color: ${props => props.active ? '#7EB6FF' : 'rgba(255, 255, 255, 0.8)'};
   text-decoration: none;
-  font-weight: ${props => props.active ? '600' : '500'};
-  padding: 0.5rem 0.75rem;
-  transition: all 0.3s ease;
-  display: inline-block;
-  position: relative;
-  border-radius: 8px;
+  font-weight: 500;
   font-size: 0.95rem;
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  position: relative;
   letter-spacing: 0.3px;
-  
+
   &:hover {
     color: #7EB6FF;
-    background-color: rgba(126, 182, 255, 0.08);
-    transform: translateY(-2px);
-    text-shadow: 0 0 8px rgba(126, 182, 255, 0.3);
+    background-color: rgba(126, 182, 255, 0.1);
   }
   
   &:after {
     content: '';
     position: absolute;
-    width: ${props => props.active ? '30%' : '0'};
-    height: 2px;
     bottom: -2px;
     left: 50%;
     transform: translateX(-50%);
+    width: 0;
+    height: 2px;
     background: linear-gradient(90deg, transparent, #7EB6FF, transparent);
     transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1);
     border-radius: 2px;
@@ -187,112 +148,53 @@ const NavLink = styled(Link)`
   }
 `;
 
-const LogoutButton = styled.button`
-  background-color: rgba(126, 182, 255, 0.05);
-  color: rgba(255, 255, 255, 0.8);
-  border: 1px solid rgba(126, 182, 255, 0.2);
-  padding: 0.5rem 1.1rem;
-  border-radius: 8px;
-  cursor: pointer;
-  font-weight: 500;
-  transition: all 0.3s ease;
-  position: relative;
-  overflow: hidden;
-  z-index: 1;
-  
-  &:before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: -100%;
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
-    transition: left 0.7s ease;
-    z-index: -1;
-  }
-  
-  &:hover {
-    background-color: rgba(126, 182, 255, 0.15);
-    color: #7EB6FF;
-    border-color: rgba(126, 182, 255, 0.5);
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1), 
-                0 0 0 1px rgba(126, 182, 255, 0.2);
-    transform: translateY(-2px);
-  }
-  
-  &:hover:before {
-    left: 100%;
-  }
-`;
 
-const MobileMenuButton = styled.button`
-  display: none;
-  background: none;
-  border: none;
-  color: rgba(255, 255, 255, 0.9);
-  font-size: 1.5rem;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  width: 40px;
-  height: 40px;
-  border-radius: 8px;
-  
-  &:hover {
-    background-color: rgba(126, 182, 255, 0.1);
-    color: #7EB6FF;
-    transform: translateY(-2px);
-  }
-  
-  @media (max-width: 768px) {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-`;
 
-const NotificationWrapper = styled.div`
+const NavItem = styled.li`
   position: relative;
+  display: flex;
+  align-items: center;
 `;
 
 const GlowDot = styled.span`
   display: inline-block;
-  width: 6px;
-  height: 6px;
-  background-color: #7EB6FF;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
-  margin-right: 8px;
-  box-shadow: 0 0 8px #7EB6FF;
-  animation: pulse 2s infinite;
-  
-  @keyframes pulse {
-    0% { box-shadow: 0 0 0 0 rgba(126, 182, 255, 0.7); }
-    70% { box-shadow: 0 0 0 6px rgba(126, 182, 255, 0); }
-    100% { box-shadow: 0 0 0 0 rgba(126, 182, 255, 0); }
-  }
+  background: linear-gradient(135deg, #7EB6FF, #5E8BFF);
+  box-shadow: 0 0 10px rgba(126, 182, 255, 0.7);
+  margin-right: 6px;
+  position: relative;
+  top: -1px;
 `;
+
+const NotificationBell = () => {
+  return (
+    <div style={{ position: 'relative', cursor: 'pointer' }}>
+      <FaBell color="#7EB6FF" size={20} />
+      <span style={{
+        position: 'absolute',
+        top: '-5px',
+        right: '-5px',
+        background: 'red',
+        color: 'white',
+        borderRadius: '50%',
+        width: '15px',
+        height: '15px',
+        fontSize: '10px',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center'
+      }}>3</span>
+    </div>
+  );
+};
 
 const Header = () => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-
-  useEffect(() => {
-    const handleScroll = () => {
-      if (window.scrollY > 20) {
-        setScrolled(true);
-      } else {
-        setScrolled(false);
-      }
-    };
-
-    window.addEventListener('scroll', handleScroll);
-    return () => {
-      window.removeEventListener('scroll', handleScroll);
-    };
-  }, []);
+  const isActive = (path) => location.pathname === path;
 
   const handleLogout = () => {
     logout();
@@ -301,28 +203,23 @@ const Header = () => {
     }, 10);
   };
 
-  const toggleMenu = () => {
-    setIsMenuOpen(!isMenuOpen);
-  };
-
-  const isActive = (path) => {
-    return location.pathname === path;
-  };
-
   return (
-    <HeaderContainer style={scrolled ? { height: '58px', backgroundColor: 'rgba(10, 15, 25, 0.85)' } : {}}>
+    <HeaderContainer>
       <HeaderContent>
         <Logo to="/">
           <LogoImage>IC</LogoImage>
           <span>Inter<strong>Connect</strong></span>
         </Logo>
 
-        <MobileMenuButton onClick={toggleMenu}>
-          {isMenuOpen ? '✕' : '☰'}
-        </MobileMenuButton>
-
-        <Nav isOpen={isMenuOpen}>
-          <NavList>
+        <nav>
+          <ul style={{
+            display: 'flex',
+            listStyle: 'none',
+            margin: 0,
+            padding: 0,
+            gap: '1.5rem',
+            alignItems: 'center'
+          }}>
             {user ? (
               <>
                 <NavItem>
@@ -368,7 +265,21 @@ const Header = () => {
                   </>
                 )}
 
-                {/* Company specific links */}
+                {/* Pro Student specific links */}
+                {user.role === 'proStudent' && (
+                  <>
+                    <NavItem>
+                      <NavLink to="/workshops" active={isActive('/workshops')}>
+                        Workshops
+                      </NavLink>
+                    </NavItem>
+                    <NavItem>
+                      <NavLink to="/online-assessments" active={isActive('/online-assessments')}>
+                        Online Assessments
+                      </NavLink>
+                    </NavItem>
+                  </>
+                )}                    {/* Company specific links */}
                 {user.role === 'company' && (
                   <>
                     <NavItem>
@@ -381,21 +292,29 @@ const Header = () => {
                         Applications
                       </NavLink>
                     </NavItem>
-                    <NavItem>
-                      <NotificationWrapper>
-                        <NotificationSystem />
-                      </NotificationWrapper>
-                    </NavItem>
                   </>
+                )}
+                
+                {user.role === 'proStudent' && (
+                  <li style={{ position: 'relative' }}>
+                    <NotificationBell />
+                  </li>
                 )}
 
                 {/* SCAD Office specific links */}
                 {user.role === 'scadOffice' && (
-                  <NavItem>
-                    <NotificationWrapper>
-                      <NotificationSystem />
-                    </NotificationWrapper>
-                  </NavItem>
+                  <>
+                    <NavItem>
+                      <NavLink to="/companies" active={isActive('/companies')}>
+                        Companies
+                      </NavLink>
+                    </NavItem>
+                    <NavItem>
+                      <NavLink to="/reports" active={isActive('/reports')}>
+                        Reports
+                      </NavLink>
+                    </NavItem>
+                  </>
                 )}
 
                 {/* Faculty specific links */}
@@ -408,27 +327,28 @@ const Header = () => {
                 )}
 
                 <NavItem>
-                  <LogoutButton onClick={handleLogout}>
+                  <NavLink as="button" onClick={handleLogout}>
                     Logout
-                  </LogoutButton>
+                  </NavLink>
                 </NavItem>
               </>
             ) : (
               <>
                 <NavItem>
-                  <NavLink to="/login" active={isActive('/login')}>
+                  <NavLink to="/login">
                     Login
                   </NavLink>
                 </NavItem>
                 <NavItem>
-                  <NavLink to="/company-register" active={isActive('/company-register')}>
+                  <NavLink to="/company-register">
                     Company Register
                   </NavLink>
                 </NavItem>
+
               </>
             )}
-          </NavList>
-        </Nav>
+          </ul>
+        </nav>
       </HeaderContent>
     </HeaderContainer>
   );

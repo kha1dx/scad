@@ -107,7 +107,7 @@ export const ActionButtons = styled.div`
   margin-top: 24px;
 `;
 
-const Modal = {
+const ModalComponents = {
   ModalOverlay,
   ModalContent,
   ModalHeader,
@@ -119,4 +119,4 @@ const Modal = {
   ActionButtons
 };
 
-export default Modal;
+export default ModalComponents;

@@ -105,7 +105,6 @@ export const NotificationCloseButton = styled.button`
   }
 `;
 
-// Assign to a variable before exporting
 const NotificationComponents = {
   NotificationBar,
   NotificationIcon,

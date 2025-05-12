@@ -5,7 +5,6 @@ import { companyApplicationsData } from '../../../data/mock/companyApplications'
 
 const CompanyApplications = () => {
   const [applications, setApplications] = useState([]);
-  const [filteredApplications, setFilteredApplications] = useState([]);
   const [filters, setFilters] = useState({
     status: 'all',
     industry: 'all',
@@ -16,7 +15,6 @@ const CompanyApplications = () => {
   useEffect(() => {
     // In a real application, this would be an API call
     setApplications(companyApplicationsData);
-    setFilteredApplications(companyApplicationsData);
   }, []);
 
   // Handle search

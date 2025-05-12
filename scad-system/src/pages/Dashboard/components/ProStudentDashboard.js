@@ -12,7 +12,7 @@ const ProStudentDashboard = () => {
     { text: "Your appointment was rejected by SCAD Office", type: "rejected" }
   ]);
 
-  const [viewingCompanies, setViewingCompanies] = useState([
+  const [viewingCompanies] = useState([
     { name: 'Google', viewedAt: '2024-05-01' },
     { name: 'Amazon', viewedAt: '2024-05-02' },
     { name: 'Vodafone', viewedAt: '2024-05-04' }
@@ -27,12 +27,12 @@ const ProStudentDashboard = () => {
   const [appointments, setAppointments] = useState(initialAppointments);
   const [appointmentDetails, setAppointmentDetails] = useState({ date: '', reason: '' });
   const [showForm, setShowForm] = useState(false);
-  const [incomingRequests, setIncomingRequests] = useState([
+const [incomingRequests, setIncomingRequests] = useState([
     { id: 1, from: 'SCAD Office', to: 'Pro Student', status: 'pending', date: '2025-05-12T14:00', reason: 'Discuss internship opportunities' },
     { id: 2, from: 'SCAD Office', to: 'Pro Student', status: 'pending', date: '2025-05-17T11:30', reason: 'Review your resume and portfolio' }
   ]);
   const [activeWorkshops, setActiveWorkshops] = useState(mockWorkshops);
-  const [activeCounselors, setActiveCounselors] = useState(counselors);
+  const [activeCounselors] = useState(counselors);
   const [selectedWorkshop, setSelectedWorkshop] = useState(null);
   const [currentDateTime] = useState(new Date());
   const [incomingCall, setIncomingCall] = useState(null);
@@ -87,23 +87,23 @@ const ProStudentDashboard = () => {
     }
   };
 
-  useEffect(() => {
-    if (notification) {
-      const timer = setTimeout(() => setNotification(""), 3000);
-      return () => clearTimeout(timer);
-    }
-  }, [notification]);
+useEffect(() => {
+  if (notification) {
+    const timer = setTimeout(() => setNotification(""), 3000);
+    return () => clearTimeout(timer);
+  }
+}, [notification]);
 
-  useEffect(() => {
-    const accepted = incomingRequests.find(req => req.status === 'accepted');
-    const rejected = incomingRequests.find(req => req.status === 'rejected');
+useEffect(() => {
+  const accepted = incomingRequests.find(req => req.status === 'accepted');
+  const rejected = incomingRequests.find(req => req.status === 'rejected');
     
-    if (accepted) {
-      setNotification(`You accepted an appointment with ${accepted.from}`);
+  if (accepted) {
+    setNotification(`You accepted an appointment with ${accepted.from}`);
     } else if (rejected) {
-      setNotification(`You rejected an appointment with ${rejected.from}`);
-    }
-  }, [incomingRequests]);
+    setNotification(`You rejected an appointment with ${rejected.from}`);
+  }
+}, [incomingRequests]); 
 
   return (
     <S.DashboardContainer>

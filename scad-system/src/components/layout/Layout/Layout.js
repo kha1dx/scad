@@ -8,7 +8,6 @@ import { useLocation } from 'react-router-dom';
 import styled from 'styled-components';
 
 const LayoutContainer = styled.div`
-  
   display: flex;
   flex-direction: column;
   min-height: 100vh;
@@ -28,7 +27,6 @@ const Layout = ({ children }) => {
   
   // Check if current page is login page
   const isLoginPage = location.pathname === '/login' || location.pathname === '/';
-  
   
   return (
     <LayoutContainer>

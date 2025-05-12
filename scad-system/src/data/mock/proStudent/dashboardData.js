@@ -3,33 +3,32 @@
  * Contains all the static data used in the dashboard
  */
 
+import { scadWorkshops } from '../scadOffice/workshopsData';
+
 export const initialAppointments = [
   { id: 201, from: 'Pro Student', to: 'SCAD Office', status: 'accepted', date: '2025-05-15T10:30', reason: 'Career guidance discussion' }
 ]; 
 
-export const mockWorkshops = [
-  {
-    id: 1,
-    title: 'Technical Interview Preparation',
-    date: 'May 15, 2025',
-    location: 'Online (Zoom)',
-    description: 'Learn strategies to ace technical interviews in the tech industry.'
-  },
-  {
-    id: 2,
-    title: 'Resume Building Workshop',
-    date: 'May 22, 2025',
-    location: 'Room H14, GUC Campus',
-    description: 'Create a standout resume that highlights your skills and experiences.'
-  },
-  {
-    id: 3,
-    title: 'Industry Networking Event',
-    date: 'June 5, 2025',
-    location: 'Grand Hall, Main Campus',
-    description: 'Connect with industry professionals and potential employers.'
-  }
-];
+// Transform SCAD workshop data into a format suitable for Pro Student dashboard
+export const mockWorkshops = scadWorkshops.map(workshop => ({
+  id: workshop.id,
+  title: workshop.title,
+  startDateTime: workshop.startDateTime,
+  endDateTime: workshop.endDateTime,
+  date: new Date(workshop.startDateTime).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }),
+  location: workshop.location,
+  description: workshop.shortDescription,
+  speakerBio: workshop.speakers.length > 0 ? workshop.speakers[0].bio : '',
+  agenda: workshop.agenda.map(item => `${item.time} - ${item.activity}`),
+  status: workshop.status
+}));
+
+// Export an initial empty array for the workshop management state
+export const initialWorkshopsState = {
+  workshops: [...mockWorkshops],
+  loading: false,
+  error: null
+};
 
 export const counselors = [
   {

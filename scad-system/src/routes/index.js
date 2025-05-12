@@ -13,6 +13,9 @@ import Profile from '../pages/Profile/Profile';
 import SuggestedCompanies from '../pages/SuggestedCompanies/SuggestedCompanies';
 import Majors from '../pages/Majors/Majors';
 import MajorSelection from '../pages/MajorSelection/MajorSelection';
+import WorkshopHub from '../pages/WorkshopHub/WorkshopHub';
+import AssessmentCenter from '../pages/AssessmentCenter/AssessmentCenter';
+import Certificates from '../pages/Certificates/Certificates';
 import Reports from '../pages/Reports';
 import { useAuth } from '../contexts/AuthContext';
 
@@ -116,6 +119,24 @@ export const appRoutes = [
     element: <MajorSelection />,
     protected: true,
     requiredRoles: ['student', 'proStudent']
+  },
+  {
+    path: '/workshops',
+    element: <WorkshopHub />,
+    protected: true,
+    requiredRoles: ['proStudent']
+  },
+  {
+    path: '/assessments',
+    element: <AssessmentCenter />,
+    protected: true,
+    requiredRoles: ['proStudent']
+  },
+  {
+    path: '/certificates',
+    element: <Certificates />,
+    protected: true,
+    requiredRoles: ['proStudent']
   },
   {
     path: '/',

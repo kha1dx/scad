@@ -3,7 +3,7 @@ import { PageHeader, PageTitle } from '../../../styles/components';
 import { applicationStatus } from '../../../data/mock/studentInternships';
 
 const ApplicationsList = () => {
-  const [applications, setApplications] = useState(applicationStatus);
+  const [applications] = useState(applicationStatus);
   const [statusFilter, setStatusFilter] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedApplication, setSelectedApplication] = useState(null);

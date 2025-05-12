@@ -15,8 +15,10 @@ import StatisticsCards from '../../../components/scadOffice/StatisticsCards/Stat
 import ActivityList from '../../../components/scadOffice/ActivityList/ActivityList';
 import ApprovalsList from '../../../components/scadOffice/ApprovalsList/ApprovalsList';
 import SettingsPanel from '../../../components/scadOffice/SettingsPanel/SettingsPanel';
+import WorkshopsManagement from '../../../components/scadOffice/WorkshopsManagement/WorkshopsManagement';
 import { CardGrid } from '../../../styles/components/ModernCard';
 import styled, { keyframes } from 'styled-components';
+import VideoCallSystemDemo from '../../../components/scadOffice/VideoCallSystem/VideoCallSystemDemo';
 
 // Space-themed styled components with explicit animation definitions
 const titleGlow = keyframes`
@@ -267,6 +269,10 @@ const ScadOfficeDashboard = () => {
         return <ReportsList />;
       case 'companies':
         return <CompaniesList />;
+      case 'workshops':
+        return <WorkshopsManagement />;
+      case 'calls':
+        return <VideoCallSystemDemo />;
       case 'settings':
         return (
           <SettingsPanel

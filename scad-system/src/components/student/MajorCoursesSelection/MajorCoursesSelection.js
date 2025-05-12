@@ -1,16 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { useNotifications } from '../../../contexts/NotificationContext';
-import { PageHeader, PageTitle } from '../../../styles/components';
 import { mockMajorCourses } from '../../../data/mock/majorCourses';
 
-const MajorCoursesSelection = ({ internship, studentMajor, onClose, onSave, selectedCourses = [] }) => {
+const MajorCoursesSelection = ({ studentMajor, selectedCourses = [], onSave, onClose, internship = {} }) => {
   const { addNotification } = useNotifications();
   const [availableCourses, setAvailableCourses] = useState([]);
   const [selectedCourseIds, setSelectedCourseIds] = useState(selectedCourses.map(course => course.id));
   const [searchTerm, setSearchTerm] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [selectedMajor, setSelectedMajor] = useState('');
-  const [courses, setCourses] = useState(mockMajorCourses);
+  const [courses] = useState(mockMajorCourses);
   
   useEffect(() => {
     // Fetch courses based on student's major
@@ -54,11 +52,11 @@ const MajorCoursesSelection = ({ internship, studentMajor, onClose, onSave, sele
       
       addNotification({
         title: "Courses Saved",
-        message: `Your helpful courses selection for the ${internship.company} internship has been saved.`,
+        message: `Your helpful courses selection${internship.company ? ` for the ${internship.company} internship` : ''} has been saved.`,
         type: "success",
       });
       
-      onClose();
+      if (onClose) onClose();
     }, 1000);
   };
   
@@ -89,7 +87,7 @@ const MajorCoursesSelection = ({ internship, studentMajor, onClose, onSave, sele
       </div>
       
       <div className="card" style={{ marginBottom: "1.5rem" }}>
-        <h3>Select courses that helped during your internship at {internship.company}</h3>
+        <h3>Select courses that helped during your internship{internship.company ? ` at ${internship.company}` : ''}</h3>
         <p style={{ marginBottom: "1rem" }}>
           Please select the courses from your major that provided knowledge or skills that were helpful during your internship.
           This information will help future students prepare for similar opportunities.

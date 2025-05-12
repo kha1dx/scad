@@ -1,7 +1,7 @@
 import styled from 'styled-components';
 import { glassDeep, glassHover } from '../common/glassmorphism';
 import { Card, CardWithHeader } from '../common/cards';
-import { Button as BaseButton, IconButton } from '../common/buttons';
+import { Button as BaseButton } from '../common/buttons';
 
 // Dashboard Container and Layout Components
 export const DashboardContainer = styled.div`

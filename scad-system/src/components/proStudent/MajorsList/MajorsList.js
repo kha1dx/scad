@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import styled from 'styled-components';
-import { Card, CardHeader, CardBody, CardTitle } from '../../../styles/components/ModernCard';
-import { ModalOverlay, ModalContent, ModalHeader, ModalSection, SectionTitle, CloseButton } from '../../../styles/components/Modal';
+import { Card, CardBody } from '../../../styles/components';
 
 // Mock data for available majors
 export const mockMajors = [
@@ -110,49 +109,51 @@ const MajorsList = () => {
 
   return (
     <MajorsContainer>
+      <Header>
+        <h2>Academic Majors</h2>
+        <p>View detailed information about available majors and their semester structure</p>
+      </Header>
+
       <FiltersCard>
-        <CardHeader>
-          <CardTitle>Filter Majors</CardTitle>
-        </CardHeader>
-        <CardBody>
-          <FilterGrid>
-            <FilterGroup>
-              <FilterLabel htmlFor="search">Search by name or description</FilterLabel>
-              <SearchInput 
-                type="text" 
-                id="search" 
-                placeholder="Search..." 
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-              />
-            </FilterGroup>
-            
-            <FilterGroup>
-              <FilterLabel htmlFor="faculty">Filter by Faculty</FilterLabel>
-              <FilterSelect 
-                id="faculty" 
-                value={filterFaculty}
-                onChange={(e) => setFilterFaculty(e.target.value)}
-              >
-                <option value="">All Faculties</option>
-                {faculties.map((faculty, index) => (
-                  <option key={index} value={faculty}>{faculty}</option>
-                ))}
-              </FilterSelect>
-            </FilterGroup>
-          </FilterGrid>
+        <h3>Filter Majors</h3>
+        
+        <FilterGrid>
+          <FilterGroup>
+            <FilterLabel htmlFor="search">Search by name or description</FilterLabel>
+            <SearchInput 
+              type="text" 
+              id="search" 
+              placeholder="Search..." 
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+            />
+          </FilterGroup>
           
-          <FilterActions>
-            <ClearButton 
-              onClick={() => {
-                setSearchTerm('');
-                setFilterFaculty('');
-              }}
+          <FilterGroup>
+            <FilterLabel htmlFor="faculty">Filter by Faculty</FilterLabel>
+            <FilterSelect 
+              id="faculty" 
+              value={filterFaculty}
+              onChange={(e) => setFilterFaculty(e.target.value)}
             >
-              Clear Filters
-            </ClearButton>
-          </FilterActions>
-        </CardBody>
+              <option value="">All Faculties</option>
+              {faculties.map((faculty, index) => (
+                <option key={index} value={faculty}>{faculty}</option>
+              ))}
+            </FilterSelect>
+          </FilterGroup>
+        </FilterGrid>
+        
+        <FilterActions>
+          <ClearButton 
+            onClick={() => {
+              setSearchTerm('');
+              setFilterFaculty('');
+            }}
+          >
+            Clear Filters
+          </ClearButton>
+        </FilterActions>
       </FiltersCard>
 
       {loading ? (
@@ -189,7 +190,9 @@ const MajorsList = () => {
                 </MajorCardContent>
                 
                 <MajorCardFooter>
-                  <ViewDetailsButton onClick={() => handleViewMajor(major)}>
+                  <ViewDetailsButton 
+                    onClick={() => handleViewMajor(major)}
+                  >
                     View Details
                   </ViewDetailsButton>
                 </MajorCardFooter>
@@ -211,37 +214,23 @@ const MajorsList = () => {
               <CloseButton onClick={closeMajorDetails}>&times;</CloseButton>
             </ModalHeader>
             
-            <ModalSection>
-              <SectionTitle>Description</SectionTitle>
-              <p>{selectedMajor.description}</p>
-            </ModalSection>
+            <ProgramDetail>{selectedMajor.description}</ProgramDetail>
             
-            <ModalSection>
-              <SectionTitle>Program Structure</SectionTitle>
+            <SemesterSection>
+              <SemesterTitle>Program Duration</SemesterTitle>
               <ProgramDetail>
-                <strong>Total Duration:</strong> {selectedMajor.totalSemesters} semesters ({Math.ceil(selectedMajor.totalSemesters/2)} years)
+                <strong>Total Semesters:</strong> {selectedMajor.totalSemesters}
               </ProgramDetail>
-              
-              <SemesterSection>
-                <SemesterTitle>Semester Breakdown</SemesterTitle>
-                <SemesterGrid>
-                  {Array.from({ length: selectedMajor.totalSemesters }, (_, i) => (
-                    <SemesterCard key={i}>
-                      Semester {i + 1}
-                    </SemesterCard>
-                  ))}
-                </SemesterGrid>
-              </SemesterSection>
-            </ModalSection>
+            </SemesterSection>
             
-            <ModalSection>
-              <SectionTitle>Career Opportunities</SectionTitle>
+            <SemesterSection>
+              <SemesterTitle>Career Opportunities</SemesterTitle>
               <CareersList>
                 {selectedMajor.careers.map((career, index) => (
                   <CareerItem key={index}>{career}</CareerItem>
                 ))}
               </CareersList>
-            </ModalSection>
+            </SemesterSection>
             
             <ModalActions>
               <CloseModalButton onClick={closeMajorDetails}>
@@ -258,6 +247,21 @@ const MajorsList = () => {
 // Styled Components
 const MajorsContainer = styled.div`
   width: 100%;
+  padding: 2rem;
+`;
+
+const Header = styled.header`
+  margin-bottom: 2rem;
+  
+  h2 {
+    color: ${({ theme }) => theme.colors.primary};
+    margin-bottom: 0.5rem;
+  }
+  
+  p {
+    color: ${({ theme }) => theme.colors.textSecondary};
+    font-size: 1.1rem;
+  }
 `;
 
 const FiltersCard = styled(Card)`
@@ -574,20 +578,51 @@ const SemesterTitle = styled.h4`
   color: ${props => props.theme.colors.textPrimary};
 `;
 
-const SemesterGrid = styled.div`
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
-  gap: 1rem;
+// Modal Components
+const ModalOverlay = styled.div`
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
 `;
 
-const SemesterCard = styled.div`
-  padding: 0.75rem;
-  background-color: ${props => props.theme.colors.primaryLight};
-  color: ${props => props.theme.colors.primary};
-  border-radius: 6px;
-  text-align: center;
-  font-weight: 500;
-  font-size: 0.9rem;
+const ModalContent = styled.div`
+  background-color: white;
+  border-radius: 8px;
+  padding: 2rem;
+  max-width: 800px;
+  width: 90%;
+  max-height: 90vh;
+  overflow: auto;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+`;
+
+const ModalHeader = styled.div`
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 1.5rem;
+`;
+
+const CloseButton = styled.button`
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  cursor: pointer;
+  color: ${({ theme }) => theme.colors.textSecondary};
+  padding: 0.25rem;
+  line-height: 1;
+  transition: color 0.2s ease;
+  
+  &:hover {
+    color: ${({ theme }) => theme.colors.primary};
+  }
 `;
 
 const CareersList = styled.ul`

@@ -1,384 +1,330 @@
 import React, { useState } from 'react';
-import styled from 'styled-components';
-import { Container } from '../../../styles/components/Layout';
-import { Card, CardHeader, CardBody, CardTitle } from '../../../styles/components/ModernCard';
-import { Link } from 'react-router-dom';
-import InternshipApplication from '../../../components/student/InternshipApplication/InternshipApplication';
-import { suggestedInternships, applicationStatus } from '../../../data/mock/studentInternships';
-import Notification from '../../../components/common/NotificationSystem/Notification';
-import { PrimaryButton, SecondaryButton } from '../../../styles/components';
-import { 
-  ModalOverlay, 
-  ModalContent, 
-  ModalHeader, 
-  ModalTitle, 
-  ModalSection, 
-  SectionTitle, 
-  CloseButton, 
-  ModalFooter 
-} from '../../../styles/components/Modal';
+import {FaUserGraduate, FaHome, FaGraduationCap, FaBuilding, FaFileAlt, FaClipboardList } from 'react-icons/fa';
+import {
+  DashboardContainer,
+  SpaceBackground,
+  WelcomeSection,
+  WelcomeTitle,
+  WelcomeText,
+  DashboardGrid,
+  GridColumn,
+  DashboardCard,
+  NotificationBar,
+  ViewAllButton,
+  SectionDivider,
+  SuggestedCompaniesSection,
+  CompanyCard,
+  CompanyLogo,
+  CompanyInfo,
+  CompanyName,
+  CompanyDescription,
+  CompanyTags,
+  CompanyTag,
+  ApplyButton
+} from '../../../styles/components/ProStudentDashboard/styles';
+import styled, { keyframes } from 'styled-components';
+import { glassDeep, glassHover } from '../../../styles/components/common/glassmorphism';
+import { Button, PageTitle } from '../../../styles/components';
+import { PageHeader } from '../../../styles/components';
 
-const StudentDashboard = () => {
-  // State for notifications
-  const [notification, setNotification] = useState(null);
-  // State for application modal
-  const [showApplicationModal, setShowApplicationModal] = useState(false);
-  // State for selected internship
-  const [selectedInternship, setSelectedInternship] = useState(null);
-  // State for details modal
-  const [showDetailsModal, setShowDetailsModal] = useState(false);
-  
-  // Function to handle opening the application modal
-  const handleOpenApplicationModal = (internship, e) => {
-    e.preventDefault(); // Prevent default link behavior
-    setSelectedInternship(internship);
-    setShowApplicationModal(true);
-  };
+// Import the components
+import StudentProfile from '../../../components/proStudent/StudentProfile';
+import MajorsList from '../../../components/proStudent/MajorsList/MajorsList';
+import SuggestedCompanies from '../../../components/proStudent/SuggestedCompanies/SuggestedCompanies';
+import Internships from '../../../pages/Internships/Internships';
+import ReportManagement from '../../../components/student/ReportManagement/ReportManagement';
+import ApplicationsList from '../../../components/student/ApplicationsList/ApplicationsList';
 
-  // Function to handle closing the application modal
-  const handleCloseApplicationModal = () => {
-    setShowApplicationModal(false);
-    setSelectedInternship(null);
-  };
+// Import mock data
+import companiesData from '../../../data/mock/companies';
 
-  // Function to handle viewing internship details
-  const handleViewDetails = (internship, e) => {
-    e.preventDefault();
-    setSelectedInternship(internship);
-    setShowDetailsModal(true);
-  };
-
-  // Function to handle closing the details modal
-  const handleCloseDetailsModal = () => {
-    setShowDetailsModal(false);
-    setSelectedInternship(null);
-  };
-
-  return (
-    <Container>
-      {/* Notification */}
-      {notification && (
-        <Notification 
-          message={notification.message} 
-          type={notification.type} 
-          onClose={() => setNotification(null)} 
-        />
-      )}
-      
-      {/* Application Modal */}
-      {showApplicationModal && selectedInternship && (
-        <ModalOverlay>
-          <ModalContent style={{ maxWidth: '850px', maxHeight: '90vh', overflow: 'auto' }}>
-            <InternshipApplication 
-              internship={selectedInternship} 
-              onClose={handleCloseApplicationModal}
-            />
-          </ModalContent>
-        </ModalOverlay>
-      )}
-      
-      {/* Internship Details Modal */}
-      {showDetailsModal && selectedInternship && (
-        <ModalOverlay>
-          <ModalContent>
-            <ModalHeader>
-              <ModalTitle>{selectedInternship.title}</ModalTitle>
-              <CloseButton onClick={handleCloseDetailsModal}>&times;</CloseButton>
-            </ModalHeader>
-            
-            <ModalSection>
-              <SectionTitle>Internship Details</SectionTitle>
-              <DetailGrid>
-                <DetailItem>
-                  <DetailItemLabel>Duration</DetailItemLabel>
-                  <DetailItemValue>{selectedInternship.duration}</DetailItemValue>
-                </DetailItem>
-                <DetailItem>
-                  <DetailItemLabel>Application Deadline</DetailItemLabel>
-                  <DetailItemValue>{selectedInternship.deadline}</DetailItemValue>
-                </DetailItem>
-                <DetailItem>
-                  <DetailItemLabel>Start Date</DetailItemLabel>
-                  <DetailItemValue>Flexible</DetailItemValue>
-                </DetailItem>
-                <DetailItem>
-                  <DetailItemLabel>Type</DetailItemLabel>
-                  <DetailItemValue>Full-time</DetailItemValue>
-                </DetailItem>
-              </DetailGrid>
-            </ModalSection>
-            
-            <ModalSection>
-              <SectionTitle>Description</SectionTitle>
-              <DetailDescription>
-                {selectedInternship.company} is looking for a talented {selectedInternship.title} to join our team. 
-                This is a great opportunity to gain hands-on experience in a fast-paced environment.
-                The intern will work closely with our team on real projects and gain valuable industry experience.
-              </DetailDescription>
-            </ModalSection>
-            
-            <ModalSection>
-              <SectionTitle>Requirements</SectionTitle>
-              <DetailList>
-                <DetailListItem>Currently pursuing a degree in a relevant field</DetailListItem>
-                <DetailListItem>Strong problem-solving skills</DetailListItem>
-                <DetailListItem>Excellent communication skills</DetailListItem>
-                <DetailListItem>Ability to work in a team environment</DetailListItem>
-              </DetailList>
-            </ModalSection>
-            
-            <ModalSection>
-              <SectionTitle>Responsibilities</SectionTitle>
-              <DetailList>
-                <DetailListItem>Assist in the development of new features</DetailListItem>
-                <DetailListItem>Collaborate with cross-functional teams</DetailListItem>
-                <DetailListItem>Participate in code reviews and team meetings</DetailListItem>
-                <DetailListItem>Document processes and contribute to knowledge base</DetailListItem>
-              </DetailList>
-            </ModalSection>
-            
-            <ModalFooter>
-              <ModalSecondaryButton onClick={handleCloseDetailsModal}>
-                Close
-              </ModalSecondaryButton>
-              <ModalPrimaryButton onClick={() => {
-                handleCloseDetailsModal();
-                handleOpenApplicationModal(selectedInternship, { preventDefault: () => {} });
-              }}>
-                Apply Now
-              </ModalPrimaryButton>
-            </ModalFooter>
-          </ModalContent>
-        </ModalOverlay>
-      )}
-      
-      <Card>
-        <CardHeader>
-          <CardTitle>Student Dashboard</CardTitle>
-        </CardHeader>
-        <CardBody>
-          <WelcomeCard>
-            <h2>Welcome to SCAD System</h2>
-            <p>Find internships that match your interests and skills.</p>
-          </WelcomeCard>
-        </CardBody>
-      </Card>
-      
-      <DashboardGrid>
-        <GridColumn>
-          <Card>
-            <CardHeader>
-              <CardTitle>Application Status</CardTitle>
-              <ViewAllLink to="/applications">View All</ViewAllLink>
-            </CardHeader>
-            <CardBody>
-              {applicationStatus.length > 0 ? (
-                <ApplicationsList>
-                  {applicationStatus.map(application => (
-                    <ApplicationItem key={application.id}>
-                      <ApplicationLogo src={application.logo || application.companyLogo} alt={application.company} />
-                      <ApplicationInfo>
-                        <ApplicationTitle>{application.position}</ApplicationTitle>
-                        <ApplicationCompany>{application.company}</ApplicationCompany>
-                        <ApplicationStatusRow>
-                          <StatusBadge status={application.status.toLowerCase()}>
-                            {application.status}
-                          </StatusBadge>
-                          <ApplicationDate>Updated: {application.lastUpdate}</ApplicationDate>
-                        </ApplicationStatusRow>
-                        <ApplicationNextStep>{application.nextStep}</ApplicationNextStep>
-                      </ApplicationInfo>
-                    </ApplicationItem>
-                  ))}
-                </ApplicationsList>
-              ) : (
-                <EmptyState>
-                  <p>You haven't applied to any internships yet.</p>
-                  <LinkButton to="/internships">Browse Internships</LinkButton>
-                </EmptyState>
-              )}
-            </CardBody>
-          </Card>
-          
-          <Card>
-            <CardHeader>
-              <CardTitle>Profile Completion</CardTitle>
-            </CardHeader>
-            <CardBody>
-              <ProfileCompletion>
-                <ProgressBar>
-                  <ProgressFill width="75%" />
-                </ProgressBar>
-                <ProgressText>75% Complete</ProgressText>
-                <ProfileTasks>
-                  <ProfileTask completed>
-                    <TaskIcon completed>✓</TaskIcon>
-                    <TaskText completed>Basic Information</TaskText>
-                  </ProfileTask>
-                  <ProfileTask completed>
-                    <TaskIcon completed>✓</TaskIcon>
-                    <TaskText completed>Education Details</TaskText>
-                  </ProfileTask>
-                  <ProfileTask completed>
-                    <TaskIcon completed>✓</TaskIcon>
-                    <TaskText completed>Skills & Interests</TaskText>
-                  </ProfileTask>
-                  <ProfileTask>
-                    <TaskIcon>○</TaskIcon>
-                    <TaskText>Upload Resume</TaskText>
-                  </ProfileTask>
-                </ProfileTasks>
-                <CompleteProfileButton to="/profile">Complete Profile</CompleteProfileButton>
-              </ProfileCompletion>
-            </CardBody>
-          </Card>
-        </GridColumn>
-        
-        <GridColumn>
-          <Card>
-            <CardHeader>
-              <CardTitle>Suggested Internships</CardTitle>
-              <ViewAllLink to="/internships">View All</ViewAllLink>
-            </CardHeader>
-            <CardBody>
-              <InternshipsList>
-                {suggestedInternships.map(internship => (
-                  <InternshipCard key={internship.id}>
-                    <InternshipHeader>
-                      <CompanyLogo src={internship.logo || internship.companyLogo} alt={internship.company} />
-                      <InternshipInfo>
-                        <InternshipTitle>{internship.title}</InternshipTitle>
-                        <InternshipCompany>{internship.company}</InternshipCompany>
-                        <InternshipLocation>{internship.location}</InternshipLocation>
-                      </InternshipInfo>
-                      <MatchBadge percentage={internship.matchPercentage}>
-                        {internship.matchPercentage}% Match
-                      </MatchBadge>
-                    </InternshipHeader>
-                    
-                    <InternshipDetails>
-                      <InternshipDetail>
-                        <DetailLabel>Duration:</DetailLabel>
-                        <DetailValue>{internship.duration}</DetailValue>
-                      </InternshipDetail>
-                      <InternshipDetail>
-                        <DetailLabel>Deadline:</DetailLabel>
-                        <DetailValue>{internship.deadline}</DetailValue>
-                      </InternshipDetail>
-                    </InternshipDetails>
-                    
-                    <InternshipActions>
-                      <ViewDetailsButton 
-                        to={`/internships/${internship.id}`}
-                        onClick={(e) => handleViewDetails(internship, e)}
-                      >
-                        View Details
-                      </ViewDetailsButton>
-                      <ApplyButton 
-                        to={`/apply/${internship.id}`}
-                        onClick={(e) => handleOpenApplicationModal(internship, e)}
-                      >
-                        Apply Now
-                      </ApplyButton>
-                    </InternshipActions>
-                  </InternshipCard>
-                ))}
-              </InternshipsList>
-            </CardBody>
-          </Card>
-          
-          <Card>
-            <CardHeader>
-              <CardTitle>Upcoming Deadlines</CardTitle>
-            </CardHeader>
-            <CardBody>
-              <DeadlinesList>
-                <DeadlineItem urgent>
-                  <DeadlineDate>May 15, 2025</DeadlineDate>
-                  <DeadlineInfo>
-                    <DeadlineTitle>Frontend Developer Intern</DeadlineTitle>
-                    <DeadlineCompany>Tech Solutions Inc.</DeadlineCompany>
-                  </DeadlineInfo>
-                  <DeadlineTag urgent>2 days left</DeadlineTag>
-                </DeadlineItem>
-                
-                <DeadlineItem>
-                  <DeadlineDate>May 20, 2025</DeadlineDate>
-                  <DeadlineInfo>
-                    <DeadlineTitle>Data Analyst Intern</DeadlineTitle>
-                    <DeadlineCompany>Data Insights Co.</DeadlineCompany>
-                  </DeadlineInfo>
-                  <DeadlineTag>7 days left</DeadlineTag>
-                </DeadlineItem>
-                
-                <DeadlineItem>
-                  <DeadlineDate>May 25, 2025</DeadlineDate>
-                  <DeadlineInfo>
-                    <DeadlineTitle>Mobile App Developer Intern</DeadlineTitle>
-                    <DeadlineCompany>App Innovators</DeadlineCompany>
-                  </DeadlineInfo>
-                  <DeadlineTag>12 days left</DeadlineTag>
-                </DeadlineItem>
-              </DeadlinesList>
-            </CardBody>
-          </Card>
-        </GridColumn>
-      </DashboardGrid>
-    </Container>
-  );
-};
-
-// Styled Components
-const DashboardGrid = styled.div`
-  display: grid;
-  grid-template-columns: 1fr 1.5fr;
-  gap: 20px;
-  
-  @media (max-width: 1200px) {
-    grid-template-columns: 1fr;
-  }
+// Advanced moving neon glow animations
+const neonPulse = keyframes`
+  0% { opacity: 0.3; }
+  50% { opacity: 0.8; }
+  100% { opacity: 0.3; }
 `;
 
-const GridColumn = styled.div`
+// Animation for the moving light border
+const borderGlow = keyframes`
+  0% { box-shadow: 0 0 10px rgba(99, 102, 241, 0.3), inset 0 0 5px rgba(99, 102, 241, 0.1); }
+  50% { box-shadow: 0 0 15px rgba(99, 102, 241, 0.5), inset 0 0 8px rgba(99, 102, 241, 0.2); }
+  100% { box-shadow: 0 0 10px rgba(99, 102, 241, 0.3), inset 0 0 5px rgba(99, 102, 241, 0.1); }
+`;
+
+// Orbital neon movement for the glow effect
+const orbitGlow = keyframes`
+  0% { transform: translateX(-100%) translateY(-100%) scale(0.8); }
+  25% { transform: translateX(200%) translateY(-50%) scale(1); }
+  50% { transform: translateX(200%) translateY(200%) scale(1.2); }
+  75% { transform: translateX(-50%) translateY(200%) scale(1); }
+  100% { transform: translateX(-100%) translateY(-100%) scale(0.8); }
+`;
+
+// Subtle perimeter scan effect
+const scanEffect = keyframes`
+  0% { background-position: 0% 0%; }
+  100% { background-position: 200% 0%; }
+`;
+
+// Navigation Header Components
+const NavContainer = styled.nav`
   display: flex;
-  flex-direction: column;
-  gap: 20px;
-`;
-
-const WelcomeCard = styled.div`
-  background-color: #fff;
-  border-radius: 10px;
-  padding: 20px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  gap: 1.25rem;
+  margin-bottom: 2.5rem;
+  flex-wrap: wrap;
+  background: rgba(15, 23, 42, 0.65);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-radius: 14px;
+  padding: 0.85rem 1rem;
+  position: relative;
+  overflow: hidden;
+  z-index: 1;
   
-  h2 {
-    color: #2196f3;
-    margin-top: 0;
+  /* Futuristic glassy border effect */
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+  animation: ${borderGlow} 4s infinite ease-in-out;
+  
+  /* Space background gradients */
+  &:before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: 
+      radial-gradient(circle at 15% 50%, rgba(99, 102, 241, 0.12) 0%, transparent 45%),
+      radial-gradient(circle at 85% 30%, rgba(124, 58, 237, 0.08) 0%, transparent 45%);
+    z-index: -1;
   }
   
-  p {
-    color: #666;
-    margin-bottom: 0;
+  /* Dynamic neon glow orb that moves around container edges */
+  &:after {
+    content: '';
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    top: 0;
+    left: 0;
+    z-index: -1;
+    
+    /* Star-like dots in background */
+    background-image: 
+      radial-gradient(1px 1px at 20% 30%, rgba(255, 255, 255, 0.8) 1px, transparent 0),
+      radial-gradient(1px 1px at 40% 70%, rgba(255, 255, 255, 0.7) 1px, transparent 0),
+      radial-gradient(1px 1px at 60% 40%, rgba(255, 255, 255, 0.8) 1px, transparent 0),
+      radial-gradient(1px 1px at 80% 60%, rgba(255, 255, 255, 0.7) 1px, transparent 0);
+    opacity: 0.4;
+  }
+  
+  /* Moving perimeter glow effect */
+  &:before {
+    background: linear-gradient(90deg, 
+      transparent 0%, 
+      rgba(99, 102, 241, 0.1) 25%, 
+      rgba(124, 58, 237, 0.2) 50%, 
+      rgba(99, 102, 241, 0.1) 75%, 
+      transparent 100%
+    );
+    background-size: 200% 100%;
+    animation: ${scanEffect} 8s infinite linear;
+  }
+  
+  /* Orbital neon glow */
+  .neon-orb {
+    position: absolute;
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    background: radial-gradient(
+      circle at center,
+      rgba(99, 102, 241, 0.4) 0%,
+      rgba(124, 58, 237, 0.2) 40%,
+      transparent 70%
+    );
+    filter: blur(20px);
+    animation: ${orbitGlow} 15s infinite ease-in-out;
+    z-index: -1;
+    opacity: 0.6;
+  }
+  
+  /* Pulsing neon spots */
+  .neon-spot-1, .neon-spot-2, .neon-spot-3 {
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    z-index: -1;
+    filter: blur(10px);
+  }
+  
+  .neon-spot-1 {
+    background: rgba(99, 102, 241, 0.7);
+    top: 10px;
+    right: 30%;
+    animation: ${neonPulse} 3s infinite ease-in-out;
+  }
+  
+  .neon-spot-2 {
+    background: rgba(124, 58, 237, 0.7);
+    bottom: 15px;
+    left: 25%;
+    animation: ${neonPulse} 4s 0.5s infinite ease-in-out;
+  }
+  
+  .neon-spot-3 {
+    background: rgba(79, 70, 229, 0.7);
+    top: 50%;
+    left: 15px;
+    animation: ${neonPulse} 5s 1s infinite ease-in-out;
+  }
+  
+  @media (max-width: 768px) {
+    flex-direction: column;
+    padding: 1rem;
+    gap: 0.85rem;
   }
 `;
 
-const ApplicationsList = styled.div`
+const NavLogo = styled.div`
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.95);
   display: flex;
-  flex-direction: column;
-  gap: 15px;
+  align-items: center;
+  gap: 0.5rem;
+  text-shadow: 0 0 10px rgba(99, 102, 241, 0.5);
+  
+  svg {
+    color: rgba(99, 102, 241, 0.9);
+    filter: drop-shadow(0 0 5px rgba(99, 102, 241, 0.7));
+    font-size: 1.8rem;
+  }
+  
+  &:hover {
+    color: white;
+    text-shadow: 0 0 15px rgba(99, 102, 241, 0.7);
+    
+    svg {
+      filter: drop-shadow(0 0 8px rgba(99, 102, 241, 0.9));
+    }
+  }
+`;
+
+const NavButton = styled(Button)`
+  flex: 1;
+  min-width: 150px;
+  background: ${props => props.active ? 'rgba(79, 70, 229, 0.75)' : 'rgba(15, 23, 42, 0.4)'};
+  color: ${props => props.active ? 'white' : 'rgba(255, 255, 255, 0.8)'};
+  border: ${props => props.active ? '1px solid rgba(99, 102, 241, 0.5)' : '1px solid rgba(148, 163, 184, 0.2)'};
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+  
+  /* Improved hover effect with neon glow */
+  &:hover {
+    background: ${props => props.active ? 'rgba(79, 70, 229, 0.85)' : 'rgba(99, 102, 241, 0.25)'};
+    transform: translateY(-3px);
+    box-shadow: ${props => props.active ? 
+      '0 8px 25px -5px rgba(79, 70, 229, 0.5), 0 0 15px rgba(99, 102, 241, 0.6)' : 
+      '0 7px 20px -5px rgba(31, 38, 135, 0.3), 0 0 12px rgba(99, 102, 241, 0.4)'};
+    color: white;
+    text-shadow: 0 0 8px rgba(255, 255, 255, 0.8);
+    
+    svg {
+      transform: scale(1.1);
+      filter: drop-shadow(0 0 5px rgba(99, 102, 241, 0.8));
+    }
+  }
+  
+  /* Active state enhanced neon glow effect */
+  ${props => props.active && `
+    text-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
+    box-shadow: 0 0 18px rgba(99, 102, 241, 0.6), inset 0 0 8px rgba(99, 102, 241, 0.4);
+  `}
+  
+  /* Futuristic gradient overlay */
+  &:before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(
+      135deg,
+      ${props => props.active 
+        ? 'rgba(129, 140, 248, 0.4) 0%, rgba(79, 70, 229, 0.4) 100%'
+        : 'rgba(255, 255, 255, 0.05) 0%, rgba(15, 23, 42, 0.05) 100%'}
+    );
+    z-index: -1;
+  }
+  
+  /* Enhanced shiny animation on hover */
+  &:after {
+    content: '';
+    position: absolute;
+    width: 150%;
+    height: 200%;
+    top: -200%;
+    left: -50%;
+    background: linear-gradient(
+      45deg,
+      transparent 0%,
+      rgba(255, 255, 255, 0.1) 45%,
+      rgba(255, 255, 255, 0.4) 50%,
+      rgba(255, 255, 255, 0.1) 55%,
+      transparent 100%
+    );
+    transform: rotate(25deg);
+    transition: all 0.5s cubic-bezier(0.19, 1, 0.22, 1);
+    z-index: 1;
+  }
+  
+  &:hover:after {
+    top: 200%;
+    left: 100%;
+  }
+  
+  svg {
+    font-size: 1.2rem;
+    margin-right: 0.5rem;
+    vertical-align: middle;
+    position: relative;
+    top: -1px;
+    transition: all 0.3s ease;
+    
+    /* Enhanced icon glow effect on active state */
+    ${props => props.active && `
+      filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.7));
+    `}
+  }
+`;
+
+// Student-specific components
+const ApplicationStatusCard = styled(DashboardCard)`
+  h3 {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
 `;
 
 const ApplicationItem = styled.div`
   display: flex;
-  align-items: flex-start;
-  padding: 15px;
+  align-items: center;
+  padding: 1rem;
   border-radius: 8px;
-  background-color: #f9f9f9;
-  transition: transform 0.2s;
+  background: rgba(255, 255, 255, 0.05);
+  margin-bottom: 1rem;
+  transition: all 0.3s ease;
   
   &:hover {
+    background: rgba(255, 255, 255, 0.1);
     transform: translateY(-2px);
-    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
   }
 `;
 
@@ -387,465 +333,370 @@ const ApplicationLogo = styled.img`
   height: 50px;
   border-radius: 8px;
   object-fit: cover;
-  margin-right: 15px;
+  margin-right: 1rem;
 `;
 
 const ApplicationInfo = styled.div`
   flex: 1;
 `;
 
-const ApplicationTitle = styled.div`
-  font-weight: bold;
-  font-size: 16px;
-  margin-bottom: 4px;
+const ApplicationTitle = styled.h4`
+  margin: 0 0 0.25rem 0;
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 1rem;
 `;
 
-const ApplicationCompany = styled.div`
-  color: #666;
-  font-size: 14px;
-  margin-bottom: 8px;
+const ApplicationCompany = styled.p`
+  margin: 0 0 0.5rem 0;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 0.9rem;
 `;
 
 const ApplicationStatusRow = styled.div`
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 6px;
+  margin-bottom: 0.5rem;
 `;
 
 const StatusBadge = styled.span`
-  display: inline-block;
-  padding: 4px 8px;
-  border-radius: 4px;
-  font-size: 12px;
+  padding: 0.25rem 0.75rem;
+  border-radius: 20px;
+  font-size: 0.8rem;
   font-weight: 500;
-  color: white;
-  background-color: ${props => 
-    props.status === 'accepted' ? '#4caf50' : 
-    props.status === 'rejected' ? '#f44336' : 
-    props.status === 'interview' ? '#ff9800' : 
-    '#2196f3'};
+  background: ${props => {
+    switch(props.status) {
+      case 'pending': return 'rgba(234, 179, 8, 0.2)';
+      case 'accepted': return 'rgba(34, 197, 94, 0.2)';
+      case 'rejected': return 'rgba(239, 68, 68, 0.2)';
+      default: return 'rgba(148, 163, 184, 0.2)';
+    }
+  }};
+  color: ${props => {
+    switch(props.status) {
+      case 'pending': return 'rgba(234, 179, 8, 0.9)';
+      case 'accepted': return 'rgba(34, 197, 94, 0.9)';
+      case 'rejected': return 'rgba(239, 68, 68, 0.9)';
+      default: return 'rgba(148, 163, 184, 0.9)';
+    }
+  }};
 `;
 
-const ApplicationDate = styled.div`
-  font-size: 12px;
-  color: #888;
+const ApplicationDate = styled.span`
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.5);
 `;
 
-const ApplicationNextStep = styled.div`
-  font-size: 13px;
-  color: #555;
+const ApplicationNextStep = styled.p`
+  margin: 0;
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.7);
 `;
 
 const EmptyState = styled.div`
   text-align: center;
-  padding: 30px 0;
+  padding: 2rem;
+  color: rgba(255, 255, 255, 0.6);
   
   p {
-    color: #666;
-    margin-bottom: 15px;
+    margin-bottom: 1rem;
   }
 `;
 
-const LinkButton = styled(Link)`
+const LinkButton = styled(Button)`
   display: inline-block;
-  background: rgba(79, 70, 229, 0.85);
-  color: white;
-  padding: 8px 16px;
-  border-radius: 8px;
-  text-decoration: none;
-  font-weight: 500;
-  transition: all 0.25s ease;
-  position: relative;
-  overflow: hidden;
-  
-  &:before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: linear-gradient(
-      135deg,
-      rgba(129, 140, 248, 0.2) 0%,
-      rgba(99, 102, 241, 0.2) 50%,
-      rgba(79, 70, 229, 0.1) 100%
-    );
-    z-index: -1;
-  }
-  
-  &:hover {
-    background: rgba(79, 70, 229, 0.95);
-    transform: translateY(-2px);
-    box-shadow: 0 8px 25px -5px rgba(79, 70, 229, 0.5), 0 0 0 2px rgba(129, 140, 248, 0.3);
-  }
+  margin-top: 0.5rem;
 `;
 
 const ProfileCompletion = styled.div`
-  padding: 10px 0;
+  text-align: center;
 `;
 
 const ProgressBar = styled.div`
   height: 8px;
-  background-color: #e0e0e0;
+  background: rgba(255, 255, 255, 0.1);
   border-radius: 4px;
-  margin-bottom: 8px;
+  margin-bottom: 0.5rem;
   overflow: hidden;
 `;
 
 const ProgressFill = styled.div`
   height: 100%;
   width: ${props => props.width || '0%'};
-  background-color: #4caf50;
+  background: linear-gradient(90deg, rgba(99, 102, 241, 0.8), rgba(124, 58, 237, 0.8));
   border-radius: 4px;
+  transition: width 0.5s ease;
 `;
 
-const ProgressText = styled.div`
-  font-size: 14px;
-  color: #666;
-  margin-bottom: 20px;
-  text-align: right;
+const ProgressText = styled.p`
+  margin: 0 0 1rem 0;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 0.9rem;
 `;
 
 const ProfileTasks = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  margin-bottom: 20px;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
 `;
 
 const ProfileTask = styled.div`
   display: flex;
   align-items: center;
+  gap: 0.75rem;
 `;
 
 const TaskIcon = styled.span`
-  display: flex;
-  align-items: center;
-  justify-content: center;
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  background-color: ${props => props.completed ? '#e3f2fd' : '#f5f5f5'};
-  color: ${props => props.completed ? '#2196f3' : '#9e9e9e'};
-  margin-right: 10px;
-  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: ${props => props.completed ? 'rgba(34, 197, 94, 0.2)' : 'rgba(255, 255, 255, 0.1)'};
+  color: ${props => props.completed ? 'rgba(34, 197, 94, 0.9)' : 'rgba(255, 255, 255, 0.5)'};
+  font-size: 0.9rem;
 `;
 
 const TaskText = styled.span`
-  color: ${props => props.completed ? '#333' : '#666'};
-  text-decoration: ${props => props.completed ? 'line-through' : 'none'};
+  color: ${props => props.completed ? 'rgba(255, 255, 255, 0.9)' : 'rgba(255, 255, 255, 0.6)'};
+  font-size: 0.9rem;
 `;
 
-const CompleteProfileButton = styled(Link)`
-  display: block;
-  text-align: center;
-  background: rgba(79, 70, 229, 0.85);
-  color: white;
-  padding: 10px;
-  border-radius: 8px;
-  text-decoration: none;
-  font-weight: 500;
-  transition: all 0.25s ease;
-  position: relative;
-  overflow: hidden;
-  border: 1px solid rgba(99, 102, 241, 0.5);
-  
-  &:before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: linear-gradient(
-      135deg,
-      rgba(129, 140, 248, 0.2) 0%,
-      rgba(99, 102, 241, 0.2) 50%,
-      rgba(79, 70, 229, 0.1) 100%
-    );
-    z-index: -1;
-  }
-  
-  &:hover {
-    background: rgba(79, 70, 229, 0.95);
-    transform: translateY(-2px);
-    box-shadow: 0 8px 25px -5px rgba(79, 70, 229, 0.5), 0 0 0 2px rgba(129, 140, 248, 0.3);
-  }
+const CompleteProfileButton = styled(Button)`
+  margin-top: 0.5rem;
 `;
 
-const InternshipsList = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 15px;
-`;
+const StudentDashboard = () => {
+  const [activeView, setActiveView] = useState('dashboard');
+  const [notification, setNotification] = useState(null);
 
-const InternshipCard = styled.div`
-  border: 1px solid #eee;
-  border-radius: 8px;
-  padding: 15px;
-  transition: transform 0.2s, box-shadow 0.2s;
-  
-  &:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-  }
-`;
 
-const InternshipHeader = styled.div`
-  display: flex;
-  align-items: center;
-  margin-bottom: 15px;
-`;
+  // Mock data for application status
+  const applicationStatus = [
+    {
+      id: 1,
+      position: 'Software Development Intern',
+      company: 'Tech Solutions Inc.',
+      status: 'Pending',
+      lastUpdate: '2024-03-05',
+      nextStep: 'Interview scheduled for March 12',
+      logo: 'https://via.placeholder.com/50'
+    },
+    {
+      id: 2,
+      position: 'Marketing Assistant',
+      company: 'Global Marketing',
+      status: 'Accepted',
+      lastUpdate: '2024-03-01',
+      nextStep: 'Start date: June 1, 2024',
+      logo: 'https://via.placeholder.com/50'
+    },
+    {
+      id: 3,
+      position: 'Data Analysis Intern',
+      company: 'Data Insights Co.',
+      status: 'Rejected',
+      lastUpdate: '2024-02-28',
+      nextStep: 'Consider applying to other positions',
+      logo: 'https://via.placeholder.com/50'
+    }
+  ];
 
-const CompanyLogo = styled.img`
-  width: 50px;
-  height: 50px;
-  border-radius: 8px;
-  object-fit: cover;
-  margin-right: 15px;
-`;
+  // Use the imported companies data instead of hardcoded data
+  const suggestedCompanies = companiesData.slice(0, 2); // Get first 2 companies for the dashboard
 
-const InternshipInfo = styled.div`
-  flex: 1;
-`;
+  const renderView = () => {
+    switch (activeView) {
+      case 'dashboard':
+        return (
+          <>
+            <WelcomeSection>
+              <WelcomeTitle>Welcome, Student!</WelcomeTitle>
+              <WelcomeText>
+                Your personalized dashboard is here to help you navigate your academic and career journey.
+                Explore workshops, and discover internship opportunities.
+              </WelcomeText>
+            </WelcomeSection>
 
-const InternshipTitle = styled.div`
-  font-weight: bold;
-  font-size: 16px;
-  margin-bottom: 4px;
-`;
+            <DashboardGrid>
+              <GridColumn>
+                <ApplicationStatusCard>
+                  <h3>
+                    Application Status
+                    <ViewAllButton onClick={() => setActiveView('applications')}>View All</ViewAllButton>
+                  </h3>
+                  {applicationStatus.length > 0 ? (
+                    <div>
+                      {applicationStatus.map(application => (
+                        <ApplicationItem key={application.id}>
+                          <ApplicationLogo src={application.logo} alt={application.company} />
+                          <ApplicationInfo>
+                            <ApplicationTitle>{application.position}</ApplicationTitle>
+                            <ApplicationCompany>{application.company}</ApplicationCompany>
+                            <ApplicationStatusRow>
+                              <StatusBadge status={application.status.toLowerCase()}>
+                                {application.status}
+                              </StatusBadge>
+                              <ApplicationDate>Updated: {application.lastUpdate}</ApplicationDate>
+                            </ApplicationStatusRow>
+                            <ApplicationNextStep>{application.nextStep}</ApplicationNextStep>
+                          </ApplicationInfo>
+                        </ApplicationItem>
+                      ))}
+                    </div>
+                  ) : (
+                    <EmptyState>
+                      <p>You haven't applied to any internships yet.</p>
+                      <LinkButton>Browse Internships</LinkButton>
+                    </EmptyState>
+                  )}
+                </ApplicationStatusCard>
+              </GridColumn>
 
-const InternshipCompany = styled.div`
-  color: #666;
-  font-size: 14px;
-  margin-bottom: 4px;
-`;
+              <GridColumn>
+                <DashboardCard>
+                  <h3>Profile Completion</h3>
+                  <ProfileCompletion>
+                    <ProgressBar>
+                      <ProgressFill width="75%" />
+                    </ProgressBar>
+                    <ProgressText>75% Complete</ProgressText>
+                    <ProfileTasks>
+                      <ProfileTask completed>
+                        <TaskIcon completed>✓</TaskIcon>
+                        <TaskText completed>Basic Information</TaskText>
+                      </ProfileTask>
+                      <ProfileTask completed>
+                        <TaskIcon completed>✓</TaskIcon>
+                        <TaskText completed>Education Details</TaskText>
+                      </ProfileTask>
+                      <ProfileTask completed>
+                        <TaskIcon completed>✓</TaskIcon>
+                        <TaskText completed>Skills & Interests</TaskText>
+                      </ProfileTask>
+                      <ProfileTask>
+                        <TaskIcon>○</TaskIcon>
+                        <TaskText>Upload Resume</TaskText>
+                      </ProfileTask>
+                    </ProfileTasks>
+                    <CompleteProfileButton>Complete Profile</CompleteProfileButton>
+                  </ProfileCompletion>
+                </DashboardCard>
+              </GridColumn>
+            </DashboardGrid>
 
-const InternshipLocation = styled.div`
-  font-size: 14px;
-  color: #666;
-`;
+            <SectionDivider />
 
-const MatchBadge = styled.div`
-  background-color: ${props => 
-    props.percentage >= 90 ? '#4caf50' : 
-    props.percentage >= 80 ? '#ff9800' : 
-    '#f44336'};
-  color: white;
-  padding: 4px 8px;
-  border-radius: 4px;
-  font-size: 12px;
-  font-weight: 500;
-`;
+            <DashboardGrid>
+              <GridColumn>
+                <DashboardCard>
+                  <h3>Suggested Companies</h3>
+                  <SuggestedCompaniesSection>
+                    {suggestedCompanies.map(company => (
+                      <CompanyCard key={company.id}>
+                        <CompanyLogo src={company.logo} alt={company.name} />
+                        <CompanyInfo>
+                          <CompanyName>{company.name}</CompanyName>
+                          <CompanyDescription>{company.description}</CompanyDescription>
+                          <CompanyTags>
+                            {company.interests.map(interest => (
+                              <CompanyTag key={interest}>{interest}</CompanyTag>
+                            ))}
+                          </CompanyTags>
+                          <ApplyButton>Apply Now</ApplyButton>
+                        </CompanyInfo>
+                      </CompanyCard>
+                    ))}
+                  </SuggestedCompaniesSection>
+                </DashboardCard>
+              </GridColumn>
+            </DashboardGrid>
+          </>
+        );
+      case 'profile':
+        return <StudentProfile />;
+      case 'majors':
+        return <MajorsList />;
+      case 'internships':
+        return <Internships />;
+      case 'companies':
+        return <SuggestedCompanies />;
+      case 'reports':
+        return <ReportManagement />;
+      case 'applications':
+        return <ApplicationsList />;
+      default:
+        return null;
+    }
+  };
 
-const InternshipDetails = styled.div`
-  display: flex;
-  justify-content: space-between;
-  margin-bottom: 15px;
-  padding-bottom: 15px;
-  border-bottom: 1px solid #eee;
-`;
-
-const InternshipDetail = styled.div`
-  display: flex;
-  flex-direction: column;
-`;
-
-const DetailLabel = styled.span`
-  font-size: 12px;
-  color: #888;
-  margin-bottom: 4px;
-`;
-
-const DetailValue = styled.span`
-  font-size: 14px;
-  font-weight: 500;
-  color: #333;
-`;
-
-const InternshipActions = styled.div`
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-`;
-
-const ViewDetailsButton = styled(Link)`
-  flex: 1;
-  text-align: center;
-  padding: 8px 0;
-  border: 1.5px solid rgba(99, 102, 241, 0.6);
-  border-radius: 8px;
-  color: rgba(79, 70, 229, 0.9);
-  background: rgba(15, 23, 42, 0.3);
-  box-shadow: inset 0 0 10px rgba(99, 102, 241, 0.1);
-  text-decoration: none;
-  font-size: 14px;
-  font-weight: 500;
-  transition: all 0.25s ease;
-  
-  &:hover {
-    background: rgba(99, 102, 241, 0.15);
-    border-color: rgba(99, 102, 241, 0.8);
-    transform: translateY(-2px);
-    box-shadow: 0 7px 20px -5px rgba(31, 38, 135, 0.3), 0 0 0 2px rgba(99, 102, 241, 0.1);
-  }
-`;
-
-const ApplyButton = styled(Link)`
-  flex: 1;
-  text-align: center;
-  padding: 8px 0;
-  border: 1px solid rgba(99, 102, 241, 0.5);
-  border-radius: 8px;
-  background: rgba(79, 70, 229, 0.85);
-  color: white;
-  text-decoration: none;
-  font-size: 14px;
-  font-weight: 500;
-  transition: all 0.25s ease;
-  position: relative;
-  overflow: hidden;
-  
-  &:before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: linear-gradient(
-      135deg,
-      rgba(129, 140, 248, 0.2) 0%,
-      rgba(99, 102, 241, 0.2) 50%,
-      rgba(79, 70, 229, 0.1) 100%
-    );
-    z-index: -1;
-  }
-  
-  &:hover {
-    background: rgba(79, 70, 229, 0.95);
-    transform: translateY(-2px);
-    box-shadow: 0 8px 25px -5px rgba(79, 70, 229, 0.5), 0 0 0 2px rgba(129, 140, 248, 0.3);
-  }
-`;
-
-const DeadlinesList = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-`;
-
-const DeadlineItem = styled.div`
-  display: flex;
-  align-items: center;
-  padding: 12px;
-  border-radius: 8px;
-  background-color: ${props => props.urgent ? '#fff8e1' : '#f9f9f9'};
-  border-left: 3px solid ${props => props.urgent ? '#ff9800' : '#e0e0e0'};
-`;
-
-const DeadlineDate = styled.div`
-  width: 80px;
-  font-size: 14px;
-  font-weight: 500;
-  color: #555;
-`;
-
-const DeadlineInfo = styled.div`
-  flex: 1;
-`;
-
-const DeadlineTitle = styled.div`
-  font-weight: 500;
-  font-size: 14px;
-  margin-bottom: 2px;
-`;
-
-const DeadlineCompany = styled.div`
-  font-size: 13px;
-  color: #666;
-`;
-
-const DeadlineTag = styled.div`
-  padding: 4px 8px;
-  border-radius: 4px;
-  font-size: 12px;
-  font-weight: 500;
-  color: ${props => props.urgent ? '#e65100' : '#555'};
-  background-color: ${props => props.urgent ? '#ffe0b2' : '#eeeeee'};
-`;
-
-const DetailGrid = styled.div`
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 15px;
-`;
-
-const DetailItem = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-`;
-
-const DetailItemLabel = styled.div`
-  font-size: 13px;
-  color: #666;
-`;
-
-const DetailItemValue = styled.div`
-  font-size: 15px;
-  font-weight: 500;
-  color: #333;
-`;
-
-const DetailDescription = styled.p`
-  font-size: 14px;
-  line-height: 1.6;
-  color: #444;
-  margin: 0;
-`;
-
-const DetailList = styled.ul`
-  margin: 0;
-  padding-left: 20px;
-`;
-
-const DetailListItem = styled.li`
-  font-size: 14px;
-  color: #444;
-  margin-bottom: 8px;
-  line-height: 1.5;
-`;
-
-// This component is defined for future use in action buttons
-// eslint-disable-next-line no-unused-vars
-const DetailActions = styled.div`
-  display: flex;
-  justify-content: flex-end;
-  gap: 12px;
-  margin-top: 30px;
-`;
-
-// Provide custom styling for the modal buttons
-const ModalSecondaryButton = styled(SecondaryButton)`
-  padding: 10px 16px;
-`;
-
-const ModalPrimaryButton = styled(PrimaryButton)`
-  padding: 10px 16px;
-`;
-
-const ViewAllLink = styled(Link)`
-  color: ${props => props.theme.colors.primary};
-  text-decoration: none;
-  font-size: 14px;
-  font-weight: 500;
-  
-  &:hover {
-    text-decoration: underline;
-  }
-`;
+  return (
+    <DashboardContainer>
+      <SpaceBackground />
+      <PageHeader>
+        <PageTitle>
+          <NavLogo>
+            <FaUserGraduate />
+            Student Dashboard
+          </NavLogo>
+        </PageTitle>
+      </PageHeader>
+      
+      <NavContainer>
+        {/* Dynamic neon glow effects */}
+        <div className="neon-orb"></div>
+        <div className="neon-spot-1"></div>
+        <div className="neon-spot-2"></div>
+        <div className="neon-spot-3"></div>
+        
+        <NavButton 
+          active={activeView === 'dashboard'} 
+          onClick={() => setActiveView('dashboard')}
+        >
+          <FaHome /> Dashboard
+        </NavButton>
+        <NavButton 
+          active={activeView === 'profile'} 
+          onClick={() => setActiveView('profile')}
+        >
+          <FaUserGraduate /> Profile
+        </NavButton>
+        <NavButton 
+          active={activeView === 'majors'} 
+          onClick={() => setActiveView('majors')}
+        >
+          <FaGraduationCap /> Majors
+        </NavButton>
+        <NavButton 
+          active={activeView === 'companies'} 
+          onClick={() => setActiveView('companies')}
+        >
+          <FaBuilding /> Companies
+        </NavButton>
+        <NavButton 
+          active={activeView === 'applications'} 
+          onClick={() => setActiveView('applications')}
+        >
+          <FaClipboardList /> Applications
+        </NavButton>
+        <NavButton 
+          active={activeView === 'reports'} 
+          onClick={() => setActiveView('reports')}
+        >
+          <FaFileAlt /> Reports & Evaluations
+        </NavButton>
+      </NavContainer>
+      
+      {notification && (
+        <NotificationBar type={notification.type}>
+          {notification.message}
+        </NotificationBar>
+      )}
+      {renderView()}
+    </DashboardContainer>
+  );
+};
 
 export default StudentDashboard;

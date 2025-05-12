@@ -221,31 +221,6 @@ const Header = () => {
                 {(user.role === 'student') && (
                   <>     
                     <NavItem>
-                      <NavLink to="/my-applications" active={isActive('/my-applications')}>
-                        My Applications
-                      </NavLink>
-                    </NavItem>
-                    <NavItem>
-                      <NavLink to="/profile" active={isActive('/profile')}>
-                        My Profile
-                      </NavLink>
-                    </NavItem>
-                    <NavItem>
-                      <NavLink to="/reports" active={isActive('/reports')}>
-                        Reports & Evaluations
-                      </NavLink>
-                    </NavItem>
-                    <NavItem>
-                      <NavLink to="/suggested-companies" active={isActive('/suggested-companies')}>
-                        Suggested Companies
-                      </NavLink>
-                    </NavItem>
-                    <NavItem>
-                      <NavLink to="/majors" active={isActive('/majors')}>
-                        Majors
-                      </NavLink>
-                    </NavItem>
-                    <NavItem>
                   <NavLink to="/internships" active={isActive('/internships')}>
                     Internships
                   </NavLink>

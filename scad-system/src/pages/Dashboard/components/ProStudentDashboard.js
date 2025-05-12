@@ -61,6 +61,7 @@ import SuggestedCompanies from '../../../components/proStudent/SuggestedCompanie
 import WorkshopHub from '../../../pages/WorkshopHub/WorkshopHub';
 import Internships from '../../../pages/Internships/Internships';
 import ReportManagement from '../../../components/student/ReportManagement/ReportManagement';
+import ApplicationsList from '../../../components/student/ApplicationsList/ApplicationsList';
 
 // Import mock data
 import companiesData from '../../../data/mock/companies';
@@ -600,6 +601,8 @@ const ProStudentDashboard = () => {
         return <Internships />;
       case 'companies':
         return <SuggestedCompanies />;
+      case 'applications':
+        return <ApplicationsList />;
       case 'reports':
         return <ReportManagement />;
       case 'video':
@@ -679,6 +682,12 @@ const ProStudentDashboard = () => {
           onClick={() => setActiveView('companies')}
         >
           <FaBuilding /> Companies
+        </NavButton>
+        <NavButton 
+          active={activeView === 'applications'} 
+          onClick={() => setActiveView('applications')}
+        >
+          <FaClipboardList /> Applications
         </NavButton>
         <NavButton 
           active={activeView === 'reports'} 

@@ -11,13 +11,13 @@ const BellContainer = styled.div`
 `;
 
 const Bell = styled.div`
-  color: #546E7A;
+  color: #7EB6FF;
   font-size: 1.5rem;
   display: flex;
   align-items: center;
   
   &:hover {
-    color: #263238;
+    color: #5E8BFF;
   }
   
   svg {
@@ -92,6 +92,7 @@ const NotificationItem = styled.div`
   border-bottom: 1px solid #E0E0E0;
   background: ${props => props.read ? 'white' : '#F5F5F5'};
   cursor: pointer;
+  position: relative;
   
   &:hover {
     background: #E3F2FD;
@@ -106,6 +107,7 @@ const NotificationTitle = styled.div`
   font-weight: 500;
   color: #263238;
   margin-bottom: 4px;
+  padding-right: 24px;
 `;
 
 const NotificationMessage = styled.div`
@@ -125,6 +127,33 @@ const EmptyState = styled.div`
   color: #757575;
 `;
 
+const DeleteButton = styled.button`
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background: none;
+  border: none;
+  color: #b71c1c;
+  font-size: 0.75rem;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  
+  ${NotificationItem}:hover & {
+    opacity: 1;
+  }
+`;
+
+const UnreadIndicator = styled.div`
+  width: 8px;
+  height: 8px;
+  background-color: #c62828;
+  border-radius: 50%;
+  position: absolute;
+  top: 12px;
+  right: 12px;
+`;
+
 const NotificationBell = () => {
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef(null);
@@ -132,7 +161,8 @@ const NotificationBell = () => {
     notifications,
     getUnreadCount,
     markAsRead,
-    markAllAsRead
+    markAllAsRead,
+    deleteNotification
   } = useNotifications();
 
   useEffect(() => {
@@ -152,7 +182,18 @@ const NotificationBell = () => {
     if (notification.data?.workshopId) {
       // You can implement workshop highlighting or navigation here
       console.log('Navigate to workshop:', notification.data.workshopId);
+    } else if (notification.type === 'application') {
+      // Handle application notification click
+      console.log('Navigate to application:', notification.data?.applicationId);
+    } else if (notification.type === 'status') {
+      // Handle status update notification click
+      console.log('Navigate to status update:', notification.data?.statusId);
     }
+  };
+
+  const handleDeleteClick = (e, notificationId) => {
+    e.stopPropagation();
+    deleteNotification(notificationId);
   };
 
   const formatTimeAgo = (timestamp) => {
@@ -198,7 +239,12 @@ const NotificationBell = () => {
                   read={notification.read}
                   onClick={() => handleNotificationClick(notification)}
                 >
-                  <NotificationTitle>
+                  <NotificationTitle 
+                    style={{ 
+                      color: notification.type === 'application' ? '#b71c1c' : 
+                             notification.type === 'status' ? '#0d47a1' : '#263238' 
+                    }}
+                  >
                     {notification.title}
                   </NotificationTitle>
                   <NotificationMessage>
@@ -207,6 +253,13 @@ const NotificationBell = () => {
                   <NotificationTime>
                     {formatTimeAgo(notification.timestamp)}
                   </NotificationTime>
+                  <DeleteButton
+                    onClick={(e) => handleDeleteClick(e, notification.id)}
+                    aria-label="Delete notification"
+                  >
+                    Delete
+                  </DeleteButton>
+                  {!notification.read && <UnreadIndicator />}
                 </NotificationItem>
               ))
             ) : (

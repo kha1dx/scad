@@ -3,6 +3,7 @@ import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../../contexts/AuthContext';
 import styled from 'styled-components';
 import { FaBell } from 'react-icons/fa';
+import NotificationBell from '../../common/NotificationBell/NotificationBell';
 
 const HeaderContainer = styled.header`
   background-color: rgba(13, 18, 30, 0.7);
@@ -148,8 +149,6 @@ const NavLink = styled(Link).withConfig({
   }
 `;
 
-
-
 const NavItem = styled.li`
   position: relative;
   display: flex;
@@ -167,28 +166,6 @@ const GlowDot = styled.span`
   position: relative;
   top: -1px;
 `;
-
-const NotificationBell = () => {
-  return (
-    <div style={{ position: 'relative', cursor: 'pointer' }}>
-      <FaBell color="#7EB6FF" size={20} />
-      <span style={{
-        position: 'absolute',
-        top: '-5px',
-        right: '-5px',
-        background: 'red',
-        color: 'white',
-        borderRadius: '50%',
-        width: '15px',
-        height: '15px',
-        fontSize: '10px',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center'
-      }}>3</span>
-    </div>
-  );
-};
 
 const Header = () => {
   const { user, logout } = useAuth();
@@ -279,7 +256,9 @@ const Header = () => {
                       </NavLink>
                     </NavItem>
                   </>
-                )}                    {/* Company specific links */}
+                )}                  
+                
+                {/* Company specific links */}
                 {user.role === 'company' && (
                   <>
                     <NavItem>
@@ -295,7 +274,8 @@ const Header = () => {
                   </>
                 )}
                 
-                {user.role === 'proStudent' && (
+                {/* Show notification bell to all users except faculty */}
+                {user.role !== 'faculty' && (
                   <li style={{ position: 'relative' }}>
                     <NotificationBell />
                   </li>
@@ -344,7 +324,6 @@ const Header = () => {
                     Company Register
                   </NavLink>
                 </NavItem>
-
               </>
             )}
           </ul>

@@ -568,8 +568,9 @@ export const PageButton = styled.button`
 // Notification
 export const Notification = styled.div`
   position: fixed;
-  top: 20px;
+  top: 100px;
   right: 20px;
+  z-index: 5600;
   padding: 1.2rem 1.5rem;
   border-radius: 12px;
   background: ${props => props.type === 'success' 
@@ -585,7 +586,7 @@ export const Notification = styled.div`
     : props.type === 'error'
       ? 'rgba(239, 68, 68, 0.6)'
       : 'rgba(79, 70, 229, 0.6)'};
-  z-index: 1300;
+  z-index: 5300;
   max-width: 400px;
   animation: ${floatAnimation} 3s infinite ease-in-out;
   font-weight: 500;

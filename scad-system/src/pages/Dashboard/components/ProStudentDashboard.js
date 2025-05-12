@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { FaCalendarAlt, FaVideo, FaBriefcase, FaUserGraduate, FaHome, FaClipboardList, FaGraduationCap, FaBuilding, FaChalkboardTeacher, FaChartBar } from 'react-icons/fa';
+import { FaCalendarAlt, FaVideo, FaBriefcase, FaUserGraduate, FaHome, FaClipboardList, FaGraduationCap, FaBuilding, FaChalkboardTeacher, FaChartBar, FaFileAlt } from 'react-icons/fa';
 import {
   DashboardContainer,
   SpaceBackground,
@@ -60,6 +60,7 @@ import MajorsList from '../../../components/proStudent/MajorsList/MajorsList';
 import SuggestedCompanies from '../../../components/proStudent/SuggestedCompanies/SuggestedCompanies';
 import WorkshopHub from '../../../pages/WorkshopHub/WorkshopHub';
 import Internships from '../../../pages/Internships/Internships';
+import ReportManagement from '../../../components/student/ReportManagement/ReportManagement';
 
 // Import mock data
 import companiesData from '../../../data/mock/companies';
@@ -400,6 +401,31 @@ const ProStudentDashboard = () => {
     }
   ];
 
+  // Mock data for reports
+  const reports = [
+    {
+      id: 1,
+      title: 'Career Assessment Report',
+      date: '2024-03-05',
+      type: 'Assessment',
+      status: 'Completed'
+    },
+    {
+      id: 2,
+      title: 'Internship Evaluation',
+      date: '2024-02-28',
+      type: 'Evaluation',
+      status: 'Pending'
+    },
+    {
+      id: 3,
+      title: 'Workshop Feedback',
+      date: '2024-02-20',
+      type: 'Feedback',
+      status: 'Completed'
+    }
+  ];
+
   // Use the imported companies data instead of hardcoded data
   const suggestedCompanies = companiesData.slice(0, 2); // Get first 2 companies for the dashboard
 
@@ -514,6 +540,27 @@ const ProStudentDashboard = () => {
               </GridColumn>
             </DashboardGrid>
 
+            <SectionDivider />
+
+            <DashboardGrid>
+              <GridColumn>
+                <DashboardCard>
+                  <h3>Your Appointments</h3>
+                  <AppointmentsList>
+                    {appointments.map(appointment => (
+                      <AppointmentItem key={appointment.id}>
+                        <AppointmentDate>{appointment.date}</AppointmentDate>
+                        <AppointmentReason>{appointment.reason}</AppointmentReason>
+                        <AppointmentStatus status={appointment.status}>
+                          {appointment.status.charAt(0).toUpperCase() + appointment.status.slice(1)}
+                        </AppointmentStatus>
+                      </AppointmentItem>
+                    ))}
+                  </AppointmentsList>
+                </DashboardCard>
+              </GridColumn>
+            </DashboardGrid>
+
             {showAppointmentForm && selectedCounselor && (
               <AppointmentRequestForm isVisible={showAppointmentForm}>
                 <h4>Schedule Appointment with {selectedCounselor.name}</h4>
@@ -539,23 +586,6 @@ const ProStudentDashboard = () => {
                 </form>
               </AppointmentRequestForm>
             )}
-
-            <SectionDivider />
-
-            <DashboardCard>
-              <h3>Your Appointments</h3>
-              <AppointmentsList>
-                {appointments.map(appointment => (
-                  <AppointmentItem key={appointment.id}>
-                    <AppointmentDate>{appointment.date}</AppointmentDate>
-                    <AppointmentReason>{appointment.reason}</AppointmentReason>
-                    <AppointmentStatus status={appointment.status}>
-                      {appointment.status.charAt(0).toUpperCase() + appointment.status.slice(1)}
-                    </AppointmentStatus>
-                  </AppointmentItem>
-                ))}
-              </AppointmentsList>
-            </DashboardCard>
           </>
         );
       case 'profile':
@@ -570,6 +600,8 @@ const ProStudentDashboard = () => {
         return <Internships />;
       case 'companies':
         return <SuggestedCompanies />;
+      case 'reports':
+        return <ReportManagement />;
       case 'video':
         return (
           <VideoContainer>
@@ -647,6 +679,12 @@ const ProStudentDashboard = () => {
           onClick={() => setActiveView('companies')}
         >
           <FaBuilding /> Companies
+        </NavButton>
+        <NavButton 
+          active={activeView === 'reports'} 
+          onClick={() => setActiveView('reports')}
+        >
+          <FaFileAlt /> Reports & Evaluations
         </NavButton>
         <NavButton 
           active={activeView === 'video'} 

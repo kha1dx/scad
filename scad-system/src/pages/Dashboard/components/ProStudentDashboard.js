@@ -50,7 +50,8 @@ import {
 } from '../../../styles/components/ProStudentDashboard/styles';
 import styled, { keyframes } from 'styled-components';
 import { glassDeep, glassHover } from '../../../styles/components/common/glassmorphism';
-import { Button } from '../../../styles/components';
+import { Button, PageTitle } from '../../../styles/components';
+import { PageHeader } from '../../../styles/components';
 
 // Import the components
 import AssessmentCenter from '../../../pages/AssessmentCenter/AssessmentCenter';
@@ -59,6 +60,9 @@ import MajorsList from '../../../components/proStudent/MajorsList/MajorsList';
 import SuggestedCompanies from '../../../components/proStudent/SuggestedCompanies/SuggestedCompanies';
 import WorkshopHub from '../../../pages/WorkshopHub/WorkshopHub';
 import Internships from '../../../pages/Internships/Internships';
+
+// Import mock data
+import companiesData from '../../../data/mock/companies';
 
 // Advanced moving neon glow animations
 const neonPulse = keyframes`
@@ -396,22 +400,8 @@ const ProStudentDashboard = () => {
     }
   ];
 
-  const suggestedCompanies = [
-    {
-      id: 1,
-      name: 'Tech Innovators Inc.',
-      description: 'Leading technology company specializing in AI and machine learning.',
-      logo: 'https://via.placeholder.com/50',
-      tags: ['Technology', 'AI', 'Machine Learning']
-    },
-    {
-      id: 2,
-      name: 'Global Solutions Ltd.',
-      description: 'International consulting firm with focus on business transformation.',
-      logo: 'https://via.placeholder.com/50',
-      tags: ['Consulting', 'Business', 'International']
-    }
-  ];
+  // Use the imported companies data instead of hardcoded data
+  const suggestedCompanies = companiesData.slice(0, 2); // Get first 2 companies for the dashboard
 
   const handleScheduleAppointment = (counselor) => {
     setSelectedCounselor(counselor);
@@ -511,8 +501,8 @@ const ProStudentDashboard = () => {
                           <CompanyName>{company.name}</CompanyName>
                           <CompanyDescription>{company.description}</CompanyDescription>
                           <CompanyTags>
-                            {company.tags.map(tag => (
-                              <CompanyTag key={tag}>{tag}</CompanyTag>
+                            {company.interests.map(interest => (
+                              <CompanyTag key={interest}>{interest}</CompanyTag>
                             ))}
                           </CompanyTags>
                           <ApplyButton>Apply Now</ApplyButton>
@@ -606,12 +596,14 @@ const ProStudentDashboard = () => {
   return (
     <DashboardContainer>
       <SpaceBackground />
-      <DashboardHeader>
+      <PageHeader>
+      <PageTitle>
         <NavLogo>
           <FaUserGraduate />
           ProStudent Dashboard
         </NavLogo>
-      </DashboardHeader>
+        </PageTitle>
+      </PageHeader>
       
       <NavContainer>
         {/* Dynamic neon glow effects */}

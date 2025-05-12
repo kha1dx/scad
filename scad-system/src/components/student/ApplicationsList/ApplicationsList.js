@@ -16,11 +16,11 @@ const ApplicationsList = () => {
   // Filter applications
   const filteredApplications = applications.filter(application => {
     const matchesSearch = 
-      (application.internshipTitle?.toLowerCase() || '').includes(searchTerm.toLowerCase()) || 
+      (application.position?.toLowerCase() || '').includes(searchTerm.toLowerCase()) || 
       (application.company?.toLowerCase() || '').includes(searchTerm.toLowerCase());
     
     const matchesStatus = 
-      statusFilter === '' || application.status === statusFilter;
+      statusFilter === '' || application.status.toLowerCase() === statusFilter.toLowerCase();
     
     return matchesSearch && matchesStatus;
   });
@@ -40,14 +40,14 @@ const ApplicationsList = () => {
     let color;
     let text;
     
-    switch (status) {
+    switch (status.toLowerCase()) {
       case 'pending':
         color = 'var(--warning-color)';
         text = 'Pending';
         break;
-      case 'finalized':
+      case 'interview':
         color = 'var(--info-color)';
-        text = 'Finalized';
+        text = 'Interview';
         break;
       case 'accepted':
         color = 'var(--success-color)';
@@ -78,11 +78,11 @@ const ApplicationsList = () => {
 
   // Status description
   const getStatusDescription = (status) => {
-    switch (status) {
+    switch (status.toLowerCase()) {
       case 'pending':
         return 'Your application has been submitted and is waiting to be reviewed by the company.';
-      case 'finalized':
-        return 'Your application has been reviewed and you are being considered as one of the top candidates.';
+      case 'interview':
+        return 'Your application has been reviewed and you have been invited for an interview.';
       case 'accepted':
         return 'Congratulations! Your application has been accepted. The company will contact you with further details.';
       case 'rejected':
@@ -121,7 +121,7 @@ const ApplicationsList = () => {
             >
               <option value="">All Statuses</option>
               <option value="pending">Pending</option>
-              <option value="finalized">Finalized</option>
+              <option value="interview">Interview</option>
               <option value="accepted">Accepted</option>
               <option value="rejected">Rejected</option>
             </select>
@@ -162,14 +162,15 @@ const ApplicationsList = () => {
                 </div>
                 <div style={{ flex: 1 }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                    <h3 style={{ marginBottom: '0.25rem' }}>{application.internshipTitle}</h3>
+                    <h3 style={{ marginBottom: '0.25rem' }}>{application.position}</h3>
                     {getStatusBadge(application.status)}
                   </div>
                   <p style={{ marginBottom: '0.25rem' }}>{application.company}</p>
                   <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
-                    <span><strong>Industry:</strong> {application.industry}</span>
-                    <span><strong>Duration:</strong> {application.duration}</span>
-                    <span><strong>Applied:</strong> {application.applicationDate}</span>
+                    <span><strong>Applied:</strong> {application.appliedDate}</span>
+                    {application.interviewDate && (
+                      <span><strong>Interview:</strong> {application.interviewDate}</span>
+                    )}
                   </div>
                 </div>
               </div>
@@ -203,7 +204,7 @@ const ApplicationsList = () => {
           }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-                <h2>{selectedApplication.internshipTitle}</h2>
+                <h2>{selectedApplication.position}</h2>
                 {getStatusBadge(selectedApplication.status)}
               </div>
               <button 
@@ -227,52 +228,23 @@ const ApplicationsList = () => {
               />
               <div>
                 <h3>{selectedApplication.company}</h3>
-                <p>{selectedApplication.location}</p>
               </div>
             </div>
             
-            <div className="card" style={{ marginBottom: '1rem', backgroundColor: selectedApplication.status === 'accepted' ? '#f0fff4' : selectedApplication.status === 'rejected' ? '#fff0f0' : '#fef9e7' }}>
+            <div className="card" style={{ marginBottom: '1rem', backgroundColor: selectedApplication.status.toLowerCase() === 'accepted' ? '#f0fff4' : selectedApplication.status.toLowerCase() === 'rejected' ? '#fff0f0' : '#fef9e7' }}>
               <h3>Application Status</h3>
               <p>{getStatusDescription(selectedApplication.status)}</p>
             </div>
             
             <div className="card" style={{ marginBottom: '1rem' }}>
-              <h3>Internship Details</h3>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginBottom: '1rem' }}>
-                <div>
-                  <p><strong>Industry:</strong> {selectedApplication.industry}</p>
-                  <p><strong>Duration:</strong> {selectedApplication.duration}</p>
-                </div>
-                <div>
-                  <p><strong>Compensation:</strong> {selectedApplication.paid ? 'Paid' : 'Unpaid'}</p>
-                  {selectedApplication.paid && (
-                    <p><strong>Salary:</strong> {selectedApplication.salary}</p>
-                  )}
-                </div>
-              </div>
-            </div>
-            
-            <div className="card" style={{ marginBottom: '1rem' }}>
               <h3>Application Details</h3>
-              <p><strong>Date Applied:</strong> {selectedApplication.applicationDate}</p>
-              <div>
-                <h4 style={{ marginTop: '1rem' }}>Submitted Documents</h4>
-                <ul>
-                  {selectedApplication.documents && selectedApplication.documents.map((doc, index) => (
-                    <li key={index} style={{ marginBottom: '0.5rem' }}>
-                      <a href={`/documents/${selectedApplication.id}/${doc}`} onClick={(e) => e.preventDefault()}>
-                        {doc} <span style={{ color: 'var(--primary-color)' }}>(View)</span>
-                      </a>
-                    </li>
-                  ))}
-                  {(!selectedApplication.documents || selectedApplication.documents.length === 0) && (
-                    <li>No documents submitted</li>
-                  )}
-                </ul>
-              </div>
+              <p><strong>Date Applied:</strong> {selectedApplication.appliedDate}</p>
+              {selectedApplication.interviewDate && (
+                <p><strong>Interview Date:</strong> {selectedApplication.interviewDate}</p>
+              )}
             </div>
             
-            {selectedApplication.status === 'accepted' && (
+            {selectedApplication.status.toLowerCase() === 'accepted' && (
               <div className="card" style={{ marginBottom: '1rem', backgroundColor: '#f0fff4' }}>
                 <h3>Next Steps</h3>
                 <p>Please wait for the company to contact you with further instructions and start date information.</p>

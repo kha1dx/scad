@@ -80,7 +80,7 @@ export const NotificationProvider = ({ children }) => {
           {
             id: 5,
             title: 'New Internship Cycle',
-            message: 'Summer 2025 internship cycle has begun. Start applying now!',
+            message: 'Summer 2025 internship cycle has begun ends in June. Start applying now!',
             read: false,
             timestamp: new Date(new Date().getTime() - 12 * 60 * 60000).toISOString(),
             type: 'cycle',
@@ -135,7 +135,7 @@ export const NotificationProvider = ({ children }) => {
           {
             id: 10,
             title: 'New Internship Cycle',
-            message: 'Summer 2025 internship cycle has begun. Start applying now!',
+            message: 'Summer 2025 internship cycle has begun ends in June. Start applying now!',
             read: false,
             timestamp: new Date(new Date().getTime() - 12 * 60 * 60000).toISOString(),
             type: 'cycle',

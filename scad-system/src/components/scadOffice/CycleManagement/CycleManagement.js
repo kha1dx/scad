@@ -1,8 +1,9 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import styled from 'styled-components';
 import { keyframes } from 'styled-components';
 import { Flex } from '../../../styles/components';
 import { Card, CardBody, CardBadge } from '../../../styles/components/ModernCard';
+import { useProStudentNotifications, useStudentNotifications } from '../../../utils/notificationUtils';
 
 // Glow animation for card border
 const borderPulse = keyframes`
@@ -149,6 +150,44 @@ const ActionButton = styled.button`
 `;
 
 const CycleManagement = ({ startDate, endDate, formatDate, onOpenSettings }) => {
+  const proStudentNotifier = useProStudentNotifications();
+  const studentNotifier = useStudentNotifications();
+  
+  // Check if cycle is about to begin or has just begun and send notifications
+  useEffect(() => {
+    const currentDate = new Date();
+    const cycleStart = new Date(startDate);
+    const daysUntilCycleStart = Math.ceil((cycleStart - currentDate) / (1000 * 60 * 60 * 24));
+    
+    // If cycle is within 7 days of starting, send upcoming cycle notification
+    if (daysUntilCycleStart > 0 && daysUntilCycleStart <= 7) {
+      const cycleInfo = {
+        id: 'current-cycle',
+        name: 'Current Internship',
+        startDate: startDate,
+        endDate: endDate
+      };
+      
+      // Notify both regular students and pro students
+      proStudentNotifier.notifyInternshipCycle(cycleInfo, true);
+      studentNotifier.notifyInternshipCycle(cycleInfo, true);
+    }
+    
+    // If cycle just started (within last 2 days), send notification
+    if (daysUntilCycleStart >= -2 && daysUntilCycleStart <= 0) {
+      const cycleInfo = {
+        id: 'current-cycle',
+        name: 'Current Internship',
+        startDate: startDate,
+        endDate: endDate
+      };
+      
+      // Notify both regular students and pro students
+      proStudentNotifier.notifyInternshipCycle(cycleInfo, false);
+      studentNotifier.notifyInternshipCycle(cycleInfo, false);
+    }
+  }, [startDate, endDate, proStudentNotifier, studentNotifier]);
+
   return (
     <CycleCard>
       <CardBody>

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNotifications } from '../../../contexts/NotificationContext';
+import { useCompanyNotifications } from '../../../utils/notificationUtils';
 import { PageHeader, PageTitle } from '../../../styles/components';
 import { applicationStatus } from '../../../data/mock/studentInternships';
 
@@ -10,7 +10,7 @@ const ApplicationsManagement = () => {
   const [statusFilter, setStatusFilter] = useState("");
   const [jobFilter, setJobFilter] = useState("");
   const [selectedApplication, setSelectedApplication] = useState(null);
-  const { addNotification } = useNotifications();
+  const { notifyNewApplication, notifyApplicationStatusChange } = useCompanyNotifications();
 
   // Define unique job titles for filter
   const jobTitles = [...new Set(applications.map(app => app.jobTitle))];
@@ -60,12 +60,8 @@ const ApplicationsManagement = () => {
     
     setApplications(prev => [newApplication, ...prev]);
     
-    // Create a notification for the new application
-    addNotification({
-      title: 'New Application Received',
-      message: `${newApplication.studentName} applied for the ${newApplication.jobTitle} position.`,
-      type: 'application'
-    });
+    // Notify the company of the new application (both email and in-app notification)
+    notifyNewApplication(newApplication);
   };
 
   // Handle status changes
@@ -98,12 +94,10 @@ const ApplicationsManagement = () => {
     
     const application = applications.find(app => app.id === appId);
     
-    // Add notification for status change
-    addNotification({
-      title: 'Application Status Updated',
-      message: `${application.studentName}'s application for ${application.jobTitle} was changed to ${newStatus}.`,
-      type: 'status'
-    });
+    // Notify about application status change if accepted or rejected
+    if (newStatus === 'accepted' || newStatus === 'rejected') {
+      notifyApplicationStatusChange(application, newStatus);
+    }
   };
 
   // View application details

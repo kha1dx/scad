@@ -4,8 +4,25 @@ import { PageHeader, PageTitle } from '../../../styles/components';
 import { applicationStatus } from '../../../data/mock/studentInternships';
 
 const ApplicationsManagement = () => {
-  const [applications, setApplications] = useState(applicationStatus);
-  const [filteredApplications, setFilteredApplications] = useState(applicationStatus);
+  // Transform the applicationStatus data to match the expected structure
+  const transformedApplications = applicationStatus.map(app => ({
+    id: app.id,
+    jobTitle: app.position,
+    studentName: `Student ${app.id.split('-')[2]}`, // Generate a name based on ID
+    studentEmail: `student${app.id.split('-')[2]}@example.com`,
+    studentPhone: `555-${app.id.split('-')[2]}-${app.id.split('-')[2]}`,
+    studentMajor: 'Computer Science', // Default value
+    studentGPA: 3.5, // Default value
+    appliedDate: app.appliedDate,
+    status: app.status.toLowerCase(),
+    resumeUrl: '#',
+    coverLetterUrl: '#',
+    interviewDate: app.interviewDate || null,
+    companyLogo: app.companyLogo
+  }));
+
+  const [applications, setApplications] = useState(transformedApplications);
+  const [filteredApplications, setFilteredApplications] = useState(transformedApplications);
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
   const [jobFilter, setJobFilter] = useState("");
@@ -44,8 +61,7 @@ const ApplicationsManagement = () => {
   // Simulate receiving a new application (this would normally come from API)
   const simulateNewApplication = () => {
     const newApplication = {
-      id: Date.now(),
-      jobId: 1,
+      id: `APP-${new Date().getFullYear()}-${Math.floor(Math.random() * 1000).toString().padStart(3, '0')}`,
       jobTitle: "Frontend Developer Intern",
       studentName: "Alex Brown",
       studentEmail: "alex.brown@example.com",
@@ -55,7 +71,8 @@ const ApplicationsManagement = () => {
       appliedDate: new Date().toISOString().split('T')[0],
       status: "pending",
       resumeUrl: "#",
-      coverLetterUrl: "#"
+      coverLetterUrl: "#",
+      companyLogo: "https://images.unsplash.com/photo-1560179707-f14e90ef3623?ixlib=rb-1.2.1&auto=format&fit=crop&w=300&q=80"
     };
     
     setApplications(prev => [newApplication, ...prev]);
@@ -214,6 +231,11 @@ const ApplicationsManagement = () => {
                     <span><strong>Major:</strong> {application.studentMajor}</span>
                     <span><strong>GPA:</strong> {application.studentGPA}</span>
                   </div>
+                  {application.interviewDate && (
+                    <div style={{ marginBottom: '0.5rem' }}>
+                      <span><strong>Interview Date:</strong> {application.interviewDate}</span>
+                    </div>
+                  )}
                   {(application.status === 'current intern' || application.status === 'internship complete') && (
                     <div style={{ marginBottom: '0.5rem' }}>
                       <span><strong>Start Date:</strong> {application.startDate}</span>
@@ -323,6 +345,12 @@ const ApplicationsManagement = () => {
                   <p><strong>Applied on:</strong> {selectedApplication.appliedDate}</p>
                 </div>
               </div>
+              
+              {selectedApplication.interviewDate && (
+                <div style={{ marginTop: '1rem' }}>
+                  <p><strong>Interview Date:</strong> {selectedApplication.interviewDate}</p>
+                </div>
+              )}
               
               {(selectedApplication.status === 'current intern' || selectedApplication.status === 'internship complete') && (
                 <div style={{ marginTop: '1rem' }}>

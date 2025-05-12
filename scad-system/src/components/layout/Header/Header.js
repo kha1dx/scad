@@ -251,7 +251,7 @@ const Header = () => {
                       </NavLink>
                     </NavItem>
                     <NavItem>
-                      <NavLink to="/online-assessments" active={isActive('/online-assessments')}>
+                      <NavLink to="/assessments" active={isActive('/assessments')}>
                         Online Assessments
                       </NavLink>
                     </NavItem>

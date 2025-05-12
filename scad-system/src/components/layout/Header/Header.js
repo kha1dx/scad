@@ -206,11 +206,20 @@ const Header = () => {
                 </NavItem>
 
                 
+                {/* Pro Student specific links */}
+                {(user.role === 'proStudent') && (
+                  <>
+                  <NavItem>
+                  <NavLink to="/internships" active={isActive('/internships')}>
+                    Internships
+                  </NavLink>
+                  </NavItem>
+                  </>
+                )}
 
                 {/* Student & Pro Student specific links */}
-                {(user.role === 'student' || user.role === 'proStudent') && (
-                  <>
-                
+                {(user.role === 'student') && (
+                  <>     
                     <NavItem>
                       <NavLink to="/my-applications" active={isActive('/my-applications')}>
                         My Applications
@@ -243,27 +252,7 @@ const Header = () => {
                 </NavItem>
                   </>
                 )}
-
-                {/* Pro Student specific links */}
-                {user.role === 'proStudent' && (
-                  <>
-                    <NavItem>
-                      <NavLink to="/workshops" active={isActive('/workshops')}>
-                        Workshops
-                      </NavLink>
-                    </NavItem>
-                    <NavItem>
-                      <NavLink to="/assessments" active={isActive('/assessments')}>
-                        Online Assessments
-                      </NavLink>
-                    </NavItem>
-                    <NavItem>
-                  <NavLink to="/internships" active={isActive('/internships')}>
-                    Internships
-                  </NavLink>
-                </NavItem>
-                  </>
-                )}                  
+                           
                 
                 {/* Company specific links */}
                 {user.role === 'company' && (

@@ -15,6 +15,7 @@ import {
   JobPostForm,
   ApplicationsView
 } from './components';
+import { PageHeader, PageTitle } from '../../../styles/components';
 
 // Mock data for company job posts
 const mockJobPosts = [
@@ -306,12 +307,12 @@ const JobPostManagement = () => {
   return (
     <div className="job-post-management">
       <Container>
-        <HeaderSection>
-          <HeaderTitle>Job Post Management</HeaderTitle>
+        <PageHeader>
+          <PageTitle>Job Post Management</PageTitle>
           <CreateButton onClick={handleCreateJobPost}>
             <FaPlus /> Create New Job Post
           </CreateButton>
-        </HeaderSection>
+        </PageHeader>
         
         {/* Search and Filters */}
         <SearchFilters 

@@ -12,8 +12,11 @@ import CompanyNav from '../../../components/company/CompanyNav/CompanyNav';
 import JobPostManagement from '../../../components/company/JobPostManagement/JobPostManagement';
 import ApplicationsManagement from '../../../components/company/ApplicationsManagement/ApplicationsManagement';
 import InternEvaluation from '../../../components/company/InternEvaluation/InternEvaluation';
-import { FaChartLine, FaBriefcase, FaUsers, FaClipboardCheck, FaStar } from 'react-icons/fa';
-
+import {
+  WelcomeSection,
+  WelcomeTitle,
+  WelcomeText
+} from '../../../pages/Dashboard/components/ScadOfficeDashboard';
 // Animation keyframes
 const titleGlow = keyframes`
   0% { text-shadow: 0 0 10px rgba(99, 102, 241, 0.5), 0 0 20px rgba(99, 102, 241, 0.3); }
@@ -84,52 +87,8 @@ const SpaceBackground = styled.div`
   opacity: 0.3;
 `;
 
-const WelcomeSection = styled.div`
-  margin-bottom: 2rem;
-  padding: 2rem;
-  background: linear-gradient(135deg, rgba(41, 121, 255, 0.2) 0%, rgba(77, 171, 247, 0.3) 100%);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border-radius: 16px;
-  color: white;
-  position: relative;
-  overflow: hidden;
-  box-shadow: 0 8px 32px rgba(31, 38, 135, 0.15);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  
-  &::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: 
-      radial-gradient(circle at 10% 20%, rgba(99, 102, 241, 0.15) 0%, transparent 50%),
-      radial-gradient(circle at 90% 80%, rgba(124, 58, 237, 0.1) 0%, transparent 50%);
-    z-index: -1;
-  }
-`;
 
-const WelcomeTitle = styled.h2`
-  font-size: 1.75rem;
-  margin-top: 0;
-  margin-bottom: 1rem;
-  color: white;
-  font-weight: 600;
-  position: relative;
-  z-index: 2;
-`;
 
-const WelcomeText = styled.p`
-  font-size: 1.1rem;
-  margin: 0;
-  max-width: 600px;
-  color: rgba(255, 255, 255, 0.85);
-  line-height: 1.6;
-  position: relative;
-  z-index: 2;
-`;
 
 const StyledCard = styled.div`
   margin-bottom: 2rem;
@@ -285,6 +244,7 @@ const CompanyDashboard = () => {
       case 'dashboard':
         return (
           <>
+          
             <WelcomeSection>
               <WelcomeTitle>Welcome to Company Dashboard</WelcomeTitle>
               <WelcomeText>

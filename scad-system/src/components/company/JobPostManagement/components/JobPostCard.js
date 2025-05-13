@@ -1,5 +1,10 @@
 import React from 'react';
 import { FaMapMarkerAlt, FaCalendarAlt, FaMoneyBillWave, FaUsers } from 'react-icons/fa';
+import { 
+  MdVisibility, 
+  MdModeEdit, 
+  MdDelete 
+} from 'react-icons/md';
 import {
   JobPostCard as Card,
   JobPostHeader,
@@ -14,7 +19,6 @@ import {
   ActionButtons,
   IconButton
 } from '../../../../styles/components/JobPostManagement';
-import { FaEdit, FaTrash, FaEye } from 'react-icons/fa';
 
 const JobPostCard = ({ 
   post, 
@@ -74,21 +78,24 @@ const JobPostCard = ({
           <IconButton
             onClick={() => onViewApplications(post)}
             title="View Applications"
+            className="view-btn"
           >
-            <FaEye />
+            <MdVisibility size={18} />
           </IconButton>
           <IconButton
             onClick={() => onEdit(post)}
             title="Edit Job Post"
+            className="edit-btn"
           >
-            <FaEdit />
+            <MdModeEdit size={18} />
           </IconButton>
           <IconButton
             onClick={() => onDelete(post.id)}
             danger
             title="Delete Job Post"
+            className="delete-btn"
           >
-            <FaTrash />
+            <MdDelete size={18} />
           </IconButton>
         </ActionButtons>
       </JobPostFooter>

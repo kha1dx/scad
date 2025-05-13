@@ -275,6 +275,7 @@ export const ApplicationCount = styled.span`
 export const ActionButtons = styled.div`
   display: flex;
   gap: 0.5rem;
+  align-items: center;
 `;
 
 export const IconButton = styled.button`
@@ -283,12 +284,14 @@ export const IconButton = styled.button`
   border: 1px solid ${props => props.danger ? 'rgba(239, 68, 68, 0.3)' : 'rgba(99, 102, 241, 0.3)'};
   width: 32px;
   height: 32px;
-  border-radius: 6px;
+  border-radius: 8px;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   transition: all 0.2s ease;
+  padding: 0;
+  box-sizing: content-box;
   
   &:hover {
     background: ${props => props.danger ? 'rgba(239, 68, 68, 0.3)' : 'rgba(99, 102, 241, 0.3)'};
@@ -296,11 +299,23 @@ export const IconButton = styled.button`
     box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
   }
   
+  &.view-btn svg {
+    color: rgba(99, 178, 255, 0.9);
+  }
+  
+  &.edit-btn svg {
+    color: rgba(255, 215, 64, 0.9);
+  }
+  
+  &.delete-btn svg {
+    color: rgba(239, 68, 68, 0.9);
+  }
+  
   svg {
-    font-size: 0.9rem;
-  }`;
-
-
+    color: ${props => props.danger ? 'rgba(239, 68, 68, 0.9)' : 'rgba(255, 255, 255, 0.9)'};
+    transition: all 0.2s ease;
+  }
+`;
 
 // Modal Styles
 export const ModalOverlay = styled.div`

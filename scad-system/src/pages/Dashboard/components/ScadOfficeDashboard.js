@@ -85,8 +85,8 @@ const SpaceBackground = styled.div`
   opacity: 0.3;
 `;
 
-// Styled Components
-const WelcomeSection = styled.div`
+// Styled Components - exported to be reused in other components
+export const WelcomeSection = styled.div`
   margin-bottom: 2rem;
   padding: 2rem;
   background: linear-gradient(135deg, rgba(41, 121, 255, 0.2) 0%, rgba(77, 171, 247, 0.3) 100%);
@@ -140,7 +140,8 @@ const WelcomeSection = styled.div`
   }
 `;
 
-const WelcomeTitle = styled.h2`
+
+export const WelcomeTitle = styled.h2`
   font-size: 2rem;
   color: rgba(255, 255, 255, 0.95);
   margin: 0 0 0.8rem 0;
@@ -151,7 +152,7 @@ const WelcomeTitle = styled.h2`
   z-index: 2;
 `;
 
-const WelcomeText = styled.p`
+export const WelcomeText = styled.p`
   font-size: 1.1rem;
   margin: 0;
   max-width: 600px;

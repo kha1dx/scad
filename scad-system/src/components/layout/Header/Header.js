@@ -232,16 +232,8 @@ const Header = () => {
                 {/* Company specific links */}
                 {user.role === 'company' && (
                   <>
-                    <NavItem>
-                      <NavLink to="/job-posts" active={isActive('/job-posts')}>
-                        Job Posts
-                      </NavLink>
-                    </NavItem>
-                    <NavItem>
-                      <NavLink to="/applications" active={isActive('/applications')}>
-                        Applications
-                      </NavLink>
-                    </NavItem>
+                    
+                    
                     <NavItem>
                   <NavLink to="/internships" active={isActive('/internships')}>
                     Internships

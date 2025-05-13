@@ -270,35 +270,37 @@ export const ApplicationCount = styled.span`
   }
 `;
 
+
+// Action buttons for job post cards
 export const ActionButtons = styled.div`
   display: flex;
   gap: 0.5rem;
 `;
 
 export const IconButton = styled.button`
-  background: rgba(15, 23, 42, 0.4);
-  color: rgba(255, 255, 255, 0.8);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 8px;
-  width: 2rem;
-  height: 2rem;
+  background: ${props => props.danger ? 'rgba(239, 68, 68, 0.2)' : 'rgba(99, 102, 241, 0.2)'};
+  color: ${props => props.danger ? 'rgba(239, 68, 68, 0.9)' : 'rgba(255, 255, 255, 0.9)'};
+  border: 1px solid ${props => props.danger ? 'rgba(239, 68, 68, 0.3)' : 'rgba(99, 102, 241, 0.3)'};
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.3s ease;
   cursor: pointer;
+  transition: all 0.2s ease;
   
   &:hover {
     background: ${props => props.danger ? 'rgba(239, 68, 68, 0.3)' : 'rgba(99, 102, 241, 0.3)'};
-    border-color: ${props => props.danger ? 'rgba(239, 68, 68, 0.5)' : 'rgba(99, 102, 241, 0.5)'};
-    color: rgba(255, 255, 255, 0.95);
     transform: translateY(-2px);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
   }
   
-  &:active {
-    transform: translateY(0);
-  }
-`;
+  svg {
+    font-size: 0.9rem;
+  }`;
+
+
 
 // Modal Styles
 export const ModalOverlay = styled.div`

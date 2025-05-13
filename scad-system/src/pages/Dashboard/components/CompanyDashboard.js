@@ -1,131 +1,442 @@
 import React, { useState, useEffect } from 'react';
-import { PageHeader, PageTitle } from '../../../styles/components';
+import { 
+  Container, 
+  PageContainer, 
+  PageHeader, 
+  PageTitle
+} from '../../../styles/components';
+import { CardGrid } from '../../../styles/components/ModernCard';
+import styled, { keyframes } from 'styled-components';
 import { recentApplicationsData, currentInternsData } from '../../../data/mock/companyDashboard';
+import CompanyNav from '../../../components/company/CompanyNav/CompanyNav';
+import JobPostManagement from '../../../components/company/JobPostManagement/JobPostManagement';
+import ApplicationsManagement from '../../../components/company/ApplicationsManagement/ApplicationsManagement';
+import InternEvaluation from '../../../components/company/InternEvaluation/InternEvaluation';
+import { FaChartLine, FaBriefcase, FaUsers, FaClipboardCheck, FaStar } from 'react-icons/fa';
+
+// Animation keyframes
+const titleGlow = keyframes`
+  0% { text-shadow: 0 0 10px rgba(99, 102, 241, 0.5), 0 0 20px rgba(99, 102, 241, 0.3); }
+  50% { text-shadow: 0 0 20px rgba(99, 102, 241, 0.8), 0 0 30px rgba(99, 102, 241, 0.5); }
+  100% { text-shadow: 0 0 10px rgba(99, 102, 241, 0.5), 0 0 20px rgba(99, 102, 241, 0.3); }
+`;
+
+const floatAnimation = keyframes`
+  0% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+  100% { transform: translateY(0px); }
+`;
+
+const lightSweep = keyframes`
+  0% { background-position: -300% 0; }
+  100% { background-position: 300% 0; }
+`;
+
+// Styled components
+const StyledPageContainer = styled(PageContainer)`
+  position: relative;
+  overflow: hidden;
+  min-height: unset;
+  padding: 2rem 0;
+`;
+
+const GlowingPageTitle = styled(PageTitle)`
+  color: rgba(255, 255, 255, 0.95);
+  position: relative;
+  animation: ${titleGlow} 4s infinite ease-in-out, ${floatAnimation} 6s infinite ease-in-out;
+  letter-spacing: 1px;
+  
+  &::after {
+    content: '';
+    position: absolute;
+    bottom: -10px;
+    left: 0;
+    width: 60px;
+    height: 2px;
+    background: linear-gradient(90deg, rgba(99, 102, 241, 0.8), transparent);
+    border-radius: 1px;
+  }
+`;
+
+const SpaceBackground = styled.div`
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: -1;
+  background-image: 
+    radial-gradient(1px 1px at 5% 5%, rgba(255, 255, 255, 0.6) 1px, transparent 0),
+    radial-gradient(1px 1px at 25% 20%, rgba(255, 255, 255, 0.6) 1px, transparent 0),
+    radial-gradient(1px 1px at 50% 5%, rgba(255, 255, 255, 0.6) 1px, transparent 0),
+    radial-gradient(1px 1px at 75% 25%, rgba(255, 255, 255, 0.6) 1px, transparent 0),
+    radial-gradient(1px 1px at 95% 15%, rgba(255, 255, 255, 0.6) 1px, transparent 0),
+    radial-gradient(1px 1px at 10% 40%, rgba(255, 255, 255, 0.6) 1px, transparent 0),
+    radial-gradient(1px 1px at 30% 65%, rgba(255, 255, 255, 0.6) 1px, transparent 0),
+    radial-gradient(1px 1px at 55% 45%, rgba(255, 255, 255, 0.6) 1px, transparent 0),
+    radial-gradient(1px 1px at 80% 70%, rgba(255, 255, 255, 0.6) 1px, transparent 0),
+    radial-gradient(1px 1px at 90% 55%, rgba(255, 255, 255, 0.6) 1px, transparent 0),
+    radial-gradient(1px 1px at 15% 80%, rgba(255, 255, 255, 0.6) 1px, transparent 0),
+    radial-gradient(1px 1px at 35% 95%, rgba(255, 255, 255, 0.6) 1px, transparent 0),
+    radial-gradient(1px 1px at 60% 85%, rgba(255, 255, 255, 0.6) 1px, transparent 0),
+    radial-gradient(1px 1px at 85% 90%, rgba(255, 255, 255, 0.6) 1px, transparent 0),
+    radial-gradient(1px 1px at 95% 80%, rgba(255, 255, 255, 0.6) 1px, transparent 0);
+  opacity: 0.3;
+`;
+
+const WelcomeSection = styled.div`
+  margin-bottom: 2rem;
+  padding: 2rem;
+  background: linear-gradient(135deg, rgba(41, 121, 255, 0.2) 0%, rgba(77, 171, 247, 0.3) 100%);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-radius: 16px;
+  color: white;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 8px 32px rgba(31, 38, 135, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: 
+      radial-gradient(circle at 10% 20%, rgba(99, 102, 241, 0.15) 0%, transparent 50%),
+      radial-gradient(circle at 90% 80%, rgba(124, 58, 237, 0.1) 0%, transparent 50%);
+    z-index: -1;
+  }
+`;
+
+const WelcomeTitle = styled.h2`
+  font-size: 1.75rem;
+  margin-top: 0;
+  margin-bottom: 1rem;
+  color: white;
+  font-weight: 600;
+  position: relative;
+  z-index: 2;
+`;
+
+const WelcomeText = styled.p`
+  font-size: 1.1rem;
+  margin: 0;
+  max-width: 600px;
+  color: rgba(255, 255, 255, 0.85);
+  line-height: 1.6;
+  position: relative;
+  z-index: 2;
+`;
+
+const StyledCard = styled.div`
+  margin-bottom: 2rem;
+  padding: 1.5rem;
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-radius: 16px;
+  color: white;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s ease;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 8px 32px rgba(31, 38, 135, 0.15);
+  
+  &:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 40px rgba(31, 38, 135, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+  }
+  
+  h3 {
+    margin-top: 0;
+    font-size: 1.5rem;
+    margin-bottom: 1rem;
+    color: white;
+  }
+  
+  p {
+    color: rgba(255, 255, 255, 0.8);
+    margin-bottom: 1.5rem;
+  }
+  
+  button {
+    background: linear-gradient(135deg, rgba(99, 102, 241, 0.8) 0%, rgba(79, 70, 229, 0.9) 100%);
+    color: white;
+    border: none;
+    padding: 0.75rem 1.5rem;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+    
+    &:hover {
+      transform: translateY(-2px);
+    }
+  }
+`;
+
+const CardContainer = styled.div`
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 1.5rem;
+  margin-top: 2rem;
+`;
+
+const InternListContainer = styled.div`
+  margin-top: 1.5rem;
+`;
+
+const InternCard = styled.div`
+  padding: 1rem;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  margin-bottom: 1rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  transition: all 0.3s ease;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  
+  &:hover {
+    background: rgba(255, 255, 255, 0.12);
+    transform: translateX(5px);
+  }
+  
+  h4 {
+    margin: 0 0 0.5rem 0;
+    color: white;
+  }
+  
+  p {
+    margin: 0 0 0.25rem 0;
+    font-size: 0.9rem;
+    color: rgba(255, 255, 255, 0.7);
+  }
+`;
+
+const StatusBadge = styled.span`
+  display: inline-block;
+  padding: 0.25rem 0.75rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  background-color: ${props => 
+    props.status === 'pending' ? 'rgba(245, 158, 11, 0.8)' :
+    props.status === 'reviewing' ? 'rgba(59, 130, 246, 0.8)' :
+    props.status === 'interview' ? 'rgba(16, 185, 129, 0.6)' :
+    props.status === 'accepted' ? 'rgba(16, 185, 129, 0.8)' :
+    props.status === 'current intern' ? 'rgba(5, 150, 105, 0.8)' :
+    props.status === 'internship complete' ? 'rgba(79, 70, 229, 0.8)' :
+    'rgba(239, 68, 68, 0.8)'};
+  color: white;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+`;
 
 const CompanyDashboard = () => {
+  const [currentTime, setCurrentTime] = useState(new Date());
+  const [activeView, setActiveView] = useState('dashboard');
   const [recentApplications, setRecentApplications] = useState([]);
   const [currentInterns, setCurrentInterns] = useState([]);
-
+  const [selectedIntern, setSelectedIntern] = useState(null);
+  const [showEvaluation, setShowEvaluation] = useState(false);
+  
   useEffect(() => {
+    const timer = setInterval(() => {
+      setCurrentTime(new Date());
+    }, 60000);
+    
     // In a real application, this would be an API call
     setRecentApplications(recentApplicationsData);
     setCurrentInterns(currentInternsData);
+    
+    return () => clearInterval(timer);
   }, []);
 
+  // Company-specific stats
+  const companyStats = {
+    activeJobPosts: 12,
+    totalApplications: 87,
+    currentInterns: 8,
+    completedInternships: 15,
+    evaluationsPending: 3
+  };
+
+  // Handle opening the evaluation form
+  const handleEvaluateIntern = (intern) => {
+    setSelectedIntern(intern);
+    setShowEvaluation(true);
+  };
+
+  // Handle saving the evaluation
+  const handleSaveEvaluation = (evaluation) => {
+    // In a real app, this would save to the backend
+    console.log('Saving evaluation for', selectedIntern.studentName, evaluation);
+    setShowEvaluation(false);
+  };
+
+  // View handlers for different dashboard sections
+  const renderView = () => {
+    switch (activeView) {
+      case 'dashboard':
+        return (
+          <>
+            <WelcomeSection>
+              <WelcomeTitle>Welcome to Company Dashboard</WelcomeTitle>
+              <WelcomeText>
+                Manage your internship postings, review applications, monitor current interns, 
+                and provide evaluations for completed internships.
+              </WelcomeText>
+            </WelcomeSection>
+            
+            <CardContainer>
+              <StyledCard>
+                <h3>Job Postings</h3>
+                <p>Create and manage internship opportunities for students. Track applications and set requirements.</p>
+                <button onClick={() => setActiveView('jobPosts')}>Manage Job Posts</button>
+              </StyledCard>
+              
+              <StyledCard>
+                <h3>Applications</h3>
+                <p>Review student applications, schedule interviews, and select candidates for internships.</p>
+                <button onClick={() => setActiveView('applications')}>View Applications</button>
+              </StyledCard>
+              
+              <StyledCard>
+                <h3>Current Interns</h3>
+                <p>Monitor active interns, track progress, and manage internship completion.</p>
+                <button onClick={() => setActiveView('interns')}>Manage Interns</button>
+              </StyledCard>
+              
+              <StyledCard>
+                <h3>Evaluations</h3>
+                <p>Provide feedback and evaluations for students who have completed their internships.</p>
+                <button onClick={() => setActiveView('evaluations')}>Create Evaluations</button>
+              </StyledCard>
+            </CardContainer>
+          </>
+        );
+        
+      case 'jobPosts':
+        return <JobPostManagement />;
+        
+      case 'applications':
+        return <ApplicationsManagement />;
+        
+      case 'interns':
+        return (
+          <div>
+            <h2>Current Interns Management</h2>
+            <p>Manage and track the progress of your current interns. Update their status and provide evaluations.</p>
+            
+            <div style={{ marginTop: '2rem' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
+                <h3>Active Interns</h3>
+                <div>
+                  <input 
+                    type="text" 
+                    placeholder="Search by name or position..." 
+                    style={{ 
+                      padding: '0.5rem 1rem', 
+                      borderRadius: '8px',
+                      border: '1px solid rgba(255, 255, 255, 0.2)',
+                      background: 'rgba(255, 255, 255, 0.1)',
+                      color: 'white'
+                    }} 
+                  />
+                </div>
+              </div>
+              
+              <InternListContainer>
+                {currentInterns.map(intern => (
+                  <InternCard key={intern.id}>
+                    <div>
+                      <h4>{intern.studentName}</h4>
+                      <p><strong>Position:</strong> {intern.jobTitle}</p>
+                      <p><strong>University:</strong> {intern.university}</p>
+                      <p><strong>Period:</strong> {intern.startDate} to {intern.endDate}</p>
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '0.5rem' }}>
+                      <StatusBadge status={intern.status}>
+                        {intern.status === 'current intern' ? 'Active' : 'Completed'}
+                      </StatusBadge>
+                      {intern.status === 'internship complete' && (
+                        <button 
+                          onClick={() => handleEvaluateIntern(intern)}
+                          style={{ 
+                            padding: '0.4rem 0.75rem', 
+                            fontSize: '0.8rem',
+                            background: 'rgba(99, 102, 241, 0.8)'
+                          }}
+                        >
+                          Evaluate
+                        </button>
+                      )}
+                    </div>
+                  </InternCard>
+                ))}
+              </InternListContainer>
+            </div>
+          </div>
+        );
+        
+      default:
+        return <div>Select an option from the navigation bar</div>;
+    }
+  };
+
   return (
-    <div className="container">
-      <PageHeader>
-        <PageTitle>Company Dashboard</PageTitle>
-      </PageHeader>
-      <div className="card">
-        <h2>Welcome to SCAD System</h2>
-        <p>Manage your internship postings and applications.</p>
-      </div>
-      
-      {/* Recent Applications */}
-      <div className="card">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
-          <h3>Recent Applications</h3>
-          <a href="/applications" style={{ color: 'var(--primary-color)', textDecoration: 'none' }}>
-            View All Applications →
-          </a>
-        </div>
+    <StyledPageContainer>
+      <SpaceBackground />
+      <Container>
+        <PageHeader>
+          <GlowingPageTitle>Company Dashboard</GlowingPageTitle>
+        </PageHeader>
+
+        <CompanyNav
+          activeView={activeView}
+          onChangeView={setActiveView}
+        />
+
+        {renderView()}
         
-        {recentApplications.length === 0 ? (
-          <p>No recent applications.</p>
-        ) : (
-          <div>
-            {recentApplications.map(application => (
-              <div key={application.id} style={{ 
-                padding: '0.75rem', 
-                borderBottom: '1px solid #eee',
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center'
-              }}>
-                <div>
-                  <h4 style={{ margin: '0 0 0.25rem 0' }}>{application.studentName}</h4>
-                  <p style={{ margin: '0 0 0.25rem 0', fontSize: '0.9rem' }}>
-                    <strong>Position:</strong> {application.jobTitle}
-                  </p>
-                  <p style={{ margin: '0', fontSize: '0.9rem' }}>
-                    <strong>University:</strong> {application.university} | <strong>Applied:</strong> {application.appliedDate}
-                  </p>
-                </div>
-                <div>
-                  <span style={{
-                    display: 'inline-block',
-                    padding: '0.25rem 0.5rem',
-                    borderRadius: '9999px',
-                    fontSize: '0.75rem',
-                    backgroundColor: 
-                      application.status === 'pending' ? 'var(--warning-color)' :
-                      application.status === 'reviewing' ? 'var(--info-color)' :
-                      application.status === 'interview' ? 'var(--success-light-color)' :
-                      application.status === 'accepted' ? 'var(--success-color)' :
-                      'var(--danger-color)',
-                    color: 'white'
-                  }}>
-                    {application.status.charAt(0).toUpperCase() + application.status.slice(1)}
-                  </span>
-                </div>
-              </div>
-            ))}
+        {/* Evaluation Modal */}
+        {showEvaluation && selectedIntern && (
+          <div style={{
+            position: 'fixed',
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            background: 'rgba(0, 0, 0, 0.8)',
+            backdropFilter: 'blur(5px)',
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+            zIndex: 1000
+          }}>
+            <div style={{
+              background: 'var(--bg-primary)',
+              borderRadius: '16px',
+              width: '90%',
+              maxWidth: '800px',
+              maxHeight: '90vh',
+              overflow: 'auto'
+            }}>
+              <InternEvaluation 
+                student={selectedIntern}
+                onClose={() => setShowEvaluation(false)}
+                onSave={handleSaveEvaluation}
+              />
+            </div>
           </div>
         )}
-      </div>
-      
-      {/* Current Interns */}
-      <div className="card">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
-          <h3>Current Interns</h3>
-          <a href="/applications?status=current_intern" style={{ color: 'var(--primary-color)', textDecoration: 'none' }}>
-            View All Interns →
-          </a>
-        </div>
-        
-        {currentInterns.length === 0 ? (
-          <p>No current interns.</p>
-        ) : (
-          <div>
-            {currentInterns.map(intern => (
-              <div key={intern.id} style={{ 
-                padding: '0.75rem', 
-                borderBottom: '1px solid #eee',
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center'
-              }}>
-                <div>
-                  <h4 style={{ margin: '0 0 0.25rem 0' }}>{intern.studentName}</h4>
-                  <p style={{ margin: '0 0 0.25rem 0', fontSize: '0.9rem' }}>
-                    <strong>Position:</strong> {intern.jobTitle}
-                  </p>
-                  <p style={{ margin: '0 0 0.25rem 0', fontSize: '0.9rem' }}>
-                    <strong>University:</strong> {intern.university}
-                  </p>
-                  <p style={{ margin: '0', fontSize: '0.9rem' }}>
-                    <strong>Period:</strong> {intern.startDate} to {intern.endDate}
-                  </p>
-                </div>
-                <div>
-                  <span style={{
-                    display: 'inline-block',
-                    padding: '0.25rem 0.5rem',
-                    borderRadius: '9999px',
-                    fontSize: '0.75rem',
-                    backgroundColor: intern.status === 'current intern' ? '#2e7d32' : '#9e9e9e',
-                    color: 'white'
-                  }}>
-                    {intern.status === 'current intern' ? 'Active' : 'Completed'}
-                  </span>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
-    </div>
+      </Container>
+    </StyledPageContainer>
   );
 };
 

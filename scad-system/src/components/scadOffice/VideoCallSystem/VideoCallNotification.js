@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
-import styled from 'styled-components';
-import { FaPhone, FaPhoneSlash } from 'react-icons/fa';
-import { useNotifications } from '../../../contexts/NotificationContext';
+import React, { useState, useEffect } from "react";
+import styled from "styled-components";
+import { FaPhone, FaPhoneSlash } from "react-icons/fa";
+import { useNotifications } from "../../../contexts/NotificationContext";
 
 const NotificationContainer = styled.div`
   position: fixed;
@@ -15,11 +15,31 @@ const NotificationContainer = styled.div`
   flex-direction: column;
   width: 320px;
   z-index: 1000;
-  animation: slideIn 0.3s ease-out;
-  
+  animation: ${(props) =>
+    props.isExiting
+      ? "slideOut 0.3s ease-out forwards"
+      : "slideIn 0.3s ease-out"};
+
   @keyframes slideIn {
-    from { transform: translateX(100%); opacity: 0; }
-    to { transform: translateX(0); opacity: 1; }
+    from {
+      transform: translateX(100%);
+      opacity: 0;
+    }
+    to {
+      transform: translateX(0);
+      opacity: 1;
+    }
+  }
+
+  @keyframes slideOut {
+    from {
+      transform: translateX(0);
+      opacity: 1;
+    }
+    to {
+      transform: translateX(100%);
+      opacity: 0;
+    }
   }
 `;
 
@@ -101,45 +121,46 @@ const RejectButton = styled(ActionButton)`
   }
 `;
 
-const VideoCallNotification = ({ caller, onAccept, onReject }) => {
+const VideoCallNotification = ({ caller, onAccept, onReject, isExiting }) => {
   const [display, setDisplay] = useState(true);
   const { addNotification } = useNotifications();
 
   const handleAccept = () => {
-    setDisplay(false);
-    
     // Add notification that call was accepted
     addNotification({
-      title: 'Call Accepted',
+      title: "Call Accepted",
       message: `You accepted a call from ${caller.name}`,
-      type: 'success'
+      type: "success",
     });
-    
+
     if (onAccept) onAccept(caller);
   };
 
   const handleReject = () => {
-    setDisplay(false);
-    
     // Add notification that call was rejected
     addNotification({
-      title: 'Call Rejected',
+      title: "Call Rejected",
       message: `You rejected a call from ${caller.name}`,
-      type: 'info'
+      type: "info",
     });
-    
+
     if (onReject) onReject(caller);
   };
 
   if (!display) return null;
 
   return (
-    <NotificationContainer>
+    <NotificationContainer isExiting={isExiting}>
       <CallerInfo>
-        <img src={caller.avatar || "https://via.placeholder.com/50"} alt={caller.name} />
+        <img
+          src={caller.avatar || "https://via.placeholder.com/50"}
+          alt={caller.name}
+        />
         <div className="details">
           <h4>Incoming Call</h4>
-          <p>{caller.name} {caller.role ? `(${caller.role})` : ''}</p>
+          <p>
+            {caller.name} {caller.role ? `(${caller.role})` : ""}
+          </p>
         </div>
       </CallerInfo>
       <ButtonContainer>

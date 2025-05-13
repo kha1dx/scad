@@ -242,12 +242,6 @@ const Header = () => {
                   </>
                 )}
                 
-                {/* Show notification bell to all users except faculty */}
-                {user.role !== 'faculty' && (
-                  <li style={{ position: 'relative' }}>
-                    <NotificationBell />
-                  </li>
-                )}
 
                 {/* SCAD Office specific links */}
                 {user.role === 'scadOffice' && (
@@ -259,6 +253,13 @@ const Header = () => {
                 </NavItem>
                     
                   </>
+                )}
+
+                {/* Show notification bell to all users except faculty */}
+                {user.role !== 'faculty' && (
+                  <li style={{ position: 'relative' }}>
+                    <NotificationBell />
+                  </li>
                 )}
 
                 {/* Faculty specific links */}

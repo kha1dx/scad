@@ -1,6 +1,6 @@
-import React, { useState, useEffect, useCallback } from 'react';
-import styled from 'styled-components';
-import { FaCalendarCheck, FaTimes } from 'react-icons/fa';
+import React, { useState, useEffect, useCallback } from "react";
+import styled from "styled-components";
+import { FaCalendarCheck, FaTimes } from "react-icons/fa";
 
 const NotificationWrapper = styled.div`
   position: fixed;
@@ -12,7 +12,7 @@ const NotificationWrapper = styled.div`
   width: 320px;
   padding: 1rem;
   z-index: 1000;
-  transform: translateX(${props => props.show ? '0' : '120%'});
+  transform: translateX(${(props) => (props.show ? "0" : "120%")});
   transition: transform 0.3s ease-in-out;
 `;
 
@@ -38,7 +38,7 @@ const NotificationHeader = styled.div`
     border: none;
     cursor: pointer;
     color: #7f8c8d;
-    
+
     &:hover {
       color: #2c3e50;
     }
@@ -85,18 +85,17 @@ const AppointmentNotification = ({ appointment, onClose }) => {
   // Auto dismiss after a period
   const handleClose = useCallback(() => {
     setShow(false);
-    
+
     // Give time for exit animation before removing from DOM
     setTimeout(() => {
       if (onClose) onClose();
     }, 300);
   }, [onClose]);
-
   useEffect(() => {
     if (show) {
       const timer = setTimeout(() => {
         handleClose();
-      }, 10000); // Auto dismiss after 10 seconds
+      }, 6000); // Auto dismiss after 6 seconds
 
       return () => clearTimeout(timer);
     }
@@ -106,14 +105,14 @@ const AppointmentNotification = ({ appointment, onClose }) => {
 
   // Format date for display
   const formatDate = (dateString) => {
-    const options = { 
-      weekday: 'short', 
-      month: 'short', 
-      day: 'numeric', 
-      hour: '2-digit', 
-      minute: '2-digit' 
+    const options = {
+      weekday: "short",
+      month: "short",
+      day: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
     };
-    return new Date(dateString).toLocaleDateString('en-US', options);
+    return new Date(dateString).toLocaleDateString("en-US", options);
   };
 
   return (
@@ -129,12 +128,20 @@ const AppointmentNotification = ({ appointment, onClose }) => {
       </NotificationHeader>
       <NotificationContent>
         <p>
-          <span className="highlight">{user.name}</span> has {status} your appointment request.
+          <span className="highlight">{user.name}</span> has {status} your
+          appointment request.
         </p>
         <div className="appointment-details">
-          <p><strong>Topic:</strong> {topic}</p>
-          <p><strong>Date & Time:</strong> <span className="appointment-time">{formatDate(date)}</span></p>
-          <p><strong>With:</strong> {user.name} ({user.role})</p>
+          <p>
+            <strong>Topic:</strong> {topic}
+          </p>
+          <p>
+            <strong>Date & Time:</strong>{" "}
+            <span className="appointment-time">{formatDate(date)}</span>
+          </p>
+          <p>
+            <strong>With:</strong> {user.name} ({user.role})
+          </p>
         </div>
       </NotificationContent>
     </NotificationWrapper>

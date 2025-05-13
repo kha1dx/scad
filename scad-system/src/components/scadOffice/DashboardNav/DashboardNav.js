@@ -1,8 +1,16 @@
-import React from 'react';
-import styled from 'styled-components';
-import { keyframes } from 'styled-components';
-import { Button } from '../../../styles/components';
-import { FaUserGraduate, FaBuilding, FaFileAlt, FaCog, FaChartLine, FaPhone, FaCalendarAlt } from 'react-icons/fa';
+import React from "react";
+import styled from "styled-components";
+import { keyframes } from "styled-components";
+import { Button } from "../../../styles/components";
+import {
+  FaUserGraduate,
+  FaBuilding,
+  FaFileAlt,
+  FaCog,
+  FaChartLine,
+  FaPhone,
+  FaCalendarAlt,
+} from "react-icons/fa";
 
 // Advanced moving neon glow animations
 const neonPulse = keyframes`
@@ -46,58 +54,81 @@ const NavContainer = styled.nav`
   position: relative;
   overflow: hidden;
   z-index: 1;
-  
+
   /* Futuristic glassy border effect */
   border: 1px solid rgba(148, 163, 184, 0.2);
   box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
   animation: ${borderGlow} 4s infinite ease-in-out;
-  
+
   /* Space background gradients */
   &:before {
-    content: '';
+    content: "";
     position: absolute;
     top: 0;
     left: 0;
     right: 0;
     bottom: 0;
-    background: 
-      radial-gradient(circle at 15% 50%, rgba(99, 102, 241, 0.12) 0%, transparent 45%),
-      radial-gradient(circle at 85% 30%, rgba(124, 58, 237, 0.08) 0%, transparent 45%);
+    background: radial-gradient(
+        circle at 15% 50%,
+        rgba(99, 102, 241, 0.12) 0%,
+        transparent 45%
+      ),
+      radial-gradient(
+        circle at 85% 30%,
+        rgba(124, 58, 237, 0.08) 0%,
+        transparent 45%
+      );
     z-index: -1;
   }
-  
+
   /* Dynamic neon glow orb that moves around container edges */
   &:after {
-    content: '';
+    content: "";
     position: absolute;
     width: 100%;
     height: 100%;
     top: 0;
     left: 0;
     z-index: -1;
-    
+
     /* Star-like dots in background */
-    background-image: 
-      radial-gradient(1px 1px at 20% 30%, rgba(255, 255, 255, 0.8) 1px, transparent 0),
-      radial-gradient(1px 1px at 40% 70%, rgba(255, 255, 255, 0.7) 1px, transparent 0),
-      radial-gradient(1px 1px at 60% 40%, rgba(255, 255, 255, 0.8) 1px, transparent 0),
-      radial-gradient(1px 1px at 80% 60%, rgba(255, 255, 255, 0.7) 1px, transparent 0);
+    background-image: radial-gradient(
+        1px 1px at 20% 30%,
+        rgba(255, 255, 255, 0.8) 1px,
+        transparent 0
+      ),
+      radial-gradient(
+        1px 1px at 40% 70%,
+        rgba(255, 255, 255, 0.7) 1px,
+        transparent 0
+      ),
+      radial-gradient(
+        1px 1px at 60% 40%,
+        rgba(255, 255, 255, 0.8) 1px,
+        transparent 0
+      ),
+      radial-gradient(
+        1px 1px at 80% 60%,
+        rgba(255, 255, 255, 0.7) 1px,
+        transparent 0
+      );
     opacity: 0.4;
   }
-  
+
   /* Moving perimeter glow effect */
   &:before {
-    background: linear-gradient(90deg, 
-      transparent 0%, 
-      rgba(99, 102, 241, 0.1) 25%, 
-      rgba(124, 58, 237, 0.2) 50%, 
-      rgba(99, 102, 241, 0.1) 75%, 
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(99, 102, 241, 0.1) 25%,
+      rgba(124, 58, 237, 0.2) 50%,
+      rgba(99, 102, 241, 0.1) 75%,
       transparent 100%
     );
     background-size: 200% 100%;
     animation: ${scanEffect} 8s linear infinite;
   }
-  
+
   /* Orbital neon glow */
   .neon-orb {
     position: absolute;
@@ -115,9 +146,11 @@ const NavContainer = styled.nav`
     z-index: -1;
     opacity: 0.6;
   }
-  
+
   /* Pulsing neon spots */
-  .neon-spot-1, .neon-spot-2, .neon-spot-3 {
+  .neon-spot-1,
+  .neon-spot-2,
+  .neon-spot-3 {
     position: absolute;
     width: 20px;
     height: 20px;
@@ -125,28 +158,28 @@ const NavContainer = styled.nav`
     z-index: -1;
     filter: blur(10px);
   }
-  
+
   .neon-spot-1 {
     background: rgba(99, 102, 241, 0.7);
     top: 10px;
     right: 30%;
     animation: ${neonPulse} 3s infinite ease-in-out;
   }
-  
+
   .neon-spot-2 {
     background: rgba(124, 58, 237, 0.7);
     bottom: 15px;
     left: 25%;
     animation: ${neonPulse} 4s 0.5s infinite ease-in-out;
   }
-  
+
   .neon-spot-3 {
     background: rgba(79, 70, 229, 0.7);
     top: 50%;
     left: 15px;
     animation: ${neonPulse} 5s 1s infinite ease-in-out;
   }
-  
+
   @media (max-width: 768px) {
     flex-direction: column;
     padding: 1rem;
@@ -157,38 +190,46 @@ const NavContainer = styled.nav`
 const NavButton = styled(Button)`
   flex: 1;
   min-width: 150px;
-  background: ${props => props.active ? 'rgba(79, 70, 229, 0.75)' : 'rgba(15, 23, 42, 0.4)'};
-  color: ${props => props.active ? 'white' : 'rgba(255, 255, 255, 0.8)'};
-  border: ${props => props.active ? '1px solid rgba(99, 102, 241, 0.5)' : '1px solid rgba(148, 163, 184, 0.2)'};
+  background: ${(props) =>
+    props.active ? "rgba(79, 70, 229, 0.75)" : "rgba(15, 23, 42, 0.4)"};
+  color: ${(props) => (props.active ? "white" : "rgba(255, 255, 255, 0.8)")};
+  border: ${(props) =>
+    props.active
+      ? "1px solid rgba(99, 102, 241, 0.5)"
+      : "1px solid rgba(148, 163, 184, 0.2)"};
   position: relative;
   overflow: hidden;
   transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
-  
+
   /* Improved hover effect with neon glow */
   &:hover {
-    background: ${props => props.active ? 'rgba(79, 70, 229, 0.85)' : 'rgba(99, 102, 241, 0.25)'};
+    background: ${(props) =>
+      props.active ? "rgba(79, 70, 229, 0.85)" : "rgba(99, 102, 241, 0.25)"};
     transform: translateY(-3px);
-    box-shadow: ${props => props.active ? 
-      '0 8px 25px -5px rgba(79, 70, 229, 0.5), 0 0 15px rgba(99, 102, 241, 0.6)' : 
-      '0 7px 20px -5px rgba(31, 38, 135, 0.3), 0 0 12px rgba(99, 102, 241, 0.4)'};
+    box-shadow: ${(props) =>
+      props.active
+        ? "0 8px 25px -5px rgba(79, 70, 229, 0.5), 0 0 15px rgba(99, 102, 241, 0.6)"
+        : "0 7px 20px -5px rgba(31, 38, 135, 0.3), 0 0 12px rgba(99, 102, 241, 0.4)"};
     color: white;
     text-shadow: 0 0 8px rgba(255, 255, 255, 0.8);
-    
+
     svg {
       transform: scale(1.1);
       filter: drop-shadow(0 0 5px rgba(99, 102, 241, 0.8));
     }
   }
-  
+
   /* Active state enhanced neon glow effect */
-  ${props => props.active && `
+  ${(props) =>
+    props.active &&
+    `
     text-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
     box-shadow: 0 0 18px rgba(99, 102, 241, 0.6), inset 0 0 8px rgba(99, 102, 241, 0.4);
   `}
-  
+
   /* Futuristic gradient overlay */
   &:before {
-    content: '';
+    content: "";
     position: absolute;
     top: 0;
     left: 0;
@@ -196,16 +237,17 @@ const NavButton = styled(Button)`
     bottom: 0;
     background: linear-gradient(
       135deg,
-      ${props => props.active 
-        ? 'rgba(129, 140, 248, 0.4) 0%, rgba(79, 70, 229, 0.4) 100%'
-        : 'rgba(255, 255, 255, 0.05) 0%, rgba(15, 23, 42, 0.05) 100%'}
+      ${(props) =>
+        props.active
+          ? "rgba(129, 140, 248, 0.4) 0%, rgba(79, 70, 229, 0.4) 100%"
+          : "rgba(255, 255, 255, 0.05) 0%, rgba(15, 23, 42, 0.05) 100%"}
     );
     z-index: -1;
   }
-  
+
   /* Enhanced shiny animation on hover */
   &:after {
-    content: '';
+    content: "";
     position: absolute;
     width: 150%;
     height: 200%;
@@ -223,12 +265,12 @@ const NavButton = styled(Button)`
     transition: all 0.5s cubic-bezier(0.19, 1, 0.22, 1);
     z-index: 1;
   }
-  
+
   &:hover:after {
     top: 200%;
     left: 100%;
   }
-  
+
   svg {
     font-size: 1.2rem;
     margin-right: 0.5rem;
@@ -236,9 +278,11 @@ const NavButton = styled(Button)`
     position: relative;
     top: -1px;
     transition: all 0.3s ease;
-    
+
     /* Enhanced icon glow effect on active state */
-    ${props => props.active && `
+    ${(props) =>
+      props.active &&
+      `
       filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.7));
     `}
   }
@@ -252,46 +296,49 @@ const DashboardNav = ({ activeView, onChangeView }) => {
       <div className="neon-spot-1"></div>
       <div className="neon-spot-2"></div>
       <div className="neon-spot-3"></div>
-      
-      <NavButton 
-        active={activeView === 'dashboard'} 
-        onClick={() => onChangeView('dashboard')}
+      <NavButton
+        active={activeView === "dashboard"}
+        onClick={() => onChangeView("dashboard")}
       >
         <FaChartLine /> Dashboard
       </NavButton>
-      <NavButton 
-        active={activeView === 'students'} 
-        onClick={() => onChangeView('students')}
+      <NavButton
+        active={activeView === "students"}
+        onClick={() => onChangeView("students")}
       >
         <FaUserGraduate /> Students
       </NavButton>
-      <NavButton 
-        active={activeView === 'reports'} 
-        onClick={() => onChangeView('reports')}
+      <NavButton
+        active={activeView === "reports"}
+        onClick={() => onChangeView("reports")}
       >
         <FaFileAlt /> Reports
       </NavButton>
-      <NavButton 
-        active={activeView === 'companies'} 
-        onClick={() => onChangeView('companies')}
+      <NavButton
+        active={activeView === "companies"}
+        onClick={() => onChangeView("companies")}
       >
         <FaBuilding /> Companies
       </NavButton>
-      <NavButton 
-        active={activeView === 'workshops'} 
-        onClick={() => onChangeView('workshops')}
+      <NavButton
+        active={activeView === "workshops"}
+        onClick={() => onChangeView("workshops")}
       >
         <FaCalendarAlt /> Workshops
-      </NavButton>
-      <NavButton 
-        active={activeView === 'calls'} 
-        onClick={() => onChangeView('calls')}
+      </NavButton>{" "}
+      <NavButton
+        active={activeView === "calls"}
+        onClick={() => {
+          // Clear any existing timers before switching to the appointments tab
+          sessionStorage.removeItem("appointmentNotificationShown");
+          onChangeView("calls");
+        }}
       >
-        <FaPhone /> Calls
+        <FaPhone /> Appointments
       </NavButton>
-      <NavButton 
-        active={activeView === 'settings'} 
-        onClick={() => onChangeView('settings')}
+      <NavButton
+        active={activeView === "settings"}
+        onClick={() => onChangeView("settings")}
       >
         <FaCog /> Settings
       </NavButton>

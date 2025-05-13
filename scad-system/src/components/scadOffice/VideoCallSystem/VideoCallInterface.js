@@ -113,7 +113,7 @@ const UserVideo = styled.div`
   
   /* Remove the special screen sharing positioning */
   
-  img {
+  img, video {
     width: 100%;
     height: 100%;
     object-fit: cover;
@@ -242,6 +242,8 @@ const VideoCallInterface = ({ participant, onEndCall }) => {
   const [callNotification, setCallNotification] = useState(null);
   const { addNotification } = useNotifications();
   const containerRef = useRef(null);
+  const videoRef = useRef(null);
+  const streamRef = useRef(null);
 
   const showCallNotification = useCallback((message) => {
     setCallNotification(message);
@@ -249,8 +251,14 @@ const VideoCallInterface = ({ participant, onEndCall }) => {
       setCallNotification(null);
     }, 3000);
   }, []);
-
   const handleEndCall = useCallback(() => {
+    // Stop all media tracks when ending the call
+    if (streamRef.current) {
+      const tracks = streamRef.current.getTracks();
+      tracks.forEach(track => track.stop());
+      streamRef.current = null;
+    }
+    
     if (onEndCall) onEndCall();
     addNotification({
       title: 'Call Ended',
@@ -292,6 +300,46 @@ const VideoCallInterface = ({ participant, onEndCall }) => {
     };
   }, [handleEndCall]);
 
+  // Handle starting and stopping the camera
+  useEffect(() => {
+    if (isVideoEnabled) {
+      // Request access to the webcam
+      navigator.mediaDevices.getUserMedia({ video: true, audio: isAudioEnabled })
+        .then(stream => {
+          streamRef.current = stream;
+          
+          // Display the video stream if videoRef is available
+          if (videoRef.current) {
+            videoRef.current.srcObject = stream;
+          }
+        })
+        .catch(error => {
+          console.error("Error accessing camera:", error);
+          showCallNotification("Could not access camera");
+          setIsVideoEnabled(false);
+        });
+    } else {
+      // Stop the stream if it exists
+      if (streamRef.current) {
+        const tracks = streamRef.current.getTracks();
+        tracks.forEach(track => track.stop());
+        streamRef.current = null;
+        
+        if (videoRef.current) {
+          videoRef.current.srcObject = null;
+        }
+      }
+    }
+    
+    // Cleanup function
+    return () => {
+      if (streamRef.current) {
+        const tracks = streamRef.current.getTracks();
+        tracks.forEach(track => track.stop());
+        streamRef.current = null;
+      }
+    };
+  }, [isVideoEnabled, isAudioEnabled, showCallNotification]);
 
   // Show notification when user joins the call
   useEffect(() => {
@@ -313,7 +361,6 @@ const VideoCallInterface = ({ participant, onEndCall }) => {
   }, [participant, handleParticipantLeft]);
   
 
-
   const toggleVideo = () => {
     setIsVideoEnabled(prev => !prev);
     showCallNotification(`Camera ${!isVideoEnabled ? 'enabled' : 'disabled'}`);
@@ -321,6 +368,14 @@ const VideoCallInterface = ({ participant, onEndCall }) => {
 
   const toggleAudio = () => {
     setIsAudioEnabled(prev => !prev);
+    
+    // If we have an active stream, toggle the audio tracks
+    if (streamRef.current) {
+      streamRef.current.getAudioTracks().forEach(track => {
+        track.enabled = !isAudioEnabled;
+      });
+    }
+    
     showCallNotification(`Microphone ${!isAudioEnabled ? 'unmuted' : 'muted'}`);
   };
 
@@ -379,12 +434,14 @@ const VideoCallInterface = ({ participant, onEndCall }) => {
               </div>
             )}
           </ParticipantVideo>
-        )}
-          <UserVideo>
+        )}          <UserVideo>
           {isVideoEnabled ? (
-            <img 
-              src="https://images.unsplash.com/photo-1568602471122-7832951cc4c5?ixlib=rb-1.2.1&auto=format&fit=crop&w=634&q=80" 
-              alt="Your video" 
+            <video 
+              ref={videoRef}
+              autoPlay
+              playsInline
+              muted
+              style={{ width: '100%', height: '100%', objectFit: 'cover' }}
             />
           ) : (
             <div className="video-off">

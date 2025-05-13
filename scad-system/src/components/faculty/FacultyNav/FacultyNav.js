@@ -265,7 +265,7 @@ const FacultyNav = ({ activeView, onChangeView }) => {
         active={activeView === 'reports'} 
         onClick={() => onChangeView('reports')}
       >
-        <FaFileAlt /> Reports
+        <FaFileAlt />Reports & Evaluations
       </NavButton>
       
       <NavButton 

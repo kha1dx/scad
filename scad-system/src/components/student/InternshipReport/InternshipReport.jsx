@@ -1,5 +1,275 @@
 import React, { useState, useEffect } from 'react';
 import { useNotifications } from '../../../contexts/NotificationContext';
+import styled from 'styled-components';
+import { 
+  Card, 
+  CardWithHeader, 
+  CardHeader, 
+  CardFooter,
+  CardGrid
+} from '../../../styles/components/common/cards';
+import { 
+  Input, 
+  Textarea, 
+  Label, 
+  FormGroup, 
+  ErrorMessage 
+} from '../../../styles/components/common/forms';
+import { 
+  Button, 
+  SecondaryButton, 
+  IconButton 
+} from '../../../styles/components/common/buttons';
+import { glassDeep, glassMedium, glassHover } from '../../../styles/components/common/glassmorphism';
+
+// Styled components for the report form
+const ReportForm = styled.form`
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+`;
+
+const FormSection = styled.div`
+  ${glassMedium}
+  border-radius: 12px;
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+  
+  h3 {
+    color: rgba(255, 255, 255, 0.9);
+    margin-top: 0;
+    margin-bottom: 1.25rem;
+    font-size: 1.25rem;
+    position: relative;
+    
+    &:after {
+      content: '';
+      position: absolute;
+      bottom: -0.5rem;
+      left: 0;
+      width: 3rem;
+      height: 2px;
+      background: linear-gradient(90deg, rgba(99, 102, 241, 0.7), transparent);
+      border-radius: 1px;
+    }
+  }
+`;
+
+const InternshipInfo = styled.div`
+  ${glassDeep}
+  border-radius: 12px;
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+  
+  h3 {
+    color: rgba(255, 255, 255, 0.9);
+    margin-top: 0;
+    margin-bottom: 1.25rem;
+    font-size: 1.25rem;
+    position: relative;
+    
+    &:after {
+      content: '';
+      position: absolute;
+      bottom: -0.5rem;
+      left: 0;
+      width: 3rem;
+      height: 2px;
+      background: linear-gradient(90deg, rgba(99, 102, 241, 0.7), transparent);
+      border-radius: 1px;
+    }
+  }
+  
+  .info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    
+    @media (max-width: 768px) {
+      grid-template-columns: 1fr;
+    }
+    
+    p {
+      margin: 0.5rem 0;
+      color: rgba(255, 255, 255, 0.8);
+      
+      strong {
+        color: rgba(255, 255, 255, 0.95);
+        margin-right: 0.5rem;
+      }
+    }
+  }
+`;
+
+const SkillsContainer = styled.div`
+  margin-bottom: 1.5rem;
+`;
+
+const SkillsList = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+`;
+
+const SkillTag = styled.div`
+  background: rgba(99, 102, 241, 0.3);
+  color: white;
+  padding: 0.25rem 0.75rem;
+  border-radius: 9999px;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  transition: all 0.2s ease;
+  
+  &:hover {
+    background: rgba(99, 102, 241, 0.5);
+  }
+  
+  button {
+    background: transparent;
+    border: none;
+    color: white;
+    cursor: pointer;
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    padding: 0;
+    margin-left: 0.25rem;
+    
+    &:hover {
+      color: rgba(255, 255, 255, 0.7);
+    }
+  }
+`;
+
+const SkillInputContainer = styled.div`
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+`;
+
+const SuggestedSkills = styled.div`
+  margin-top: 1rem;
+  
+  p {
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 0.875rem;
+    margin-bottom: 0.5rem;
+  }
+  
+  .suggested-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+`;
+
+const SuggestedSkillButton = styled.button`
+  background: rgba(15, 23, 42, 0.5);
+  color: white;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 0.25rem 0.75rem;
+  border-radius: 9999px;
+  cursor: pointer;
+  font-size: 0.875rem;
+  transition: all 0.2s ease;
+  
+  &:hover {
+    background: rgba(15, 23, 42, 0.7);
+    border-color: rgba(255, 255, 255, 0.2);
+  }
+`;
+
+const AttachmentsList = styled.ul`
+  list-style: none;
+  padding: 0;
+  margin: 0;
+`;
+
+const AttachmentItem = styled.li`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem;
+  margin-bottom: 0.5rem;
+  background: rgba(15, 23, 42, 0.3);
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  
+  .file-info {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    
+    .file-icon {
+      color: rgba(99, 102, 241, 0.7);
+      font-size: 1.25rem;
+    }
+    
+    .file-details {
+      strong {
+        display: block;
+        color: rgba(255, 255, 255, 0.9);
+        font-size: 0.875rem;
+      }
+      
+      span {
+        color: rgba(255, 255, 255, 0.6);
+        font-size: 0.75rem;
+      }
+    }
+  }
+  
+  button {
+    background: transparent;
+    border: none;
+    color: rgba(239, 68, 68, 0.8);
+    cursor: pointer;
+    font-size: 1rem;
+    padding: 0.25rem;
+    
+    &:hover {
+      color: rgba(239, 68, 68, 1);
+    }
+  }
+`;
+
+const FileUploadButton = styled.label`
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.25rem;
+  background: rgba(99, 102, 241, 0.3);
+  color: white;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  
+  &:hover {
+    background: rgba(99, 102, 241, 0.5);
+  }
+  
+  svg {
+    font-size: 1.25rem;
+  }
+`;
+
+const FormActions = styled.div`
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 1.5rem;
+`;
+
+const CharacterCount = styled.small`
+  display: block;
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 0.75rem;
+  margin-top: 0.25rem;
+  text-align: right;
+`;
 
 const InternshipReport = ({ internship, onClose, onSave, existingReport }) => {
   const { addNotification } = useNotifications();
@@ -210,313 +480,259 @@ const InternshipReport = ({ internship, onClose, onSave, existingReport }) => {
   };
   
   return (
-    <div className="report-form">
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
+    <CardWithHeader>
+      <div className="card-header">
         <h2>{existingReport ? 'Edit Internship Report' : 'New Internship Report'}</h2>
-        <button 
-          onClick={onClose} 
-          style={{ backgroundColor: 'transparent', border: 'none', fontSize: '1.5rem', cursor: 'pointer' }}
-        >
+        <IconButton onClick={onClose} size="2rem">
           &times;
-        </button>
+        </IconButton>
       </div>
       
-      <div className="internship-info" style={{ marginBottom: '1.5rem' }}>
-        <h3>Internship Details</h3>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
-          <div>
-            <p><strong>Company:</strong> {internship.company.name}</p>
-            <p><strong>Position:</strong> {internship.position}</p>
-          </div>
-          <div>
-            <p><strong>Duration:</strong> {internship.duration} months</p>
-            <p><strong>Dates:</strong> {internship.startDate} to {internship.endDate}</p>
-          </div>
-        </div>
-      </div>
-      
-      <form onSubmit={handleSubmit}>
-        <div className="form-section">
-          <div style={{ marginBottom: '1.5rem' }}>
-            <label htmlFor="title">Report Title</label>
-            <input 
-              type="text" 
-              id="title" 
-              name="title" 
-              value={report.title} 
-              onChange={handleChange}
-              placeholder="Enter a title for your report"
-              style={{ width: '100%', padding: '0.5rem' }}
-            />
-            {errors.title && <p className="error-message">{errors.title}</p>}
-          </div>
-          
-          <div style={{ marginBottom: '1.5rem' }}>
-            <label htmlFor="summary">Executive Summary</label>
-            <textarea 
-              id="summary" 
-              name="summary" 
-              value={report.summary} 
-              onChange={handleChange}
-              placeholder="Provide a brief summary of your internship experience, responsibilities, and key achievements"
-              rows={4}
-              style={{ width: '100%', padding: '0.5rem' }}
-            ></textarea>
-            {errors.summary && <p className="error-message">{errors.summary}</p>}
-            <small>Minimum 100 characters. Current: {report.summary.length}</small>
-          </div>
-        </div>
-        
-        <div className="form-section">
-          <h3>Learning & Development</h3>
-          
-          <div style={{ marginBottom: '1.5rem' }}>
-            <label htmlFor="learningOutcomes">Learning Outcomes</label>
-            <textarea 
-              id="learningOutcomes" 
-              name="learningOutcomes" 
-              value={report.learningOutcomes} 
-              onChange={handleChange}
-              placeholder="Describe what you learned during your internship. Include technical and soft skills."
-              rows={4}
-              style={{ width: '100%', padding: '0.5rem' }}
-            ></textarea>
-            {errors.learningOutcomes && <p className="error-message">{errors.learningOutcomes}</p>}
-          </div>
-          
-          <div style={{ marginBottom: '1.5rem' }}>
-            <label htmlFor="challenges">Challenges Faced</label>
-            <textarea 
-              id="challenges" 
-              name="challenges" 
-              value={report.challenges} 
-              onChange={handleChange}
-              placeholder="Describe the main challenges you encountered during your internship."
-              rows={4}
-              style={{ width: '100%', padding: '0.5rem' }}
-            ></textarea>
-            {errors.challenges && <p className="error-message">{errors.challenges}</p>}
-          </div>
-          
-          <div style={{ marginBottom: '1.5rem' }}>
-            <label htmlFor="solutions">Solutions & Approaches</label>
-            <textarea 
-              id="solutions" 
-              name="solutions" 
-              value={report.solutions} 
-              onChange={handleChange}
-              placeholder="Explain how you addressed the challenges mentioned above."
-              rows={4}
-              style={{ width: '100%', padding: '0.5rem' }}
-            ></textarea>
-            {errors.solutions && <p className="error-message">{errors.solutions}</p>}
-          </div>
-        </div>
-        
-        <div className="form-section">
-          <h3>Skills & Applications</h3>
-          
-          <div style={{ marginBottom: '1.5rem' }}>
-            <label>Skills Gained</label>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '0.5rem' }}>
-              {report.skillsGained.map((skill, index) => (
-                <div key={index} style={{
-                  backgroundColor: 'var(--primary-color)',
-                  color: 'white',
-                  padding: '0.25rem 0.5rem',
-                  borderRadius: '4px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '0.25rem'
-                }}>
-                  {skill}
-                  <button
-                    type="button"
-                    onClick={() => removeSkill(skill)}
-                    style={{
-                      backgroundColor: 'transparent',
-                      border: 'none',
-                      color: 'white',
-                      cursor: 'pointer',
-                      fontSize: '0.875rem',
-                      display: 'flex',
-                      alignItems: 'center',
-                      padding: '0 0.25rem'
-                    }}
-                  >
-                    &times;
-                  </button>
-                </div>
-              ))}
-            </div>
-            
-            <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '0.5rem' }}>
-              <input 
-                type="text" 
-                value={skillInput} 
-                onChange={handleSkillInputChange}
-                placeholder="Add a skill"
-                style={{ flex: 1, padding: '0.5rem' }}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') {
-                    e.preventDefault();
-                    addSkill();
-                  }
-                }}
-              />
-              <button 
-                type="button" 
-                onClick={addSkill}
-                className="btn-secondary"
-              >
-                Add
-              </button>
-            </div>
-            
-            {errors.skillsGained && <p className="error-message">{errors.skillsGained}</p>}
-            
+      <div className="card-content">
+        <InternshipInfo>
+          <h3>Internship Details</h3>
+          <div className="info-grid">
             <div>
-              <p><small>Suggested skills:</small></p>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
-                {suggestedSkills
-                  .filter(skill => !report.skillsGained.includes(skill))
-                  .slice(0, 10)
-                  .map((skill, index) => (
-                    <button
-                      key={index}
-                      type="button"
-                      onClick={() => addSuggestedSkill(skill)}
-                      style={{
-                        backgroundColor: 'var(--secondary-color)',
-                        color: 'white',
-                        border: 'none',
-                        padding: '0.25rem 0.5rem',
-                        borderRadius: '4px',
-                        cursor: 'pointer',
-                        fontSize: '0.875rem'
-                      }}
-                    >
-                      + {skill}
-                    </button>
-                  ))}
-              </div>
+              <p><strong>Company:</strong> {internship.company.name}</p>
+              <p><strong>Position:</strong> {internship.position}</p>
+            </div>
+            <div>
+              <p><strong>Duration:</strong> {internship.duration} months</p>
+              <p><strong>Dates:</strong> {internship.startDate} to {internship.endDate}</p>
             </div>
           </div>
-          
-          <div style={{ marginBottom: '1.5rem' }}>
-            <label htmlFor="futureApplications">Future Applications</label>
-            <textarea 
-              id="futureApplications" 
-              name="futureApplications" 
-              value={report.futureApplications} 
-              onChange={handleChange}
-              placeholder="Explain how you plan to apply what you've learned in your future studies or career."
-              rows={4}
-              style={{ width: '100%', padding: '0.5rem' }}
-            ></textarea>
-            {errors.futureApplications && <p className="error-message">{errors.futureApplications}</p>}
-          </div>
-        </div>
+        </InternshipInfo>
         
-        <div className="form-section">
-          <h3>Feedback & Additional Information</h3>
-          
-          <div style={{ marginBottom: '1.5rem' }}>
-            <label htmlFor="advisorFeedback">Academic Advisor Feedback (Optional)</label>
-            <textarea 
-              id="advisorFeedback" 
-              name="advisorFeedback" 
-              value={report.advisorFeedback} 
-              onChange={handleChange}
-              placeholder="If you've discussed your internship with your academic advisor, include their feedback here."
-              rows={4}
-              style={{ width: '100%', padding: '0.5rem' }}
-            ></textarea>
-          </div>
-          
-          <div style={{ marginBottom: '1.5rem' }}>
-            <label>Attachments</label>
-            <div style={{ marginBottom: '0.5rem' }}>
-              <input 
-                type="file"
-                id="attachments"
-                onChange={handleFileChange}
-                multiple
-                accept=".pdf,.doc,.docx"
-                style={{ display: 'none' }}
+        <ReportForm onSubmit={handleSubmit}>
+          <FormSection>
+            <FormGroup>
+              <Label htmlFor="title">Report Title</Label>
+              <Input 
+                type="text" 
+                id="title" 
+                name="title" 
+                value={report.title} 
+                onChange={handleChange}
+                placeholder="Enter a title for your report"
               />
-              <label 
-                htmlFor="attachments" 
-                style={{
-                  display: 'inline-block',
-                  padding: '0.5rem 1rem',
-                  backgroundColor: 'var(--primary-color)',
-                  color: 'white',
-                  borderRadius: '4px',
-                  cursor: 'pointer'
-                }}
-              >
-                Upload Files
-              </label>
-              <small style={{ marginLeft: '0.5rem' }}>
-                (PDF, DOC, DOCX files only, max 5MB each)
-              </small>
-            </div>
+              {errors.title && <ErrorMessage>{errors.title}</ErrorMessage>}
+            </FormGroup>
             
-            {report.attachments.length > 0 && (
-              <ul style={{ listStyle: 'none', padding: 0 }}>
-                {report.attachments.map((file, index) => (
-                  <li 
-                    key={index} 
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      padding: '0.5rem',
-                      marginBottom: '0.5rem',
-                      backgroundColor: 'rgba(0, 0, 0, 0.05)',
-                      borderRadius: '4px'
-                    }}
-                  >
-                    <div>
-                      <strong>{file.name}</strong>
-                      <span style={{ marginLeft: '0.5rem', color: 'var(--text-secondary)' }}>
-                        ({(file.size / 1024 / 1024).toFixed(2)} MB)
-                      </span>
-                    </div>
-                    <button 
-                      type="button" 
-                      onClick={() => removeAttachment(index)}
-                      style={{
-                        backgroundColor: 'transparent',
-                        border: 'none',
-                        color: 'var(--danger-color)',
-                        cursor: 'pointer'
-                      }}
+            <FormGroup>
+              <Label htmlFor="summary">Executive Summary</Label>
+              <Textarea 
+                id="summary" 
+                name="summary" 
+                value={report.summary} 
+                onChange={handleChange}
+                placeholder="Provide a brief summary of your internship experience, responsibilities, and key achievements"
+                rows={4}
+              />
+              {errors.summary && <ErrorMessage>{errors.summary}</ErrorMessage>}
+              <CharacterCount>Minimum 100 characters. Current: {report.summary.length}</CharacterCount>
+            </FormGroup>
+          </FormSection>
+          
+          <FormSection>
+            <h3>Learning & Development</h3>
+            
+            <FormGroup>
+              <Label htmlFor="learningOutcomes">Learning Outcomes</Label>
+              <Textarea 
+                id="learningOutcomes" 
+                name="learningOutcomes" 
+                value={report.learningOutcomes} 
+                onChange={handleChange}
+                placeholder="Describe what you learned during your internship. Include technical and soft skills."
+                rows={4}
+              />
+              {errors.learningOutcomes && <ErrorMessage>{errors.learningOutcomes}</ErrorMessage>}
+            </FormGroup>
+            
+            <FormGroup>
+              <Label htmlFor="challenges">Challenges Faced</Label>
+              <Textarea 
+                id="challenges" 
+                name="challenges" 
+                value={report.challenges} 
+                onChange={handleChange}
+                placeholder="Describe the main challenges you encountered during your internship."
+                rows={4}
+              />
+              {errors.challenges && <ErrorMessage>{errors.challenges}</ErrorMessage>}
+            </FormGroup>
+            
+            <FormGroup>
+              <Label htmlFor="solutions">Solutions & Approaches</Label>
+              <Textarea 
+                id="solutions" 
+                name="solutions" 
+                value={report.solutions} 
+                onChange={handleChange}
+                placeholder="Explain how you addressed the challenges mentioned above."
+                rows={4}
+              />
+              {errors.solutions && <ErrorMessage>{errors.solutions}</ErrorMessage>}
+            </FormGroup>
+          </FormSection>
+          
+          <FormSection>
+            <h3>Skills & Applications</h3>
+            
+            <SkillsContainer>
+              <Label>Skills Gained</Label>
+              <SkillsList>
+                {report.skillsGained.map((skill, index) => (
+                  <SkillTag key={index}>
+                    {skill}
+                    <button
+                      type="button"
+                      onClick={() => removeSkill(skill)}
                     >
-                      Remove
+                      &times;
                     </button>
-                  </li>
+                  </SkillTag>
                 ))}
-              </ul>
-            )}
-          </div>
-        </div>
-        
-        <div style={{ display: 'flex', justifyContent: 'center', gap: '1rem', marginTop: '1.5rem' }}>
-          <button type="button" className="btn-secondary" onClick={onClose}>
-            Cancel
-          </button>
-          <button 
-            type="submit" 
-            className="btn-primary"
-            disabled={isSubmitting}
-          >
-            {isSubmitting ? 'Saving...' : (existingReport ? 'Update Report' : 'Submit Report')}
-          </button>
-        </div>
-      </form>
-    </div>
+              </SkillsList>
+              
+              <SkillInputContainer>
+                <Input 
+                  type="text" 
+                  value={skillInput} 
+                  onChange={handleSkillInputChange}
+                  placeholder="Add a skill"
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      addSkill();
+                    }
+                  }}
+                />
+                <SecondaryButton 
+                  type="button" 
+                  onClick={addSkill}
+                >
+                  Add
+                </SecondaryButton>
+              </SkillInputContainer>
+              
+              {errors.skillsGained && <ErrorMessage>{errors.skillsGained}</ErrorMessage>}
+              
+              <SuggestedSkills>
+                <p>Suggested skills:</p>
+                <div className="suggested-list">
+                  {suggestedSkills
+                    .filter(skill => !report.skillsGained.includes(skill))
+                    .slice(0, 10)
+                    .map((skill, index) => (
+                      <SuggestedSkillButton
+                        key={index}
+                        type="button"
+                        onClick={() => addSuggestedSkill(skill)}
+                      >
+                        + {skill}
+                      </SuggestedSkillButton>
+                    ))}
+                </div>
+              </SuggestedSkills>
+            </SkillsContainer>
+            
+            <FormGroup>
+              <Label htmlFor="futureApplications">Future Applications</Label>
+              <Textarea 
+                id="futureApplications" 
+                name="futureApplications" 
+                value={report.futureApplications} 
+                onChange={handleChange}
+                placeholder="Explain how you plan to apply what you've learned in your future studies or career."
+                rows={4}
+              />
+              {errors.futureApplications && <ErrorMessage>{errors.futureApplications}</ErrorMessage>}
+            </FormGroup>
+          </FormSection>
+          
+          <FormSection>
+            <h3>Feedback & Additional Information</h3>
+            
+            <FormGroup>
+              <Label htmlFor="advisorFeedback">Academic Advisor Feedback (Optional)</Label>
+              <Textarea 
+                id="advisorFeedback" 
+                name="advisorFeedback" 
+                value={report.advisorFeedback} 
+                onChange={handleChange}
+                placeholder="If you've discussed your internship with your academic advisor, include their feedback here."
+                rows={4}
+              />
+            </FormGroup>
+            
+            <FormGroup>
+              <Label>Attachments</Label>
+              <div style={{ marginBottom: '0.75rem' }}>
+                <input 
+                  type="file"
+                  id="attachments"
+                  onChange={handleFileChange}
+                  multiple
+                  accept=".pdf,.doc,.docx"
+                  style={{ display: 'none' }}
+                />
+                <FileUploadButton htmlFor="attachments">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                    <path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5z"/>
+                    <path d="M7.646 1.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1-.708.708L8.5 2.707V11.5a.5.5 0 0 1-1 0V2.707L5.354 4.854a.5.5 0 1 1-.708-.708l3-3z"/>
+                  </svg>
+                  Upload Files
+                </FileUploadButton>
+                <small style={{ marginLeft: '0.75rem', color: 'rgba(255, 255, 255, 0.6)' }}>
+                  (PDF, DOC, DOCX files only, max 5MB each)
+                </small>
+              </div>
+              
+              {report.attachments.length > 0 && (
+                <AttachmentsList>
+                  {report.attachments.map((file, index) => (
+                    <AttachmentItem key={index}>
+                      <div className="file-info">
+                        <div className="file-icon">
+                          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                            <path d="M14 4.5V14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V2a2 2 0 0 1 2-2h5.5L14 4.5zm-3 0A1.5 1.5 0 0 1 9.5 3V1H4a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V4.5h-2z"/>
+                          </svg>
+                        </div>
+                        <div className="file-details">
+                          <strong>{file.name}</strong>
+                          <span>{(file.size / 1024 / 1024).toFixed(2)} MB</span>
+                        </div>
+                      </div>
+                      <button 
+                        type="button" 
+                        onClick={() => removeAttachment(index)}
+                      >
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                          <path d="M4.646 4.646a.5.5 0 0 1 .708 0L8 7.293l2.646-2.647a.5.5 0 0 1 .708.708L8.707 8l2.647 2.646a.5.5 0 0 1-.708.708L8 8.707l-2.646 2.647a.5.5 0 0 1-.708-.708L7.293 8 4.646 5.354a.5.5 0 0 1 0-.708z"/>
+                        </svg>
+                      </button>
+                    </AttachmentItem>
+                  ))}
+                </AttachmentsList>
+              )}
+            </FormGroup>
+          </FormSection>
+          
+          <FormActions>
+            <SecondaryButton type="button" onClick={onClose}>
+              Cancel
+            </SecondaryButton>
+            <Button 
+              type="submit" 
+              disabled={isSubmitting}
+            >
+              {isSubmitting ? 'Saving...' : (existingReport ? 'Update Report' : 'Submit Report')}
+            </Button>
+          </FormActions>
+        </ReportForm>
+      </div>
+    </CardWithHeader>
   );
 };
 

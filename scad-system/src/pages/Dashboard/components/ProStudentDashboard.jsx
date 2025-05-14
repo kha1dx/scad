@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { FaCalendarAlt, FaVideo, FaBriefcase, FaUserGraduate, FaHome, FaClipboardList, FaGraduationCap, FaBuilding, FaChalkboardTeacher, FaChartBar, FaFileAlt } from 'react-icons/fa';
+import { FaVideo, FaUserGraduate, FaHome, FaClipboardList, FaGraduationCap, FaChalkboardTeacher, FaChartBar, FaFileAlt } from 'react-icons/fa';
 import {
   DashboardContainer,
   SpaceBackground,
@@ -49,7 +49,6 @@ import {
   ApplyButton
 } from '../../../styles/components/ProStudentDashboard/styles';
 import styled, { keyframes } from 'styled-components';
-import { glassDeep, glassHover } from '../../../styles/components/common/glassmorphism';
 import { Button, PageTitle } from '../../../styles/components';
 import { PageHeader } from '../../../styles/components';
 
@@ -57,7 +56,6 @@ import { PageHeader } from '../../../styles/components';
 import AssessmentCenter from '../../../pages/AssessmentCenter/AssessmentCenter';
 import StudentProfile from '../../../components/proStudent/StudentProfile';
 import MajorsList from '../../../components/proStudent/MajorsList/MajorsList';
-import SuggestedCompanies from '../../../components/proStudent/SuggestedCompanies/SuggestedCompanies';
 import WorkshopHub from '../../../pages/WorkshopHub/WorkshopHub';
 import Internships from '../../../pages/Internships/Internships';
 import ReportManagement from '../../../components/student/ReportManagement/ReportManagement';
@@ -97,18 +95,7 @@ const scanEffect = keyframes`
 `;
 
 // Navigation Header Components
-const DashboardHeader = styled.header`
-  ${glassDeep}
-  ${glassHover}
-  position: sticky;
-  top: 0;
-  z-index: 100;
-  padding: 1rem 2rem;
-  margin: -2rem -2rem 2rem -2rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-`;
+// Removed unused DashboardHeader
 
 const NavContainer = styled.nav`
   display: flex;
@@ -415,30 +402,8 @@ const ProStudentDashboard = () => {
   ];
 
   // Mock data for reports
-  const reports = [
-    {
-      id: 1,
-      title: 'Career Assessment Report',
-      date: '2024-03-05',
-      type: 'Assessment',
-      status: 'Completed'
-    },
-    {
-      id: 2,
-      title: 'Internship Evaluation',
-      date: '2024-02-28',
-      type: 'Evaluation',
-      status: 'Pending'
-    },
-    {
-      id: 3,
-      title: 'Workshop Feedback',
-      date: '2024-02-20',
-      type: 'Feedback',
-      status: 'Completed'
-    }
-  ];
-
+  // Removed unused reports array
+  
   // Use the imported companies data instead of hardcoded data
   const suggestedCompanies = companiesData.slice(0, 2); // Get first 2 companies for the dashboard
 

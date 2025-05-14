@@ -3,11 +3,10 @@ import { PageHeader, PageTitle } from '../../../styles/components';
 import { applicationStatus } from '../../../data/mock/studentInternships';
 import { FaSearch, FaFilter, FaTimes, FaRegCalendarAlt, FaInfoCircle, FaCheckCircle, FaTimesCircle, FaHourglassHalf, FaUserTie } from 'react-icons/fa';
 import styled, { css } from 'styled-components';
-import { Card, CardHeader } from '../../../styles/components/common/cards';
+import { Card } from '../../../styles/components/common/cards';
 import { Button, SecondaryButton } from '../../../styles/components/common/buttons';
 import { ModalOverlay, ModalContent, ModalHeader, ModalTitle, CloseButton, ModalBody, ModalFooter } from '../../../styles/components/common/modals';
-import { glassDeep, glassHover, glassPrimary, glassSuccess, glassWarning, glassError } from '../../../styles/components/common/glassmorphism';
-import { fadeInAnimation, scaleInAnimation, shimmerAnimation } from '../../../styles/components/common/animations';
+import { fadeInAnimation } from '../../../styles/components/common/animations';
 import StatusBadge from '../../../styles/components/StatusBadge';
 
 // Styled components for a modern dashboard feel

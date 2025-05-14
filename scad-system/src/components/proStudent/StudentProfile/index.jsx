@@ -1,117 +1,1166 @@
 import React, { useState, useEffect } from 'react';
-import { mockStudentProfile } from '../../../data/mock/studentProfile';
-import ProfileHeader from './components/ProfileHeader';
-import JobPreferences from './components/JobPreferences';
-import Experience from './components/Experience';
-import Activities from './components/Activities';
-import './styles.css';
+import styled, { keyframes, css } from 'styled-components';
+import { glassMedium, glassHover } from '../../../styles/components/common/glassmorphism';
+import { Button, SecondaryButton, DangerButton } from '../../../styles/components/common/buttons';
+import { fadeInAnimation, pulseAnimation } from '../../../styles/components/common/animations';
+import { 
+  FormGroup, 
+  Label, 
+  Input, 
+  Textarea, 
+  Select 
+} from '../../../styles/components/common/forms';
+import { TabContainer, TabList, Tab, TabPanel } from '../../common/Tabs';
+import { ProfileSection as BaseProfileSection, ItemContainer, ItemHeader, ItemTitle, ItemSubtitle, ItemContent } from '../../common/ProfileSection';
+import ProfileNameWithBadge from '../../common/ProfileNameWithBadge';
 
-const StudentProfile = ({ defaultTab = 'jobPreferences' }) => {
+// Animation keyframes
+const fadeIn = keyframes`
+  0% { 
+    opacity: 0; 
+    transform: translate(-50%, -50%) scale(0.9);
+  }
+  50% {
+    opacity: 0.8;
+    transform: translate(-50%, -50%) scale(1.05);
+  }
+  100% { 
+    opacity: 1; 
+    transform: translate(-50%, -50%) scale(1);
+  }
+`;
+
+const fadeInUp = keyframes`
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+`;
+
+// Styled components
+const ProfileContainer = styled.div`
+  width: 100%;
+  animation: ${fadeInUp} 0.5s ease-out;
+  will-change: transform, opacity;
+`;
+
+const LoadingContainer = styled.div`
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: rgba(15, 23, 42, 0.7);
+  backdrop-filter: blur(5px);
+  z-index: 1000;
+  
+  &::after {
+    content: '';
+    width: 50px;
+    height: 50px;
+    border: 4px solid rgba(255, 255, 255, 0.1);
+    border-top-color: rgba(99, 102, 241, 0.8);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+  }
+  
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+`;
+
+const StyledProfileSection = styled(BaseProfileSection)`
+  animation: ${fadeInUp} 0.5s ease-out;
+  will-change: transform, opacity;
+  transition: all 0.3s ease;
+  
+  &:hover {
+    background: rgba(15, 23, 42, 0.4);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  }
+`;
+
+const StyledTabPanel = styled(TabPanel)`
+  animation: ${fadeInUp} 0.3s ease-out;
+  will-change: transform, opacity;
+`;
+
+// Custom tab components
+const ProfileHeader = styled.div`
+  display: flex;
+  align-items: center;
+  margin-bottom: 1.5rem;
+`;
+
+const ProfileAvatar = styled.div`
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.8), rgba(79, 70, 229, 0.8));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  color: white;
+  margin-right: 1.5rem;
+  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+  animation: ${pulseAnimation} 3s infinite ease-in-out;
+`;
+
+const ProfileInfo = styled.div`
+  flex: 1;
+`;
+
+const ProfileName = styled.h2`
+  margin: 0 0 0.5rem 0;
+  font-size: 1.5rem;
+  color: rgba(255, 255, 255, 0.95);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+`;
+
+const ProfileDetails = styled.p`
+  margin: 0;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 0.9rem;
+`;
+
+const ProfileActions = styled.div`
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 1rem;
+`;
+
+const StyledButton = styled(Button)`
+  margin-left: 0.75rem;
+`;
+
+// Pro Badge component
+const ProBadge = styled.span`
+  display: inline-flex;
+  align-items: center;
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.9), rgba(79, 70, 229, 0.9));
+  color: white;
+  font-size: 0.8rem;
+  font-weight: bold;
+  padding: 0.25rem 0.75rem;
+  border-radius: 1rem;
+  margin-left: 0.75rem;
+  box-shadow: 0 0 10px rgba(99, 102, 241, 0.5);
+  animation: pulse 2s infinite;
+  position: relative;
+  z-index: 1;
+  
+  &::before {
+    content: '★';
+    margin-right: 0.25rem;
+  }
+  
+  &::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: inherit;
+    border-radius: inherit;
+    filter: blur(5px);
+    z-index: -1;
+    opacity: 0.5;
+  }
+  
+  @keyframes pulse {
+    0% {
+      box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.7);
+    }
+    70% {
+      box-shadow: 0 0 0 10px rgba(99, 102, 241, 0);
+    }
+    100% {
+      box-shadow: 0 0 0 0 rgba(99, 102, 241, 0);
+    }
+  }
+`;
+
+// Form components
+const FormRow = styled.div`
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 1rem;
+  
+  & > * {
+    flex: 1;
+  }
+`;
+
+const AddButton = styled(Button)`
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem 1rem;
+  font-size: 0.9rem;
+  margin-top: 1rem;
+`;
+
+const RemoveButton = styled(DangerButton)`
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.25rem 0.5rem;
+  font-size: 0.8rem;
+  margin-left: 0.5rem;
+`;
+
+const CongratulatoryPrompt = styled.div`
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.95), rgba(79, 70, 229, 0.95));
+  color: white;
+  padding: 2rem 3rem;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(99, 102, 241, 0.4);
+  z-index: 1000;
+  animation: ${fadeIn} 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  min-width: 300px;
+  text-align: center;
+  will-change: transform, opacity;
+  
+  h4 {
+    font-size: 1.5rem;
+    margin: 0 0 0.75rem 0;
+  }
+  
+  p {
+    font-size: 1.1rem;
+    margin: 0;
+    opacity: 0.9;
+  }
+`;
+
+const StudentProfile = ({ defaultTab = 'experience', isProStudent = false }) => {
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
   const [isEditing, setIsEditing] = useState(false);
   const [activeTab, setActiveTab] = useState(defaultTab);
+  const [isPro, setIsPro] = useState(isProStudent);
+  const [showProPrompt, setShowProPrompt] = useState(false);
+  
+  // New state for form data
+  const [formData, setFormData] = useState({
+    name: '',
+    major: '',
+    semester: '',
+    email: '',
+    phone: '',
+    experience: [],
+    activities: [],
+    preferences: {
+      jobTypes: [],
+      locations: [],
+      industries: []
+    }
+  });
+  
+  // New state for new item forms
+  const [newExperience, setNewExperience] = useState({
+    company: '',
+    position: '',
+    startDate: '',
+    endDate: '',
+    description: '',
+    isInternship: false
+  });
+  
+  const [newActivity, setNewActivity] = useState({
+    name: '',
+    role: '',
+    startDate: '',
+    endDate: '',
+    description: ''
+  });
+  
+  const [newJobType, setNewJobType] = useState('');
+  const [newLocation, setNewLocation] = useState('');
+  const [newIndustry, setNewIndustry] = useState('');
+
+  // Add loading state for tab changes
+  const [isTabChanging, setIsTabChanging] = useState(false);
 
   useEffect(() => {
     // Simulate API call to fetch profile data
-    setTimeout(() => {
-      setProfile(mockStudentProfile);
-      setLoading(false);
-    }, 1000);
-  }, []);
+    const fetchProfile = async () => {
+      setLoading(true);
+      try {
+        // In a real app, this would be an API call
+        await new Promise(resolve => setTimeout(resolve, 1000));
+        
+        // Mock data based on student type
+        const mockProfile = isProStudent ? {
+          // Pro Student Profile (3+ months of internships)
+          name: 'John Doe',
+          major: 'Computer Science',
+          semester: 'Fall 2023',
+          email: 'john.doe@example.com',
+          phone: '+1 (555) 123-4567',
+          experience: [
+            {
+              id: 1,
+              company: 'Tech Solutions Inc.',
+              position: 'Software Developer Intern',
+              startDate: '2023-06-01',
+              endDate: '2023-08-31',
+              description: 'Developed and maintained web applications using React and Node.js.',
+              isInternship: true
+            },
+            {
+              id: 2,
+              company: 'Digital Innovations',
+              position: 'Frontend Development Intern',
+              startDate: '2023-09-01',
+              endDate: '2023-11-30',
+              description: 'Created responsive UI components and implemented user authentication.',
+              isInternship: true
+            }
+          ],
+          activities: [
+            {
+              id: 1,
+              name: 'Hackathon 2023',
+              role: 'Team Lead',
+              startDate: '2023-10-01',
+              endDate: '2023-10-03',
+              description: 'Led a team of 4 to develop a mobile app for campus navigation.'
+            },
+            {
+              id: 2,
+              name: 'Coding Club',
+              role: 'Member',
+              startDate: '2022-09-01',
+              endDate: '',
+              description: 'Participate in weekly coding challenges and workshops.'
+            }
+          ],
+          preferences: {
+            jobTypes: ['Internship', 'Part-time'],
+            locations: ['Remote', 'New York', 'San Francisco'],
+            industries: ['Technology', 'Finance', 'Healthcare']
+          }
+        } : {
+          // Regular Student Profile (less than 3 months of internships)
+          name: 'John Doe',
+          major: 'Computer Science',
+          semester: 'Fall 2023',
+          email: 'john.doe@example.com',
+          phone: '+1 (555) 123-4567',
+          experience: [
+            {
+              id: 1,
+              company: 'Tech Solutions Inc.',
+              position: 'Software Developer Intern',
+              startDate: '2023-06-01',
+              endDate: '2023-06-30',
+              description: 'Assisted in developing and testing web applications using React.',
+              isInternship: true
+            },
+            {
+              id: 2,
+              company: 'Digital Innovations',
+              position: 'Frontend Development Intern',
+              startDate: '2023-07-01',
+              endDate: '2023-07-31',
+              description: 'Helped create responsive UI components and implemented basic user interactions.',
+              isInternship: true
+            }
+          ],
+          activities: [
+            {
+              id: 1,
+              name: 'Hackathon 2023',
+              role: 'Team Lead',
+              startDate: '2023-10-01',
+              endDate: '2023-10-03',
+              description: 'Led a team of 4 to develop a mobile app for campus navigation.'
+            },
+            {
+              id: 2,
+              name: 'Coding Club',
+              role: 'Member',
+              startDate: '2022-09-01',
+              endDate: '',
+              description: 'Participate in weekly coding challenges and workshops.'
+            }
+          ],
+          preferences: {
+            jobTypes: ['Internship', 'Part-time'],
+            locations: ['Remote', 'New York', 'San Francisco'],
+            industries: ['Technology', 'Finance', 'Healthcare']
+          }
+        };
+        
+        setProfile(mockProfile);
+        setFormData(mockProfile);
+        
+        console.log('isProStudent prop:', isProStudent);
+        
+        // Calculate if the student qualifies for pro status based on internship duration
+        if (!isProStudent) {
+          const hasProStatus = calculateProStatus(mockProfile.experience);
+          console.log('Calculated pro status:', hasProStatus);
+          setIsPro(hasProStatus);
+        } else {
+          // If isProStudent is true, always set isPro to true
+          console.log('Setting isPro to true based on isProStudent prop');
+          setIsPro(true);
+        }
+      } catch (error) {
+        console.error('Error fetching profile:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchProfile();
+  }, [isProStudent]);
+  
+  // Function to calculate if a student qualifies for pro status
+  const calculateProStatus = (experiences) => {
+    // Filter for internships
+    const internships = experiences.filter(exp => exp.isInternship);
+    console.log('Filtered internships:', internships);
+    
+    // Calculate total internship duration in months
+    let totalInternshipMonths = 0;
+    
+    internships.forEach(internship => {
+      const startDate = new Date(internship.startDate);
+      const endDate = internship.endDate ? new Date(internship.endDate) : new Date();
+      
+      // Calculate months between dates
+      const months = (endDate.getFullYear() - startDate.getFullYear()) * 12 + 
+                     (endDate.getMonth() - startDate.getMonth());
+      
+      // Add partial months
+      const daysInMonth = 30;
+      const partialMonth = (endDate.getDate() - startDate.getDate()) / daysInMonth;
+      const totalMonths = months + partialMonth;
+      
+      console.log(`Internship at ${internship.company}: ${totalMonths.toFixed(2)} months`);
+      totalInternshipMonths += totalMonths;
+    });
+    
+    console.log('Total internship months:', totalInternshipMonths);
+    // Return true if total internship duration is 3 months or more
+    return totalInternshipMonths >= 3;
+  };
 
   const handleEditToggle = () => {
     setIsEditing(!isEditing);
   };
 
+  const handleSave = () => {
+    // In a real app, this would save changes to the backend
+    setProfile(formData);
+    
+    // Check if the student qualifies for pro status after saving
+    if (!isPro) {
+      console.log('Checking pro status on save...');
+      const hasProStatus = calculateProStatus(formData.experience);
+      console.log('Has pro status on save:', hasProStatus);
+      
+      if (hasProStatus) {
+        console.log('Setting pro status to true on save');
+        setIsPro(true);
+        setShowProPrompt(true);
+        // Hide the prompt after 5 seconds
+        setTimeout(() => setShowProPrompt(false), 5000);
+      }
+    }
+    
+    setIsEditing(false);
+  };
+  
+  const handleInputChange = (e) => {
+    const { name, value } = e.target;
+    setFormData({
+      ...formData,
+      [name]: value
+    });
+  };
+  
+  const handlePreferenceChange = (e) => {
+    const { name, value } = e.target;
+    setFormData({
+      ...formData,
+      preferences: {
+        ...formData.preferences,
+        [name]: value
+      }
+    });
+  };
+  
+  const handleNewExperienceChange = (e) => {
+    const { name, value, type, checked } = e.target;
+    setNewExperience({
+      ...newExperience,
+      [name]: type === 'checkbox' ? checked : value
+    });
+  };
+  
+  const handleNewActivityChange = (e) => {
+    const { name, value } = e.target;
+    setNewActivity({
+      ...newActivity,
+      [name]: value
+    });
+  };
+  
+  const addExperience = () => {
+    if (!newExperience.company || !newExperience.position) return;
+    
+    const newItem = {
+      id: Date.now(),
+      ...newExperience
+    };
+    
+    const updatedExperience = [...formData.experience, newItem];
+    console.log('Adding new experience:', newItem);
+    console.log('Updated experiences:', updatedExperience);
+    
+    // Check if this new experience makes the student eligible for pro status
+    if (!isPro && newExperience.isInternship) {
+      console.log('Checking pro status eligibility...');
+      const hasProStatus = calculateProStatus(updatedExperience);
+      console.log('Has pro status:', hasProStatus);
+      
+      if (hasProStatus) {
+        console.log('Setting pro status to true');
+        setIsPro(true);
+        setShowProPrompt(true);
+        // Hide the prompt after 5 seconds
+        setTimeout(() => setShowProPrompt(false), 5000);
+      }
+    }
+    
+    setFormData({
+      ...formData,
+      experience: updatedExperience
+    });
+    
+    setNewExperience({
+      company: '',
+      position: '',
+      startDate: '',
+      endDate: '',
+      description: '',
+      isInternship: false
+    });
+  };
+  
+  const addActivity = () => {
+    if (!newActivity.name || !newActivity.role) return;
+    
+    const newItem = {
+      id: Date.now(),
+      ...newActivity
+    };
+    
+    setFormData({
+      ...formData,
+      activities: [...formData.activities, newItem]
+    });
+    
+    setNewActivity({
+      name: '',
+      role: '',
+      startDate: '',
+      endDate: '',
+      description: ''
+    });
+  };
+  
+  const addJobType = () => {
+    if (!newJobType) return;
+    
+    setFormData({
+      ...formData,
+      preferences: {
+        ...formData.preferences,
+        jobTypes: [...formData.preferences.jobTypes, newJobType]
+      }
+    });
+    
+    setNewJobType('');
+  };
+  
+  const addLocation = () => {
+    if (!newLocation) return;
+    
+    setFormData({
+      ...formData,
+      preferences: {
+        ...formData.preferences,
+        locations: [...formData.preferences.locations, newLocation]
+      }
+    });
+    
+    setNewLocation('');
+  };
+  
+  const addIndustry = () => {
+    if (!newIndustry) return;
+    
+    setFormData({
+      ...formData,
+      preferences: {
+        ...formData.preferences,
+        industries: [...formData.preferences.industries, newIndustry]
+      }
+    });
+    
+    setNewIndustry('');
+  };
+  
+  const removeExperience = (id) => {
+    setFormData({
+      ...formData,
+      experience: formData.experience.filter(item => item.id !== id)
+    });
+  };
+  
+  const removeActivity = (id) => {
+    setFormData({
+      ...formData,
+      activities: formData.activities.filter(item => item.id !== id)
+    });
+  };
+  
+  const removeJobType = (index) => {
+    const newJobTypes = [...formData.preferences.jobTypes];
+    newJobTypes.splice(index, 1);
+    
+    setFormData({
+      ...formData,
+      preferences: {
+        ...formData.preferences,
+        jobTypes: newJobTypes
+      }
+    });
+  };
+  
+  const removeLocation = (index) => {
+    const newLocations = [...formData.preferences.locations];
+    newLocations.splice(index, 1);
+    
+    setFormData({
+      ...formData,
+      preferences: {
+        ...formData.preferences,
+        locations: newLocations
+      }
+    });
+  };
+  
+  const removeIndustry = (index) => {
+    const newIndustries = [...formData.preferences.industries];
+    newIndustries.splice(index, 1);
+    
+    setFormData({
+      ...formData,
+      preferences: {
+        ...formData.preferences,
+        industries: newIndustries
+      }
+    });
+  };
+  
+  const formatDate = (dateString) => {
+    if (!dateString) return 'Present';
+    
+    const date = new Date(dateString);
+    return date.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+  };
+  
+  const calculateDuration = (startDate, endDate) => {
+    const start = new Date(startDate);
+    const end = endDate ? new Date(endDate) : new Date();
+    
+    // Calculate duration in months, rounding up to ensure 1 month is shown for any month-long internship
+    const months = Math.ceil(
+      (end.getFullYear() - start.getFullYear()) * 12 + 
+      (end.getMonth() - start.getMonth()) +
+      (end.getDate() - start.getDate()) / 30
+    );
+    
+    // Ensure minimum of 1 month is shown
+    const adjustedMonths = Math.max(1, months);
+    
+    return adjustedMonths === 1 ? '1 month' : `${adjustedMonths} months`;
+  };
+  
+  const formatDateRange = (startDate, endDate) => {
+    return `${formatDate(startDate)} - ${formatDate(endDate)}`;
+  };
+
   const handleTabChange = (tab) => {
+    setIsTabChanging(true);
     setActiveTab(tab);
+    // Reset loading state after animation
+    setTimeout(() => setIsTabChanging(false), 300);
   };
 
   if (loading) {
-    return (
-      <div className="container">
-        <div className="loading-container">
-          <p>Loading profile...</p>
-        </div>
-      </div>
-    );
+    return <LoadingContainer />;
   }
 
+  console.log('Rendering with isPro state:', isPro);
+
+  const tabs = ['experience', 'activities', 'preferences'];
+  const tabNames = ['Experience', 'Activities', 'Job Preferences'];
+
   return (
-    <div className="container">
-      <ProfileHeader 
-        profile={profile}
-        isEditing={isEditing}
-        onEditToggle={handleEditToggle}
-      />
-
-      {/* Tabs */}
-      <div className="tabs-container">
-        <div className="tabs">
-          <button 
-            onClick={() => handleTabChange('jobPreferences')}
-            className={`tab ${activeTab === 'jobPreferences' ? 'active' : ''}`}
-          >
-            Job Interests
-          </button>
-          <button 
-            onClick={() => handleTabChange('experience')}
-            className={`tab ${activeTab === 'experience' ? 'active' : ''}`}
-          >
-            Experience
-          </button>
-          <button 
-            onClick={() => handleTabChange('activities')}
-            className={`tab ${activeTab === 'activities' ? 'active' : ''}`}
-          >
-            College Activities
-          </button>
-        </div>
-      </div>
-
-      {/* Tab Content */}
-      <div className="tab-content">
-        {activeTab === 'jobPreferences' && (
-          <JobPreferences 
-            preferences={profile.jobPreferences}
-            isEditing={isEditing}
-            onUpdate={(updatedPreferences) => {
-              setProfile({
-                ...profile,
-                jobPreferences: updatedPreferences
-              });
-            }}
-          />
-        )}
+    <ProfileContainer>
+      {showProPrompt && (
+        <CongratulatoryPrompt>
+          <div>
+            <h4 style={{ margin: '0 0 0.5rem 0' }}>Congratulations! 🎉</h4>
+            <p style={{ margin: 0 }}>You've earned the Pro Student badge with 3+ months of internship experience!</p>
+          </div>
+        </CongratulatoryPrompt>
+      )}
+      
+      <StyledProfileSection>
+        <ProfileHeader>
+          <ProfileAvatar>
+            {profile.name.split(' ').map(n => n[0]).join('')}
+          </ProfileAvatar>
+          <ProfileInfo>
+            {isEditing ? (
+              <>
+                <FormGroup>
+                  <Label htmlFor="name">Full Name</Label>
+                  <Input
+                    type="text"
+                    id="name"
+                    name="name"
+                    value={formData.name}
+                    onChange={handleInputChange}
+                  />
+                </FormGroup>
+                <FormRow>
+                  <FormGroup>
+                    <Label htmlFor="major">Major</Label>
+                    <Input
+                      type="text"
+                      id="major"
+                      name="major"
+                      value={formData.major}
+                      onChange={handleInputChange}
+                    />
+                  </FormGroup>
+                  <FormGroup>
+                    <Label htmlFor="semester">Semester</Label>
+                    <Input
+                      type="text"
+                      id="semester"
+                      name="semester"
+                      value={formData.semester}
+                      onChange={handleInputChange}
+                    />
+                  </FormGroup>
+                </FormRow>
+                <FormRow>
+                  <FormGroup>
+                    <Label htmlFor="email">Email</Label>
+                    <Input
+                      type="email"
+                      id="email"
+                      name="email"
+                      value={formData.email}
+                      onChange={handleInputChange}
+                    />
+                  </FormGroup>
+                  <FormGroup>
+                    <Label htmlFor="phone">Phone</Label>
+                    <Input
+                      type="tel"
+                      id="phone"
+                      name="phone"
+                      value={formData.phone}
+                      onChange={handleInputChange}
+                    />
+                  </FormGroup>
+                </FormRow>
+              </>
+            ) : (
+              <>
+                <ProfileNameWithBadge name={profile.name} isPro={isPro} />
+                <ProfileDetails>
+                  {profile.major} • {profile.semester}
+                </ProfileDetails>
+                <ProfileDetails>
+                  {profile.email} • {profile.phone}
+                </ProfileDetails>
+              </>
+            )}
+          </ProfileInfo>
+        </ProfileHeader>
         
-        {activeTab === 'experience' && (
-          <Experience 
-            experience={profile.experience}
-            isEditing={isEditing}
-            onUpdate={(updatedExperience) => {
-              setProfile({
-                ...profile,
-                experience: updatedExperience
-              });
-            }}
-          />
+        <ProfileActions>
+          {isEditing ? (
+            <>
+              <StyledButton onClick={handleSave} primary>Save Changes</StyledButton>
+              <SecondaryButton onClick={handleEditToggle}>Cancel</SecondaryButton>
+            </>
+          ) : (
+            <StyledButton onClick={handleEditToggle} primary>Edit Profile</StyledButton>
+          )}
+        </ProfileActions>
+      </StyledProfileSection>
+
+      <TabContainer>
+        <TabList>
+          {tabNames.map((name, index) => (
+            <Tab 
+              key={tabs[index]} 
+              active={activeTab === tabs[index]}
+              onClick={() => handleTabChange(tabs[index])}
+            >
+              {name}
+            </Tab>
+          ))}
+        </TabList>
+
+        {!isTabChanging && (
+          <>
+            <StyledTabPanel active={activeTab === 'experience'}>
+              {isEditing ? (
+                <>
+                  <StyledProfileSection>
+                    <h3>Add New Experience</h3>
+                    <FormRow>
+                      <FormGroup>
+                        <Label htmlFor="company">Company</Label>
+                        <Input
+                          type="text"
+                          id="company"
+                          name="company"
+                          value={newExperience.company}
+                          onChange={handleNewExperienceChange}
+                          placeholder="Company name"
+                        />
+                      </FormGroup>
+                      <FormGroup>
+                        <Label htmlFor="position">Position</Label>
+                        <Input
+                          type="text"
+                          id="position"
+                          name="position"
+                          value={newExperience.position}
+                          onChange={handleNewExperienceChange}
+                          placeholder="Job title"
+                        />
+                      </FormGroup>
+                    </FormRow>
+                    <FormRow>
+                      <FormGroup>
+                        <Label htmlFor="startDate">Start Date</Label>
+                        <Input
+                          type="date"
+                          id="startDate"
+                          name="startDate"
+                          value={newExperience.startDate}
+                          onChange={handleNewExperienceChange}
+                        />
+                      </FormGroup>
+                      <FormGroup>
+                        <Label htmlFor="endDate">End Date</Label>
+                        <Input
+                          type="date"
+                          id="endDate"
+                          name="endDate"
+                          value={newExperience.endDate}
+                          onChange={handleNewExperienceChange}
+                          placeholder="Leave empty if current"
+                        />
+                      </FormGroup>
+                    </FormRow>
+                    <FormGroup>
+                      <Label htmlFor="description">Description</Label>
+                      <Textarea
+                        id="description"
+                        name="description"
+                        value={newExperience.description}
+                        onChange={handleNewExperienceChange}
+                        placeholder="Describe your responsibilities and achievements"
+                      />
+                    </FormGroup>
+                    <FormGroup>
+                      <Label>
+                        <input
+                          type="checkbox"
+                          id="isInternship"
+                          name="isInternship"
+                          checked={newExperience.isInternship}
+                          onChange={handleNewExperienceChange}
+                          style={{ marginRight: '0.5rem' }}
+                        />
+                        This is an internship
+                      </Label>
+                    </FormGroup>
+                    <AddButton onClick={addExperience}>Add Experience</AddButton>
+                  </StyledProfileSection>
+                  
+                  <h3>Your Experience</h3>
+                  {formData.experience.map(exp => (
+                    <ItemContainer key={exp.id}>
+                      <ItemHeader>
+                        <ItemTitle>
+                          {exp.position}
+                          {exp.isInternship && <span style={{ fontSize: '0.8rem', marginLeft: '0.5rem', color: 'rgba(99, 102, 241, 0.9)' }}>(Internship)</span>}
+                        </ItemTitle>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+                          {exp.isInternship && (
+                            <span style={{ 
+                              fontSize: '0.8rem', 
+                              color: 'rgba(255, 255, 255, 0.7)',
+                              background: 'rgba(99, 102, 241, 0.2)',
+                              padding: '0.25rem 0.5rem',
+                              borderRadius: '4px'
+                            }}>
+                              {calculateDuration(exp.startDate, exp.endDate)}
+                            </span>
+                          )}
+                          <RemoveButton onClick={() => removeExperience(exp.id)}>Remove</RemoveButton>
+                        </div>
+                      </ItemHeader>
+                      <ItemSubtitle>{exp.company} • {formatDateRange(exp.startDate, exp.endDate)}</ItemSubtitle>
+                      <ItemContent>{exp.description}</ItemContent>
+                    </ItemContainer>
+                  ))}
+                </>
+              ) : (
+                profile.experience.map(exp => (
+                  <StyledProfileSection key={exp.id}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '0.5rem' }}>
+                      <h3>
+                        {exp.position}
+                        {exp.isInternship && <span style={{ fontSize: '0.8rem', marginLeft: '0.5rem', color: 'rgba(99, 102, 241, 0.9)' }}>(Internship)</span>}
+                      </h3>
+                      {exp.isInternship && (
+                        <span style={{ 
+                          fontSize: '0.8rem', 
+                          color: 'rgba(255, 255, 255, 0.7)',
+                          background: 'rgba(99, 102, 241, 0.2)',
+                          padding: '0.25rem 0.5rem',
+                          borderRadius: '4px'
+                        }}>
+                          {calculateDuration(exp.startDate, exp.endDate)}
+                        </span>
+                      )}
+                    </div>
+                    <p>{exp.company} • {formatDateRange(exp.startDate, exp.endDate)}</p>
+                    <p>{exp.description}</p>
+                  </StyledProfileSection>
+                ))
+              )}
+            </StyledTabPanel>
+
+            <StyledTabPanel active={activeTab === 'activities'}>
+              {isEditing ? (
+                <>
+                  <StyledProfileSection>
+                    <h3>Add New Activity</h3>
+                    <FormRow>
+                      <FormGroup>
+                        <Label htmlFor="activityName">Activity Name</Label>
+                        <Input
+                          type="text"
+                          id="activityName"
+                          name="name"
+                          value={newActivity.name}
+                          onChange={handleNewActivityChange}
+                          placeholder="Activity name"
+                        />
+                      </FormGroup>
+                      <FormGroup>
+                        <Label htmlFor="activityRole">Your Role</Label>
+                        <Input
+                          type="text"
+                          id="activityRole"
+                          name="role"
+                          value={newActivity.role}
+                          onChange={handleNewActivityChange}
+                          placeholder="Your role in the activity"
+                        />
+                      </FormGroup>
+                    </FormRow>
+                    <FormRow>
+                      <FormGroup>
+                        <Label htmlFor="activityStartDate">Start Date</Label>
+                        <Input
+                          type="date"
+                          id="activityStartDate"
+                          name="startDate"
+                          value={newActivity.startDate}
+                          onChange={handleNewActivityChange}
+                        />
+                      </FormGroup>
+                      <FormGroup>
+                        <Label htmlFor="activityEndDate">End Date</Label>
+                        <Input
+                          type="date"
+                          id="activityEndDate"
+                          name="endDate"
+                          value={newActivity.endDate}
+                          onChange={handleNewActivityChange}
+                          placeholder="Leave empty if ongoing"
+                        />
+                      </FormGroup>
+                    </FormRow>
+                    <FormGroup>
+                      <Label htmlFor="activityDescription">Description</Label>
+                      <Textarea
+                        id="activityDescription"
+                        name="description"
+                        value={newActivity.description}
+                        onChange={handleNewActivityChange}
+                        placeholder="Describe the activity and your involvement"
+                      />
+                    </FormGroup>
+                    <AddButton onClick={addActivity}>Add Activity</AddButton>
+                  </StyledProfileSection>
+                  
+                  <h3>Your Activities</h3>
+                  {formData.activities.map(activity => (
+                    <ItemContainer key={activity.id}>
+                      <ItemHeader>
+                        <ItemTitle>{activity.name}</ItemTitle>
+                        <RemoveButton onClick={() => removeActivity(activity.id)}>Remove</RemoveButton>
+                      </ItemHeader>
+                      <ItemSubtitle>{activity.role} • {formatDateRange(activity.startDate, activity.endDate)}</ItemSubtitle>
+                      <ItemContent>{activity.description}</ItemContent>
+                    </ItemContainer>
+                  ))}
+                </>
+              ) : (
+                profile.activities.map(activity => (
+                  <StyledProfileSection key={activity.id}>
+                    <h3>{activity.name}</h3>
+                    <p>{activity.role} • {formatDateRange(activity.startDate, activity.endDate)}</p>
+                    <p>{activity.description}</p>
+                  </StyledProfileSection>
+                ))
+              )}
+            </StyledTabPanel>
+
+            <StyledTabPanel active={activeTab === 'preferences'}>
+              {isEditing ? (
+                <StyledProfileSection>
+                  <h3>Job Types</h3>
+                  <FormGroup>
+                    <Label htmlFor="jobType">Add Job Type</Label>
+                    <div style={{ display: 'flex' }}>
+                      <Input
+                        type="text"
+                        id="jobType"
+                        value={newJobType}
+                        onChange={(e) => setNewJobType(e.target.value)}
+                        placeholder="e.g., Full-time, Part-time, Internship"
+                      />
+                      <AddButton onClick={addJobType} style={{ marginLeft: '0.5rem', marginTop: 0 }}>Add</AddButton>
+                    </div>
+                  </FormGroup>
+                  
+                  {formData.preferences.jobTypes.map((type, index) => (
+                    <ItemContainer key={index}>
+                      <ItemHeader>
+                        <ItemTitle>{type}</ItemTitle>
+                        <RemoveButton onClick={() => removeJobType(index)}>Remove</RemoveButton>
+                      </ItemHeader>
+                    </ItemContainer>
+                  ))}
+                  
+                  <h3>Preferred Locations</h3>
+                  <FormGroup>
+                    <Label htmlFor="location">Add Location</Label>
+                    <div style={{ display: 'flex' }}>
+                      <Input
+                        type="text"
+                        id="location"
+                        value={newLocation}
+                        onChange={(e) => setNewLocation(e.target.value)}
+                        placeholder="e.g., New York, Remote, San Francisco"
+                      />
+                      <AddButton onClick={addLocation} style={{ marginLeft: '0.5rem', marginTop: 0 }}>Add</AddButton>
+                    </div>
+                  </FormGroup>
+                  
+                  {formData.preferences.locations.map((location, index) => (
+                    <ItemContainer key={index}>
+                      <ItemHeader>
+                        <ItemTitle>{location}</ItemTitle>
+                        <RemoveButton onClick={() => removeLocation(index)}>Remove</RemoveButton>
+                      </ItemHeader>
+                    </ItemContainer>
+                  ))}
+                  
+                  <h3>Industries</h3>
+                  <FormGroup>
+                    <Label htmlFor="industry">Add Industry</Label>
+                    <div style={{ display: 'flex' }}>
+                      <Input
+                        type="text"
+                        id="industry"
+                        value={newIndustry}
+                        onChange={(e) => setNewIndustry(e.target.value)}
+                        placeholder="e.g., Technology, Finance, Healthcare"
+                      />
+                      <AddButton onClick={addIndustry} style={{ marginLeft: '0.5rem', marginTop: 0 }}>Add</AddButton>
+                    </div>
+                  </FormGroup>
+                  
+                  {formData.preferences.industries.map((industry, index) => (
+                    <ItemContainer key={index}>
+                      <ItemHeader>
+                        <ItemTitle>{industry}</ItemTitle>
+                        <RemoveButton onClick={() => removeIndustry(index)}>Remove</RemoveButton>
+                      </ItemHeader>
+                    </ItemContainer>
+                  ))}
+                </StyledProfileSection>
+              ) : (
+                <StyledProfileSection>
+                  <h3>Job Types</h3>
+                  <p>{profile.preferences.jobTypes.join(', ')}</p>
+                  
+                  <h3>Preferred Locations</h3>
+                  <p>{profile.preferences.locations.join(', ')}</p>
+                  
+                  <h3>Industries</h3>
+                  <p>{profile.preferences.industries.join(', ')}</p>
+                </StyledProfileSection>
+              )}
+            </StyledTabPanel>
+          </>
         )}
-        
-        {activeTab === 'activities' && (
-          <Activities 
-            activities={profile.activities}
-            isEditing={isEditing}
-            onUpdate={(updatedActivities) => {
-              setProfile({
-                ...profile,
-                activities: updatedActivities
-              });
-            }}
-          />
-        )}
-      </div>
-    </div>
+      </TabContainer>
+    </ProfileContainer>
   );
 };
 

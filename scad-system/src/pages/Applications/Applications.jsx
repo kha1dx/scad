@@ -1,5 +1,5 @@
 import React from 'react';
-import ApplicationsManagement from '../../components/company/ApplicationsManagement/ApplicationsManagement';
+import ApplicationsManagement from '../../components/company/ApplicationsManagement/ApplicationsManagement.jsx';
 
 const Applications = () => {
   return (

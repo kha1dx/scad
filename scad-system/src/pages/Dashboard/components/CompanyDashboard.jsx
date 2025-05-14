@@ -8,10 +8,10 @@ import {
 import { CardGrid } from '../../../styles/components/ModernCard';
 import styled, { keyframes } from 'styled-components';
 import { recentApplicationsData, currentInternsData } from '../../../data/mock/companyDashboard';
-import CompanyNav from '../../../components/company/CompanyNav/CompanyNav';
-import JobPostManagement from '../../../components/company/JobPostManagement/JobPostManagement';
-import ApplicationsManagement from '../../../components/company/ApplicationsManagement/ApplicationsManagement';
-import InternEvaluation from '../../../components/company/InternEvaluation/InternEvaluation';
+import CompanyNav from '../../../components/company/CompanyNav/CompanyNav.jsx';
+import JobPostManagement from '../../../components/company/JobPostManagement/JobPostManagement.jsx';
+import ApplicationsManagement from '../../../components/company/ApplicationsManagement/ApplicationsManagement.jsx';
+import InternEvaluation from '../../../components/company/InternEvaluation/InternEvaluation.jsx';
 import {
   WelcomeSection,
   WelcomeTitle,

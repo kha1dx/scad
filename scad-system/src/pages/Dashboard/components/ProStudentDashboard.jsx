@@ -590,7 +590,7 @@ const ProStudentDashboard = () => {
           </>
         );
       case 'profile':
-        return <StudentProfile />;
+        return <StudentProfile isProStudent={true} />;
       case 'majors':
         return <MajorsList />;
       case 'assessments':

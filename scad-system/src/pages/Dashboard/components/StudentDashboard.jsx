@@ -616,7 +616,7 @@ const StudentDashboard = () => {
           </>
         );
       case 'profile':
-        return <StudentProfile />;
+        return <StudentProfile isProStudent={false} />;
       case 'majors':
         return <MajorsList />;
       case 'internships':

@@ -20,7 +20,10 @@ const StatusBadge = styled.span`
   letter-spacing: 0.5px;
   
   ${props => {
-    switch(props.status) {
+    // Convert status to lowercase for case-insensitive comparison
+    const status = props.status ? props.status.toLowerCase() : '';
+    
+    switch(status) {
       case 'open':
         return css`
           background-color: rgba(15, 157, 88, 0.1);
@@ -41,9 +44,9 @@ const StatusBadge = styled.span`
         `;
       case 'pending':
         return css`
-          background-color: rgba(66, 133, 244, 0.1);
-          color: #4285F4;
-          border: 1px solid rgba(66, 133, 244, 0.2);
+          background-color: rgba(244, 180, 0, 0.1); /* Updated to match image: amber color */
+          color: #F4B400;
+          border: 1px solid rgba(244, 180, 0, 0.2);
         `;
       case 'finalized':
         return css`
@@ -53,9 +56,9 @@ const StatusBadge = styled.span`
         `;
       case 'interview':
         return css`
-          background-color: rgba(244, 180, 0, 0.1);
-          color: #F4B400;
-          border: 1px solid rgba(244, 180, 0, 0.2);
+          background-color: rgba(66, 133, 244, 0.1); /* Updated to match image: blue color */
+          color: #4285F4;
+          border: 1px solid rgba(66, 133, 244, 0.2);
         `;
       case 'accepted':
         return css`

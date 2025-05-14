@@ -31,34 +31,34 @@ export const glassDeep = css`
 
 // Glass effect with primary color tint
 export const glassPrimary = css`
-  background: rgba(63, 81, 181, 0.15); /* #3F51B5 with transparency */
+  background: rgba(63, 81, 181, 0.15);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
-  border: 1px solid rgba(63, 81, 181, 0.25);
+  border: 1px solid rgba(99, 102, 241, 0.25);
 `;
 
 // Glass effect with success color tint
 export const glassSuccess = css`
-  background: rgba(76, 175, 80, 0.15); /* #4CAF50 with transparency */
+  background: rgba(16, 185, 129, 0.15);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
-  border: 1px solid rgba(76, 175, 80, 0.25);
+  border: 1px solid rgba(16, 185, 129, 0.25);
 `;
 
 // Glass effect with warning color tint
 export const glassWarning = css`
-  background: rgba(255, 193, 7, 0.15); /* #FFC107 with transparency */
+  background: rgba(245, 158, 11, 0.15);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 193, 7, 0.25);
+  border: 1px solid rgba(245, 158, 11, 0.25);
 `;
 
 // Glass effect with error color tint
 export const glassError = css`
-  background: rgba(244, 67, 54, 0.15); /* #F44336 with transparency */
+  background: rgba(239, 68, 68, 0.15);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
-  border: 1px solid rgba(244, 67, 54, 0.25);
+  border: 1px solid rgba(239, 68, 68, 0.25);
 `;
 
 // Hover effect for glass elements

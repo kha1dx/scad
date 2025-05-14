@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { PageHeader, PageTitle } from '../../../styles/components';
 import { applicationStatus } from '../../../data/mock/studentInternships';
 import { FaSearch, FaFilter, FaTimes, FaRegCalendarAlt, FaInfoCircle, FaCheckCircle, FaTimesCircle, FaHourglassHalf, FaUserTie } from 'react-icons/fa';
-import styled from 'styled-components';
+import styled, { css } from 'styled-components';
 import { Card, CardHeader } from '../../../styles/components/common/cards';
 import { Button, SecondaryButton } from '../../../styles/components/common/buttons';
 import { ModalOverlay, ModalContent, ModalHeader, ModalTitle, CloseButton, ModalBody, ModalFooter } from '../../../styles/components/common/modals';
@@ -212,32 +212,71 @@ const StatusCard = styled.div`
   margin-bottom: 1.5rem;
   padding: 1.5rem;
   border-radius: 12px;
+  background-color: rgba(15, 23, 42, 0.6);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(99, 102, 241, 0.2);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  
+  border-left: 4px solid ${({ status }) => {
+    switch (status.toLowerCase()) {
+      case 'pending': return '#F4B400'; // Amber for pending
+      case 'interview': return '#4285F4'; // Blue for interview
+      case 'accepted': return '#0F9D58'; // Green for accepted
+      case 'rejected': return '#DB4437'; // Red for rejected
+      default: return '#5F6368'; // Grey for default
+    }
+  }};
+  
+  /* Match the colors from the StatusBadge component */
   ${({ status }) => {
     switch (status.toLowerCase()) {
-      case 'pending': return glassWarning;
-      case 'interview': return glassPrimary;
-      case 'accepted': return glassSuccess;
-      case 'rejected': return glassError;
-      default: return glassDeep;
+      case 'pending':
+        return css`
+          background: linear-gradient(90deg, rgba(244, 180, 0, 0.1) 0%, rgba(15, 23, 42, 0.6) 50%);
+        `;
+      case 'interview':
+        return css`
+          background: linear-gradient(90deg, rgba(66, 133, 244, 0.1) 0%, rgba(15, 23, 42, 0.6) 50%);
+        `;
+      case 'accepted':
+        return css`
+          background: linear-gradient(90deg, rgba(15, 157, 88, 0.1) 0%, rgba(15, 23, 42, 0.6) 50%);
+        `;
+      case 'rejected':
+        return css`
+          background: linear-gradient(90deg, rgba(219, 68, 55, 0.1) 0%, rgba(15, 23, 42, 0.6) 50%);
+        `;
+      default:
+        return css`
+          background: rgba(15, 23, 42, 0.6);
+        `;
     }
   }}
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
 `;
 
 const DetailsCard = styled.div`
   margin-bottom: 1.5rem;
   padding: 1.5rem;
   border-radius: 12px;
-  ${glassDeep}
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  background-color: rgba(15, 23, 42, 0.6);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(99, 102, 241, 0.25);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 `;
 
 const NextStepsCard = styled.div`
   margin-bottom: 1.5rem;
   padding: 1.5rem;
   border-radius: 12px;
-  ${glassSuccess}
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  background-color: rgba(15, 23, 42, 0.6);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(15, 157, 88, 0.3);
+  border-left: 4px solid #0F9D58;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  background: linear-gradient(90deg, rgba(15, 157, 88, 0.1) 0%, rgba(15, 23, 42, 0.6) 50%);
 `;
 
 const CardTitle = styled.h3`

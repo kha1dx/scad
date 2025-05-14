@@ -1,6 +1,319 @@
 import React, { useState } from 'react';
 import { PageHeader, PageTitle } from '../../../styles/components';
 import { applicationStatus } from '../../../data/mock/studentInternships';
+import { FaSearch, FaFilter, FaTimes, FaRegCalendarAlt, FaInfoCircle, FaCheckCircle, FaTimesCircle, FaHourglassHalf, FaUserTie } from 'react-icons/fa';
+import styled, { css } from 'styled-components';
+import { Card } from '../../../styles/components/common/cards';
+import { Button, SecondaryButton } from '../../../styles/components/common/buttons';
+import { ModalOverlay, ModalContent, ModalHeader, ModalTitle, CloseButton, ModalBody, ModalFooter } from '../../../styles/components/common/modals';
+import { fadeInAnimation } from '../../../styles/components/common/animations';
+import StatusBadge from '../../../styles/components/StatusBadge';
+
+// Styled components for a modern dashboard feel
+const Container = styled.div`
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1.5rem;
+  animation: ${fadeInAnimation} 0.5s ease-out;
+`;
+
+const FilterCard = styled(Card)`
+  margin-bottom: 2rem;
+`;
+
+const FilterGrid = styled.div`
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  
+  @media (max-width: 768px) {
+    grid-template-columns: 1fr;
+  }
+`;
+
+const FilterGroup = styled.div`
+  display: flex;
+  flex-direction: column;
+`;
+
+const FilterLabel = styled.label`
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+  font-size: 0.95rem;
+  color: rgba(255, 255, 255, 0.9);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+`;
+
+const SearchInput = styled.input`
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  border: 1px solid rgba(99, 102, 241, 0.3);
+  font-size: 1rem;
+  transition: all 0.3s ease;
+  background: rgba(15, 23, 42, 0.3);
+  color: rgba(255, 255, 255, 0.9);
+  
+  &:focus {
+    outline: none;
+    border-color: rgba(99, 102, 241, 0.6);
+    box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
+  }
+  
+  &::placeholder {
+    color: rgba(255, 255, 255, 0.5);
+  }
+`;
+
+const SelectFilter = styled.select`
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  border: 1px solid rgba(99, 102, 241, 0.3);
+  font-size: 1rem;
+  transition: all 0.3s ease;
+  background: rgba(15, 23, 42, 0.3);
+  color: rgba(255, 255, 255, 0.9);
+  
+  &:focus {
+    outline: none;
+    border-color: rgba(99, 102, 241, 0.6);
+    box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
+  }
+  
+  option {
+    background: rgba(15, 23, 42, 0.9);
+    color: rgba(255, 255, 255, 0.9);
+  }
+`;
+
+const ButtonContainer = styled.div`
+  display: flex;
+  justify-content: center;
+  margin-top: 1.25rem;
+`;
+
+const ClearButton = styled(SecondaryButton)`
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+`;
+
+const ApplicationsGrid = styled.div`
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+  margin-top: 2rem;
+`;
+
+const ApplicationCard = styled(Card)`
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  
+  &:after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    background: linear-gradient(90deg, rgba(99, 102, 241, 0.7), transparent);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+  
+  &:hover:after {
+    opacity: 1;
+  }
+`;
+
+const ApplicationFlex = styled.div`
+  display: flex;
+  gap: 1.25rem;
+  align-items: center;
+`;
+
+const LogoContainer = styled.div`
+  flex-shrink: 0;
+  width: 70px;
+  height: 70px;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+  border: 1px solid rgba(99, 102, 241, 0.2);
+`;
+
+const CompanyLogo = styled.img`
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s ease;
+  
+  ${ApplicationCard}:hover & {
+    transform: scale(1.05);
+  }
+`;
+
+const ApplicationContent = styled.div`
+  flex: 1;
+`;
+
+const ApplicationHeader = styled.div`
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 0.75rem;
+`;
+
+const PositionTitle = styled.h3`
+  font-size: 1.2rem;
+  font-weight: 700;
+  margin: 0 0 0.35rem 0;
+  color: rgba(255, 255, 255, 0.9);
+`;
+
+const CompanyName = styled.p`
+  font-size: 1rem;
+  color: rgba(255, 255, 255, 0.7);
+  margin: 0 0 0.5rem 0;
+  font-weight: 500;
+`;
+
+const ApplicationMeta = styled.div`
+  display: flex;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  align-items: center;
+  font-size: 0.9rem;
+`;
+
+const MetaItem = styled.span`
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: rgba(255, 255, 255, 0.7);
+`;
+
+const EmptyState = styled(Card)`
+  text-align: center;
+  padding: 3rem 2rem;
+`;
+
+const EmptyStateText = styled.p`
+  font-size: 1.1rem;
+  color: rgba(255, 255, 255, 0.7);
+  margin: 1rem 0;
+`;
+
+// Status cards styling based on application status
+const StatusCard = styled.div`
+  margin-bottom: 1.5rem;
+  padding: 1.5rem;
+  border-radius: 12px;
+  background-color: rgba(15, 23, 42, 0.6);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(99, 102, 241, 0.2);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  
+  border-left: 4px solid ${({ status }) => {
+    switch (status.toLowerCase()) {
+      case 'pending': return '#F4B400'; // Amber for pending
+      case 'interview': return '#4285F4'; // Blue for interview
+      case 'accepted': return '#0F9D58'; // Green for accepted
+      case 'rejected': return '#DB4437'; // Red for rejected
+      default: return '#5F6368'; // Grey for default
+    }
+  }};
+  
+  /* Match the colors from the StatusBadge component */
+  ${({ status }) => {
+    switch (status.toLowerCase()) {
+      case 'pending':
+        return css`
+          background: linear-gradient(90deg, rgba(244, 180, 0, 0.1) 0%, rgba(15, 23, 42, 0.6) 50%);
+        `;
+      case 'interview':
+        return css`
+          background: linear-gradient(90deg, rgba(66, 133, 244, 0.1) 0%, rgba(15, 23, 42, 0.6) 50%);
+        `;
+      case 'accepted':
+        return css`
+          background: linear-gradient(90deg, rgba(15, 157, 88, 0.1) 0%, rgba(15, 23, 42, 0.6) 50%);
+        `;
+      case 'rejected':
+        return css`
+          background: linear-gradient(90deg, rgba(219, 68, 55, 0.1) 0%, rgba(15, 23, 42, 0.6) 50%);
+        `;
+      default:
+        return css`
+          background: rgba(15, 23, 42, 0.6);
+        `;
+    }
+  }}
+`;
+
+const DetailsCard = styled.div`
+  margin-bottom: 1.5rem;
+  padding: 1.5rem;
+  border-radius: 12px;
+  background-color: rgba(15, 23, 42, 0.6);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(99, 102, 241, 0.25);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+`;
+
+const NextStepsCard = styled.div`
+  margin-bottom: 1.5rem;
+  padding: 1.5rem;
+  border-radius: 12px;
+  background-color: rgba(15, 23, 42, 0.6);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(15, 157, 88, 0.3);
+  border-left: 4px solid #0F9D58;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  background: linear-gradient(90deg, rgba(15, 157, 88, 0.1) 0%, rgba(15, 23, 42, 0.6) 50%);
+`;
+
+const CardTitle = styled.h3`
+  font-size: 1.15rem;
+  margin: 0 0 1rem 0;
+  color: rgba(255, 255, 255, 0.9);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+`;
+
+// Modal company info section
+const ModalCompanyInfo = styled.div`
+  display: flex;
+  gap: 1.5rem;
+  align-items: center;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid rgba(99, 102, 241, 0.2);
+`;
+
+const ModalLogoContainer = styled.div`
+  width: 90px;
+  height: 90px;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
+  border: 1px solid rgba(99, 102, 241, 0.2);
+  background: rgba(15, 23, 42, 0.3);
+`;
+
+const ButtonsContainer = styled(ModalFooter)`
+  justify-content: center;
+`;
+
+const CloseModalButton = styled(Button)`
+  min-width: 120px;
+`;
 
 const ApplicationsList = () => {
   const [applications] = useState(applicationStatus);
@@ -35,45 +348,20 @@ const ApplicationsList = () => {
     setSelectedApplication(null);
   };
 
-  // Status badge styling
-  const getStatusBadge = (status) => {
-    let color;
-    let text;
-    
+  // Status icon
+  const getStatusIcon = (status) => {
     switch (status.toLowerCase()) {
       case 'pending':
-        color = 'var(--warning-color)';
-        text = 'Pending';
-        break;
+        return <FaHourglassHalf />;
       case 'interview':
-        color = 'var(--info-color)';
-        text = 'Interview';
-        break;
+        return <FaUserTie />;
       case 'accepted':
-        color = 'var(--success-color)';
-        text = 'Accepted';
-        break;
+        return <FaCheckCircle />;
       case 'rejected':
-        color = 'var(--danger-color)';
-        text = 'Rejected';
-        break;
+        return <FaTimesCircle />;
       default:
-        color = 'var(--gray-color)';
-        text = status.charAt(0).toUpperCase() + status.slice(1);
+        return <FaInfoCircle />;
     }
-    
-    return (
-      <span style={{
-        backgroundColor: color,
-        color: 'white',
-        padding: '0.25rem 0.5rem',
-        borderRadius: 'var(--border-radius-sm)',
-        fontSize: 'var(--font-sm)',
-        fontWeight: '500'
-      }}>
-        {text}
-      </span>
-    );
   };
 
   // Status description
@@ -93,29 +381,31 @@ const ApplicationsList = () => {
   };
 
   return (
-    <div className="container">
+    <Container>
       <PageHeader>
         <PageTitle>My Applications</PageTitle>
       </PageHeader>
       
       {/* Search and Filter Section */}
-      <div className="card">
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
-          <div>
-            <label htmlFor="search">Search by job title or company</label>
-            <input 
+      <FilterCard>
+        <FilterGrid>
+          <FilterGroup>
+            <FilterLabel>
+              <FaSearch /> Search by position or company
+            </FilterLabel>
+            <SearchInput 
               type="text" 
-              id="search" 
               placeholder="Search..." 
               value={searchTerm}
               onChange={handleSearch}
             />
-          </div>
+          </FilterGroup>
           
-          <div>
-            <label htmlFor="status">Filter by Status</label>
-            <select 
-              id="status" 
+          <FilterGroup>
+            <FilterLabel>
+              <FaFilter /> Filter by Status
+            </FilterLabel>
+            <SelectFilter 
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
             >
@@ -124,141 +414,141 @@ const ApplicationsList = () => {
               <option value="interview">Interview</option>
               <option value="accepted">Accepted</option>
               <option value="rejected">Rejected</option>
-            </select>
-          </div>
-        </div>
+            </SelectFilter>
+          </FilterGroup>
+        </FilterGrid>
         
-        <div style={{ marginTop: '1rem', textAlign: 'center' }}>
-          <button onClick={() => {
+        <ButtonContainer>
+          <ClearButton onClick={() => {
             setSearchTerm('');
             setStatusFilter('');
           }}>
-            Clear Filters
-          </button>
-        </div>
-      </div>
+            <FaTimes /> Clear Filters
+          </ClearButton>
+        </ButtonContainer>
+      </FilterCard>
       
       {/* Applications List */}
-      <div style={{ marginTop: '2rem' }}>
+      <ApplicationsGrid>
         {filteredApplications.length === 0 ? (
-          <div className="card text-center">
-            <p>No applications match your search criteria.</p>
-          </div>
+          <EmptyState>
+            <EmptyStateText>No applications match your search criteria.</EmptyStateText>
+          </EmptyState>
         ) : (
           filteredApplications.map(application => (
-            <div 
+            <ApplicationCard 
               key={application.id} 
-              className="card" 
-              style={{ cursor: 'pointer' }}
               onClick={() => handleViewApplication(application)}
             >
-              <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
-                <div style={{ flexShrink: 0 }}>
-                  <img 
+              <ApplicationFlex>
+                <LogoContainer>
+                  <CompanyLogo 
                     src={application.companyLogo} 
                     alt={`${application.company} logo`} 
-                    style={{ width: '50px', height: '50px', borderRadius: '4px' }}
                   />
-                </div>
-                <div style={{ flex: 1 }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                    <h3 style={{ marginBottom: '0.25rem' }}>{application.position}</h3>
-                    {getStatusBadge(application.status)}
-                  </div>
-                  <p style={{ marginBottom: '0.25rem' }}>{application.company}</p>
-                  <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
-                    <span><strong>Applied:</strong> {application.appliedDate}</span>
+                </LogoContainer>
+                <ApplicationContent>
+                  <ApplicationHeader>
+                    <div>
+                      <PositionTitle>{application.position}</PositionTitle>
+                      <CompanyName>{application.company}</CompanyName>
+                    </div>
+                    <StatusBadge status={application.status}>
+                      {getStatusIcon(application.status)} {application.status}
+                    </StatusBadge>
+                  </ApplicationHeader>
+                  <ApplicationMeta>
+                    <MetaItem>
+                      <FaRegCalendarAlt /> <strong>Applied:</strong> {application.appliedDate}
+                    </MetaItem>
                     {application.interviewDate && (
-                      <span><strong>Interview:</strong> {application.interviewDate}</span>
+                      <MetaItem>
+                        <FaUserTie /> <strong>Interview:</strong> {application.interviewDate}
+                      </MetaItem>
                     )}
-                  </div>
-                </div>
-              </div>
-            </div>
+                    {application.startDate && (
+                      <MetaItem>
+                        <FaRegCalendarAlt /> <strong>Start Date:</strong> {application.startDate}
+                      </MetaItem>
+                    )}
+                  </ApplicationMeta>
+                </ApplicationContent>
+              </ApplicationFlex>
+            </ApplicationCard>
           ))
         )}
-      </div>
+      </ApplicationsGrid>
       
       {/* Application Details Modal */}
       {selectedApplication && (
-        <div style={{
-          position: 'fixed',
-          top: 0,
-          left: 0,
-          right: 0,
-          bottom: 0,
-          backgroundColor: 'rgba(0, 0, 0, 0.5)',
-          display: 'flex',
-          justifyContent: 'center',
-          alignItems: 'center',
-          zIndex: 1000
-        }}>
-          <div style={{
-            backgroundColor: 'white',
-            borderRadius: '8px',
-            padding: '2rem',
-            maxWidth: '800px',
-            width: '90%',
-            maxHeight: '90vh',
-            overflow: 'auto'
-          }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+        <ModalOverlay>
+          <ModalContent>
+            <ModalHeader>
+              <ModalTitle>
                 <h2>{selectedApplication.position}</h2>
-                {getStatusBadge(selectedApplication.status)}
-              </div>
-              <button 
-                onClick={closeApplicationDetails}
-                style={{ 
-                  backgroundColor: 'transparent', 
-                  color: 'var(--text-primary)',
-                  fontSize: '1.5rem',
-                  padding: '0.25rem 0.5rem'
-                }}
-              >
+                <StatusBadge status={selectedApplication.status}>
+                  {getStatusIcon(selectedApplication.status)} {selectedApplication.status}
+                </StatusBadge>
+              </ModalTitle>
+              <CloseButton onClick={closeApplicationDetails}>
                 &times;
-              </button>
-            </div>
+              </CloseButton>
+            </ModalHeader>
             
-            <div style={{ display: 'flex', gap: '1rem', alignItems: 'center', marginBottom: '1rem' }}>
-              <img 
-                src={selectedApplication.companyLogo} 
-                alt={`${selectedApplication.company} logo`} 
-                style={{ width: '80px', height: '80px', borderRadius: '4px' }}
-              />
-              <div>
-                <h3>{selectedApplication.company}</h3>
-              </div>
-            </div>
-            
-            <div className="card" style={{ marginBottom: '1rem', backgroundColor: selectedApplication.status.toLowerCase() === 'accepted' ? '#f0fff4' : selectedApplication.status.toLowerCase() === 'rejected' ? '#fff0f0' : '#fef9e7' }}>
-              <h3>Application Status</h3>
-              <p>{getStatusDescription(selectedApplication.status)}</p>
-            </div>
-            
-            <div className="card" style={{ marginBottom: '1rem' }}>
-              <h3>Application Details</h3>
-              <p><strong>Date Applied:</strong> {selectedApplication.appliedDate}</p>
-              {selectedApplication.interviewDate && (
-                <p><strong>Interview Date:</strong> {selectedApplication.interviewDate}</p>
+            <ModalBody>
+              <ModalCompanyInfo>
+                <ModalLogoContainer>
+                  <CompanyLogo 
+                    src={selectedApplication.companyLogo} 
+                    alt={`${selectedApplication.company} logo`} 
+                  />
+                </ModalLogoContainer>
+                <div>
+                  <h3>{selectedApplication.company}</h3>
+                </div>
+              </ModalCompanyInfo>
+              
+              <StatusCard status={selectedApplication.status}>
+                <CardTitle>
+                  {getStatusIcon(selectedApplication.status)} Application Status
+                </CardTitle>
+                <p>{getStatusDescription(selectedApplication.status)}</p>
+              </StatusCard>
+              
+              <DetailsCard>
+                <CardTitle>
+                  <FaInfoCircle /> Application Details
+                </CardTitle>
+                <p><strong>Date Applied:</strong> {selectedApplication.appliedDate}</p>
+                {selectedApplication.interviewDate && (
+                  <p><strong>Interview Date:</strong> {selectedApplication.interviewDate}</p>
+                )}
+                {selectedApplication.acceptedDate && (
+                  <p><strong>Acceptance Date:</strong> {selectedApplication.acceptedDate}</p>
+                )}
+                {selectedApplication.startDate && (
+                  <p><strong>Start Date:</strong> {selectedApplication.startDate}</p>
+                )}
+              </DetailsCard>
+              
+              {selectedApplication.status.toLowerCase() === 'accepted' && (
+                <NextStepsCard>
+                  <CardTitle>
+                    <FaCheckCircle /> Next Steps
+                  </CardTitle>
+                  <p>Please wait for the company to contact you with further instructions and start date information.</p>
+                  <p>Once you begin your internship, you'll be able to track your progress and submit reports through the system.</p>
+                </NextStepsCard>
               )}
-            </div>
+            </ModalBody>
             
-            {selectedApplication.status.toLowerCase() === 'accepted' && (
-              <div className="card" style={{ marginBottom: '1rem', backgroundColor: '#f0fff4' }}>
-                <h3>Next Steps</h3>
-                <p>Please wait for the company to contact you with further instructions and start date information.</p>
-                <p>Once you begin your internship, you'll be able to track your progress and submit reports through the system.</p>
-              </div>
-            )}
-            
-            <div style={{ display: 'flex', justifyContent: 'center' }}>
-              <button className="btn-secondary" onClick={closeApplicationDetails}>Close</button>
-            </div>
-          </div>
-        </div>
+            <ButtonsContainer>
+              <CloseModalButton onClick={closeApplicationDetails}>Close</CloseModalButton>
+            </ButtonsContainer>
+          </ModalContent>
+        </ModalOverlay>
       )}
-    </div>
+    </Container>
   );
 };
 

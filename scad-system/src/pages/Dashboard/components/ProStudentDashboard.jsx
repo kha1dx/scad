@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { FaCalendarAlt, FaVideo, FaBriefcase, FaUserGraduate, FaHome, FaClipboardList, FaGraduationCap, FaBuilding, FaChalkboardTeacher, FaChartBar, FaFileAlt } from 'react-icons/fa';
+import { FaVideo, FaUserGraduate, FaHome, FaClipboardList, FaGraduationCap, FaChalkboardTeacher, FaChartBar, FaFileAlt } from 'react-icons/fa';
 import {
   DashboardContainer,
   SpaceBackground,
@@ -49,7 +49,6 @@ import {
   ApplyButton
 } from '../../../styles/components/ProStudentDashboard/styles';
 import styled, { keyframes } from 'styled-components';
-import { glassDeep, glassHover } from '../../../styles/components/common/glassmorphism';
 import { Button, PageTitle } from '../../../styles/components';
 import { PageHeader } from '../../../styles/components';
 
@@ -57,7 +56,6 @@ import { PageHeader } from '../../../styles/components';
 import AssessmentCenter from '../../../pages/AssessmentCenter/AssessmentCenter';
 import StudentProfile from '../../../components/proStudent/StudentProfile';
 import MajorsList from '../../../components/proStudent/MajorsList/MajorsList';
-import SuggestedCompanies from '../../../components/proStudent/SuggestedCompanies/SuggestedCompanies';
 import WorkshopHub from '../../../pages/WorkshopHub/WorkshopHub';
 import Internships from '../../../pages/Internships/Internships';
 import ReportManagement from '../../../components/student/ReportManagement/ReportManagement';
@@ -97,24 +95,13 @@ const scanEffect = keyframes`
 `;
 
 // Navigation Header Components
-const DashboardHeader = styled.header`
-  ${glassDeep}
-  ${glassHover}
-  position: sticky;
-  top: 0;
-  z-index: 100;
-  padding: 1rem 2rem;
-  margin: -2rem -2rem 2rem -2rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-`;
+// Removed unused DashboardHeader
 
 const NavContainer = styled.nav`
   display: flex;
+  flex-direction: column;
   gap: 1.25rem;
   margin-bottom: 2.5rem;
-  flex-wrap: wrap;
   background: rgba(15, 23, 42, 0.65);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
@@ -225,9 +212,8 @@ const NavContainer = styled.nav`
   }
   
   @media (max-width: 768px) {
-    flex-direction: column;
     padding: 1rem;
-    gap: 0.85rem;
+    gap: 1rem;
   }
 `;
 
@@ -258,7 +244,7 @@ const NavLogo = styled.div`
 
 const NavButton = styled(Button)`
   flex: 1;
-  min-width: 150px;
+  min-width: 120px;
   background: ${props => props.active ? 'rgba(79, 70, 229, 0.75)' : 'rgba(15, 23, 42, 0.4)'};
   color: ${props => props.active ? 'white' : 'rgba(255, 255, 255, 0.8)'};
   border: ${props => props.active ? '1px solid rgba(99, 102, 241, 0.5)' : '1px solid rgba(148, 163, 184, 0.2)'};
@@ -346,6 +332,18 @@ const NavButton = styled(Button)`
   }
 `;
 
+const NavRow = styled.div`
+  display: flex;
+  gap: 1.25rem;
+  width: 100%;
+  justify-content: space-between;
+  
+  @media (max-width: 768px) {
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+`;
+
 const ProStudentDashboard = () => {
   const [activeView, setActiveView] = useState('dashboard');
   const [showAppointmentForm, setShowAppointmentForm] = useState(false);
@@ -404,30 +402,8 @@ const ProStudentDashboard = () => {
   ];
 
   // Mock data for reports
-  const reports = [
-    {
-      id: 1,
-      title: 'Career Assessment Report',
-      date: '2024-03-05',
-      type: 'Assessment',
-      status: 'Completed'
-    },
-    {
-      id: 2,
-      title: 'Internship Evaluation',
-      date: '2024-02-28',
-      type: 'Evaluation',
-      status: 'Pending'
-    },
-    {
-      id: 3,
-      title: 'Workshop Feedback',
-      date: '2024-02-20',
-      type: 'Feedback',
-      status: 'Completed'
-    }
-  ];
-
+  // Removed unused reports array
+  
   // Use the imported companies data instead of hardcoded data
   const suggestedCompanies = companiesData.slice(0, 2); // Get first 2 companies for the dashboard
 
@@ -598,8 +574,6 @@ const ProStudentDashboard = () => {
         return <WorkshopHub />;
       case 'internships':
         return <Internships />;
-      case 'companies':
-        return <SuggestedCompanies />;
       case 'applications':
         return <ApplicationsList />;
       case 'reports':
@@ -633,59 +607,59 @@ const ProStudentDashboard = () => {
         <div className="neon-spot-2"></div>
         <div className="neon-spot-3"></div>
         
-        <NavButton 
-          active={activeView === 'dashboard'} 
-          onClick={() => setActiveView('dashboard')}
-        >
-          <FaHome /> Dashboard
-        </NavButton>
-        <NavButton 
-          active={activeView === 'profile'} 
-          onClick={() => setActiveView('profile')}
-        >
-          <FaUserGraduate /> Profile
-        </NavButton>
-        <NavButton 
-          active={activeView === 'majors'} 
-          onClick={() => setActiveView('majors')}
-        >
-          <FaGraduationCap /> Majors
-        </NavButton>
-        <NavButton 
-          active={activeView === 'assessments'} 
-          onClick={() => setActiveView('assessments')}
-        >
-          <FaChartBar /> Assessments
-        </NavButton>
-        <NavButton 
-          active={activeView === 'workshops'} 
-          onClick={() => setActiveView('workshops')}
-        >
-          <FaChalkboardTeacher /> Workshops
-        </NavButton>
-        <NavButton 
-          active={activeView === 'companies'} 
-          onClick={() => setActiveView('companies')}
-        >
-          <FaBuilding /> Companies
-        </NavButton>
-        <NavButton 
-          active={activeView === 'applications'} 
-          onClick={() => setActiveView('applications')}
-        >
-          <FaClipboardList /> Applications
-        </NavButton>
-        <NavButton 
-          active={activeView === 'reports'} 
-          onClick={() => setActiveView('reports')}
-        >
-          <FaFileAlt /> Reports & Evaluations
-        </NavButton>        <NavButton 
-          active={activeView === 'video'} 
-          onClick={() => setActiveView('video')}
-        >
-          <FaVideo /> Appointments
-        </NavButton>
+        <NavRow>
+          <NavButton 
+            active={activeView === 'dashboard'} 
+            onClick={() => setActiveView('dashboard')}
+          >
+            <FaHome /> Dashboard
+          </NavButton>
+          <NavButton 
+            active={activeView === 'profile'} 
+            onClick={() => setActiveView('profile')}
+          >
+            <FaUserGraduate /> Profile
+          </NavButton>
+          <NavButton 
+            active={activeView === 'majors'} 
+            onClick={() => setActiveView('majors')}
+          >
+            <FaGraduationCap /> Majors
+          </NavButton>
+          <NavButton 
+            active={activeView === 'assessments'} 
+            onClick={() => setActiveView('assessments')}
+          >
+            <FaChartBar /> Assessments
+          </NavButton>
+        </NavRow>
+        
+        <NavRow>
+          <NavButton 
+            active={activeView === 'workshops'} 
+            onClick={() => setActiveView('workshops')}
+          >
+            <FaChalkboardTeacher /> Workshops
+          </NavButton>
+          <NavButton 
+            active={activeView === 'applications'} 
+            onClick={() => setActiveView('applications')}
+          >
+            <FaClipboardList /> Applications
+          </NavButton>
+          <NavButton 
+            active={activeView === 'reports'} 
+            onClick={() => setActiveView('reports')}
+          >
+            <FaFileAlt /> Reports & Evaluations
+          </NavButton>
+          <NavButton 
+            active={activeView === 'video'} 
+            onClick={() => setActiveView('video')}
+          >
+            <FaVideo /> Appointments
+          </NavButton>
+        </NavRow>
       </NavContainer>
       
       {notification && (

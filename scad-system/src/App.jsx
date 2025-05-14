@@ -5,6 +5,7 @@ import './assets/styles/global.css';
 import Layout from './components/layout/Layout/Layout';
 import AuthProvider, { useAuth } from './contexts/AuthContext';
 import NotificationProvider from './contexts/notification';
+import { UIProvider } from './contexts/UIContext';
 import { appRoutes, getRouteElement } from './routes';
 import ThemeProvider from './styles/ThemeProvider';
 
@@ -30,11 +31,13 @@ function App() {
     <Router>
       <AuthProvider>
         <ThemeProvider>
-          <NotificationProvider>
-            <Layout>
-              <AppRoutes />
-            </Layout>
-          </NotificationProvider>
+          <UIProvider>
+            <NotificationProvider>
+              <Layout>
+                <AppRoutes />
+              </Layout>
+            </NotificationProvider>
+          </UIProvider>
         </ThemeProvider>
       </AuthProvider>
     </Router>

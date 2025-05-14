@@ -124,7 +124,7 @@ const GreenPopupNotification = ({
     }, duration);
 
     return () => clearTimeout(timer);
-  }, [duration]);
+  }, [duration, handleClose]);
 
   return (
     <NotificationContainer exiting={exiting}>

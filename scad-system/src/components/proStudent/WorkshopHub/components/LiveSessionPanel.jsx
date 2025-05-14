@@ -1,8 +1,14 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import styled from 'styled-components';
 import VideoPlayer from './VideoPlayer';
 import LiveChat from './LiveChat';
 import Notes from './Notes';
+import { useUI } from '../../../../contexts/UIContext';
+import { 
+  Card as BaseCard, 
+  glassDeep, 
+  IconButton 
+} from '../../../../styles/components';
 
 const PanelOverlay = styled.div`
   position: fixed;
@@ -10,37 +16,47 @@ const PanelOverlay = styled.div`
   left: 0;
   right: 0;
   bottom: 0;
-  background-color: #FFFFFF;
-  z-index: 2000;
+  background-color: ${({ theme }) => theme.colors.primary};
+  z-index: ${({ theme }) => theme.zIndex.modal};
   display: flex;
   flex-direction: column;
 `;
 
 const Header = styled.div`
-  padding: 1rem;
-  border-bottom: 1px solid #E0E0E0;
+  padding: ${({ theme }) => theme.spacing.md};
+  border-bottom: 1px solid ${({ theme }) => theme.colors.primaryDark};
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: white;
+  background: ${({ theme }) => theme.colors.primary};
+  color: ${({ theme }) => theme.colors.textOnDark};
+  position: relative;
 `;
 
 const Title = styled.h2`
   margin: 0;
-  font-size: 1.25rem;
-  color: #263238;
+  font-size: ${({ theme }) => theme.typography.fontSize.lg};
+  color: ${({ theme }) => theme.colors.textOnDark};
 `;
 
-const CloseButton = styled.button`
-  background: none;
-  border: none;
+const CloseButton = styled(IconButton)`
+  position: absolute;
+  top: ${({ theme }) => theme.spacing.sm};
+  right: ${({ theme }) => theme.spacing.md};
   font-size: 1.5rem;
-  cursor: pointer;
-  color: #546E7A;
-  padding: 0.5rem;
+  color: ${({ theme }) => theme.colors.textOnDark};
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   
   &:hover {
-    color: #263238;
+    color: white;
+    background: rgba(255, 255, 255, 0.2);
+    transform: scale(1.1);
   }
 `;
 
@@ -48,12 +64,13 @@ const Content = styled.div`
   flex: 1;
   display: grid;
   grid-template-columns: 2fr 1fr;
-  gap: 1rem;
-  padding: 1rem;
+  gap: ${({ theme }) => theme.spacing.md};
+  padding: ${({ theme }) => theme.spacing.md};
   height: calc(100vh - 64px);
   overflow: hidden;
+  background: ${({ theme }) => theme.colors.primaryDark};
   
-  @media (max-width: 1024px) {
+  @media (max-width: ${({ theme }) => theme.breakpoints.md}) {
     grid-template-columns: 1fr;
   }
 `;
@@ -61,76 +78,103 @@ const Content = styled.div`
 const MainSection = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: ${({ theme }) => theme.spacing.md};
   overflow: hidden;
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: ${({ theme }) => theme.borderRadius.md};
+  padding: ${({ theme }) => theme.spacing.md};
 `;
 
 const SideSection = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: ${({ theme }) => theme.spacing.md};
   overflow: hidden;
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: ${({ theme }) => theme.borderRadius.md};
+  padding: ${({ theme }) => theme.spacing.md};
 `;
 
 const TabContainer = styled.div`
   display: flex;
-  background: #F5F5F5;
-  border-radius: 8px;
-  padding: 0.25rem;
-  margin-bottom: 0.5rem;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: ${({ theme }) => theme.borderRadius.md};
+  padding: ${({ theme }) => theme.spacing.xs};
+  margin-bottom: ${({ theme }) => theme.spacing.sm};
 `;
 
 const Tab = styled.button`
   flex: 1;
-  padding: 0.5rem;
+  padding: ${({ theme }) => theme.spacing.sm};
   border: none;
-  background: ${props => props.active ? 'white' : 'transparent'};
-  border-radius: 6px;
-  color: ${props => props.active ? '#263238' : '#546E7A'};
-  font-weight: 500;
+  background: ${props => props.active ? 'rgba(255, 255, 255, 0.2)' : 'transparent'};
+  border-radius: ${({ theme }) => theme.borderRadius.sm};
+  color: ${props => props.active ? 'white' : 'rgba(255, 255, 255, 0.7)'};
+  font-weight: ${({ theme }) => theme.typography.fontWeight.medium};
   cursor: pointer;
-  transition: all 0.2s;
+  transition: all ${({ theme }) => theme.transitions.fast};
   
   &:hover {
-    background: ${props => props.active ? 'white' : '#E0E0E0'};
+    background: ${props => props.active ? 'rgba(255, 255, 255, 0.25)' : 'rgba(255, 255, 255, 0.1)'};
+    color: white;
+  }
+`;
+
+const ResourceCard = styled(BaseCard)`
+  background: rgba(255, 255, 255, 0.1);
+  color: white;
+  padding: 0;
+  overflow: auto;
+  
+  ul {
+    padding: 1rem;
+    list-style: none;
+    margin: 0;
+  }
+  
+  li {
+    padding: 0.5rem 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  
+  a {
+    color: #90CAF9;
+    text-decoration: none;
+    
+    &:hover {
+      text-decoration: underline;
+    }
   }
 `;
 
 const LiveSessionPanel = ({ workshop, onClose }) => {
-  const [activeTab, setActiveTab] = React.useState('chat');
+  const [activeTab, setActiveTab] = useState('chat');
+  const { setWorkshopModalOpen } = useUI();
   
+  useEffect(() => {
+    // Set modal open when component mounts
+    setWorkshopModalOpen(true);
+    
+    // Set modal closed when component unmounts
+    return () => setWorkshopModalOpen(false);
+  }, [setWorkshopModalOpen]);
+
   return (
     <PanelOverlay>
       <Header>
-        <Title>
-          {workshop.title} - Live Session
-          <span style={{ 
-            marginLeft: '1rem',
-            fontSize: '0.875rem',
-            color: '#4CAF50',
-            background: '#E8F5E9',
-            padding: '0.25rem 0.75rem',
-            borderRadius: '1rem'
-          }}>
-            Live
-          </span>
-        </Title>
+        <Title>{workshop.title}</Title>
         <CloseButton onClick={onClose}>&times;</CloseButton>
       </Header>
       
       <Content>
         <MainSection>
           <VideoPlayer
-            src="/assets/videos/workshop-placeholder.mp4"
+            src={workshop.meetingLink}
             poster={workshop.thumbnailUrl}
             isLive={true}
           />
           <Notes
             workshopId={workshop.id}
-            onSave={notes => {
-              // In a real app, this would save to a backend
-              console.log('Saving notes:', notes);
-            }}
           />
         </MainSection>
         
@@ -143,23 +187,27 @@ const LiveSessionPanel = ({ workshop, onClose }) => {
               Live Chat
             </Tab>
             <Tab
-              active={activeTab === 'participants'}
-              onClick={() => setActiveTab('participants')}
+              active={activeTab === 'resources'}
+              onClick={() => setActiveTab('resources')}
             >
-              Participants
+              Resources
             </Tab>
           </TabContainer>
           
           {activeTab === 'chat' ? (
-            <LiveChat onlineCount={workshop.currentAttendees} />
+            <LiveChat onlineCount={workshop.currentAttendees || 0} />
           ) : (
-            <div style={{
-              padding: '1rem',
-              color: '#546E7A',
-              fontSize: '0.875rem'
-            }}>
-              {workshop.currentAttendees} participants in session
-            </div>
+            <ResourceCard>
+              <ul>
+                {workshop.resources?.map((resource, index) => (
+                  <li key={index}>
+                    <a href={resource.url} target="_blank" rel="noopener noreferrer">
+                      {resource.name}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </ResourceCard>
           )}
         </SideSection>
       </Content>

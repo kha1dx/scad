@@ -1,47 +1,67 @@
 import React, { useState, useRef, useEffect } from 'react';
 import styled from 'styled-components';
+import theme from '../../../../styles/theme';
+import { 
+  Card, 
+  glassDeep,
+  Input,
+  PrimaryButton
+} from '../../../../styles/components';
 
-const ChatContainer = styled.div`
+const ChatContainer = styled(Card)`
   display: flex;
   flex-direction: column;
   height: 100%;
-  background: white;
-  border: 1px solid #E0E0E0;
-  border-radius: 8px;
   overflow: hidden;
+  ${glassDeep}
 `;
 
 const ChatHeader = styled.div`
-  padding: 1rem;
-  border-bottom: 1px solid #E0E0E0;
+  padding: ${({ theme: propTheme }) => (propTheme || theme).spacing.md};
+  border-bottom: 1px solid ${({ theme: propTheme }) => (propTheme || theme).colors.divider};
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  background: #FAFAFA;
+  gap: ${({ theme: propTheme }) => (propTheme || theme).spacing.sm};
+  background: ${({ theme: propTheme }) => (propTheme || theme).colors.backgroundLight};
   
   h3 {
     margin: 0;
-    font-size: 1rem;
-    color: #263238;
+    font-size: ${({ theme: propTheme }) => (propTheme || theme).typography.fontSize.md};
+    color: ${({ theme: propTheme }) => (propTheme || theme).colors.textPrimary};
   }
+`;
+
+const OnlineCounter = styled.span`
+  background: ${({ theme: propTheme }) => (propTheme || theme).colors.success};
+  color: ${({ theme: propTheme }) => (propTheme || theme).colors.textOnDark};
+  font-size: ${({ theme: propTheme }) => (propTheme || theme).typography.fontSize.xs};
+  padding: ${({ theme: propTheme }) => `${(propTheme || theme).spacing.xs} ${(propTheme || theme).spacing.sm}`};
+  border-radius: ${({ theme: propTheme }) => (propTheme || theme).borderRadius.pill};
+  display: flex;
+  align-items: center;
+  gap: ${({ theme: propTheme }) => (propTheme || theme).spacing.xs};
   
-  span {
-    background: #4CAF50;
-    color: white;
-    font-size: 0.75rem;
-    padding: 0.25rem 0.5rem;
-    border-radius: 1rem;
-    display: flex;
-    align-items: center;
-    gap: 0.25rem;
-    
-    &::before {
-      content: '';
-      width: 6px;
-      height: 6px;
-      background: white;
-      border-radius: 50%;
-      animation: pulse 2s infinite;
+  &::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    background: white;
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0% {
+      opacity: 0.5;
+      transform: scale(0.8);
+    }
+    50% {
+      opacity: 1;
+      transform: scale(1.2);
+    }
+    100% {
+      opacity: 0.5;
+      transform: scale(0.8);
     }
   }
 `;
@@ -49,75 +69,53 @@ const ChatHeader = styled.div`
 const MessagesContainer = styled.div`
   flex: 1;
   overflow-y: auto;
-  padding: 1rem;
+  padding: ${({ theme: propTheme }) => (propTheme || theme).spacing.md};
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: ${({ theme: propTheme }) => (propTheme || theme).spacing.md};
 `;
 
 const Message = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: ${({ theme: propTheme }) => (propTheme || theme).spacing.xs};
   
   .header {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: ${({ theme: propTheme }) => (propTheme || theme).spacing.sm};
     
     .name {
-      font-weight: 500;
-      color: #37474F;
+      font-weight: ${({ theme: propTheme }) => (propTheme || theme).typography.fontWeight.medium};
+      color: ${({ theme: propTheme }) => (propTheme || theme).colors.textPrimary};
     }
     
     .time {
-      color: #757575;
-      font-size: 0.75rem;
+      color: ${({ theme: propTheme }) => (propTheme || theme).colors.textSecondary};
+      font-size: ${({ theme: propTheme }) => (propTheme || theme).typography.fontSize.xs};
     }
   }
   
   .content {
-    color: #37474F;
-    line-height: 1.5;
+    color: ${({ theme: propTheme }) => (propTheme || theme).colors.textPrimary};
+    line-height: ${({ theme: propTheme }) => (propTheme || theme).typography.lineHeight.normal};
   }
 `;
 
 const InputContainer = styled.div`
-  padding: 1rem;
-  border-top: 1px solid #E0E0E0;
+  padding: ${({ theme: propTheme }) => (propTheme || theme).spacing.md};
+  border-top: 1px solid ${({ theme: propTheme }) => (propTheme || theme).colors.divider};
   display: flex;
-  gap: 0.5rem;
+  gap: ${({ theme: propTheme }) => (propTheme || theme).spacing.sm};
 `;
 
-const Input = styled.input`
-  flex: 1;
-  border: 1px solid #E0E0E0;
-  border-radius: 6px;
-  padding: 0.75rem;
-  font-family: inherit;
-  
-  &:focus {
-    outline: none;
-    border-color: #2196F3;
-  }
-`;
 
-const SendButton = styled.button`
-  padding: 0.75rem 1.5rem;
-  background: #2196F3;
-  color: white;
-  border: none;
-  border-radius: 6px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: background-color 0.2s;
-  
-  &:hover {
-    background: #1976D2;
-  }
+
+const SendButton = styled(PrimaryButton)`
+  white-space: nowrap;
   
   &:disabled {
-    background: #BDBDBD;
+    background: ${({ theme: propTheme }) => (propTheme || theme).colors.textDisabled};
     cursor: not-allowed;
   }
 `;
@@ -164,7 +162,7 @@ const LiveChat = ({ onlineCount }) => {
     <ChatContainer>
       <ChatHeader>
         <h3>Live Chat</h3>
-        <span>{onlineCount} online</span>
+        <OnlineCounter>{onlineCount} online</OnlineCounter>
       </ChatHeader>
       
       <MessagesContainer>

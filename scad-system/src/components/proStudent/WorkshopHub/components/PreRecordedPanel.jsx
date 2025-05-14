@@ -1,7 +1,14 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import styled from 'styled-components';
 import VideoPlayer from './VideoPlayer';
 import Notes from './Notes';
+import { useUI } from '../../../../contexts/UIContext';
+import theme from '../../../../styles/theme';
+import { 
+  Card as BaseCard, 
+  glassDeep, 
+  IconButton 
+} from '../../../../styles/components';
 
 const PanelOverlay = styled.div`
   position: fixed;
@@ -9,37 +16,36 @@ const PanelOverlay = styled.div`
   left: 0;
   right: 0;
   bottom: 0;
-  background-color: #FFFFFF;
-  z-index: 2000;
+  background-color: ${({ theme: propTheme }) => (propTheme || theme).colors.primary};
+  z-index: ${({ theme: propTheme }) => (propTheme || theme).zIndex.modal};
   display: flex;
   flex-direction: column;
 `;
 
 const Header = styled.div`
-  padding: 1rem;
-  border-bottom: 1px solid #E0E0E0;
+  padding: ${({ theme: propTheme }) => (propTheme || theme).spacing.md};
+  border-bottom: 1px solid ${({ theme: propTheme }) => (propTheme || theme).colors.primaryDark};
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: white;
+  background: ${({ theme: propTheme }) => (propTheme || theme).colors.primary};
+  color: ${({ theme: propTheme }) => (propTheme || theme).colors.textOnDark};
 `;
 
 const Title = styled.h2`
   margin: 0;
-  font-size: 1.25rem;
-  color: #263238;
+  font-size: ${({ theme: propTheme }) => (propTheme || theme).typography.fontSize.lg};
+  color: ${({ theme: propTheme }) => (propTheme || theme).colors.textOnDark};
 `;
 
-const CloseButton = styled.button`
-  background: none;
-  border: none;
+const CloseButton = styled(IconButton)`
   font-size: 1.5rem;
-  cursor: pointer;
-  color: #546E7A;
-  padding: 0.5rem;
+  color: ${({ theme: propTheme }) => (propTheme || theme).colors.textOnDark};
+  margin-left: ${({ theme: propTheme }) => (propTheme || theme).spacing.sm};
   
   &:hover {
-    color: #263238;
+    color: ${({ theme: propTheme }) => (propTheme || theme).colors.textOnDark};
+    background: rgba(255, 255, 255, 0.1);
   }
 `;
 
@@ -47,12 +53,12 @@ const Content = styled.div`
   flex: 1;
   display: grid;
   grid-template-columns: 3fr 1fr;
-  gap: 1rem;
-  padding: 1rem;
+  gap: ${({ theme: propTheme }) => (propTheme || theme).spacing.md};
+  padding: ${({ theme: propTheme }) => (propTheme || theme).spacing.md};
   height: calc(100vh - 64px);
   overflow: hidden;
   
-  @media (max-width: 1024px) {
+  @media (max-width: ${({ theme: propTheme }) => (propTheme || theme).breakpoints.md}) {
     grid-template-columns: 1fr;
   }
 `;
@@ -60,51 +66,49 @@ const Content = styled.div`
 const MainSection = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: ${({ theme: propTheme }) => (propTheme || theme).spacing.md};
 `;
 
-const ChaptersList = styled.div`
-  background: white;
-  border: 1px solid #E0E0E0;
-  border-radius: 8px;
+const ChaptersList = styled(BaseCard)`
+  ${glassDeep}
   overflow: hidden;
 `;
 
 const ChapterItem = styled.button`
   width: 100%;
-  padding: 0.75rem 1rem;
+  padding: ${({ theme: propTheme }) => `${(propTheme || theme).spacing.md} ${(propTheme || theme).spacing.lg}`};
   text-align: left;
   background: none;
   border: none;
   cursor: pointer;
   display: flex;
   align-items: center;
-  gap: 1rem;
-  border-bottom: 1px solid #E0E0E0;
+  gap: ${({ theme: propTheme }) => (propTheme || theme).spacing.md};
+  border-bottom: 1px solid ${({ theme: propTheme }) => (propTheme || theme).colors.divider};
   
   &:last-child {
     border-bottom: none;
   }
   
   &:hover {
-    background: #F5F5F5;
+    background: ${({ theme: propTheme }) => (propTheme || theme).colors.surfaceHover};
   }
   
   .time {
-    color: #2196F3;
-    font-weight: 500;
+    color: ${({ theme: propTheme }) => (propTheme || theme).colors.primary};
+    font-weight: ${({ theme: propTheme }) => (propTheme || theme).typography.fontWeight.medium};
     min-width: 4rem;
   }
   
   .title {
-    color: #37474F;
+    color: ${({ theme: propTheme }) => (propTheme || theme).colors.textPrimary};
   }
   
   &.current {
-    background: #E3F2FD;
+    background: ${({ theme: propTheme }) => (propTheme || theme).colors.primaryLight};
     
     .time, .title {
-      color: #1976D2;
+      color: ${({ theme: propTheme }) => (propTheme || theme).colors.primaryDark};
     }
   }
 `;
@@ -115,8 +119,17 @@ const NotesSection = styled.div`
 `;
 
 const PreRecordedPanel = ({ workshop, onClose }) => {
-  const [currentChapter, setCurrentChapter] = React.useState(0);
+  const [currentChapter, setCurrentChapter] = useState(0);
   const videoRef = React.useRef(null);
+  const { setWorkshopModalOpen } = useUI();
+  
+  useEffect(() => {
+    // Set modal open when component mounts
+    setWorkshopModalOpen(true);
+    
+    // Set modal closed when component unmounts
+    return () => setWorkshopModalOpen(false);
+  }, [setWorkshopModalOpen]);
   
   const handleChapterClick = (index, time) => {
     setCurrentChapter(index);
@@ -131,8 +144,16 @@ const PreRecordedPanel = ({ workshop, onClose }) => {
     <PanelOverlay>
       <Header>
         <Title>{workshop.title}</Title>
-        <CloseButton onClick={onClose}>&times;</CloseButton>
       </Header>
+      
+      <div style={{ 
+        display: 'flex',
+        justifyContent: 'flex-start',
+        padding: '0 16px',
+        borderBottom: '1px solid rgba(255, 255, 255, 0.1)'
+      }}>
+        <CloseButton onClick={onClose}>&times;</CloseButton>
+      </div>
       
       <Content>
         <MainSection>

@@ -1,17 +1,18 @@
 import React, { useState, useRef, useEffect } from 'react';
 import styled from 'styled-components';
+import theme from '../../../../styles/theme';
 
 const VideoContainer = styled.div`
   position: relative;
   width: 100%;
   max-height: ${props => props.isLive ? '70vh' : '50vh'};
-  background: black;
-  border-radius: 8px;
+  background: ${({ theme: propTheme }) => (propTheme || theme).colors.textPrimary};
+  border-radius: ${({ theme: propTheme }) => (propTheme || theme).borderRadius.lg};
   overflow: hidden;
-  margin-bottom: ${props => props.isLive ? '0' : '1rem'};
+  margin-bottom: ${({ isLive, theme: propTheme }) => isLive ? '0' : (propTheme || theme).spacing.md};
   
-  @media (max-width: 1024px) {
-    max-height: ${props => props.isLive ? '50vh' : '40vh'};
+  @media (max-width: ${({ theme: propTheme }) => (propTheme || theme).breakpoints.md}) {
+    max-height: ${({ isLive, theme: propTheme }) => isLive ? '50vh' : '40vh'};
   }
 `;
 
@@ -27,18 +28,19 @@ const Controls = styled.div`
   left: 0;
   right: 0;
   background: linear-gradient(to top, rgba(0,0,0,0.7), transparent);
-  padding: 1rem;
+  padding: ${({ theme: propTheme }) => (propTheme || theme).spacing.md};
   display: flex;
   align-items: center;
-  gap: 1rem;  opacity: 1;
+  gap: ${({ theme: propTheme }) => (propTheme || theme).spacing.md};
+  opacity: 1;
 `;
 
 const Button = styled.button`
   background: none;
   border: none;
-  color: white;
+  color: ${({ theme: propTheme }) => (propTheme || theme).colors.textOnDark};
   cursor: pointer;
-  padding: 0.5rem;
+  padding: ${({ theme: propTheme }) => (propTheme || theme).spacing.sm};
   display: flex;
   align-items: center;
   justify-content: center;
@@ -52,7 +54,7 @@ const Button = styled.button`
 
   &:hover {
     background: rgba(255,255,255,0.1);
-    border-radius: 4px;
+    border-radius: ${({ theme: propTheme }) => (propTheme || theme).borderRadius.sm};
   }
 `;
 
@@ -72,7 +74,7 @@ const Progress = styled.input`
     background: white;
     border-radius: 50%;
     cursor: pointer;
-    transition: all 0.2s;
+    transition: all ${({ theme: propTheme }) => (propTheme || theme).transitions.fast};
   }
 
   &::-webkit-slider-runnable-track {
@@ -87,8 +89,8 @@ const Progress = styled.input`
 `;
 
 const Time = styled.div`
-  color: white;
-  font-size: 0.875rem;
+  color: ${({ theme: propTheme }) => (propTheme || theme).colors.textOnDark};
+  font-size: ${({ theme: propTheme }) => (propTheme || theme).typography.fontSize.sm};
   font-variant-numeric: tabular-nums;
   min-width: 100px;
   text-align: right;
@@ -96,23 +98,23 @@ const Time = styled.div`
 
 const LiveIndicator = styled.div`
   position: absolute;
-  top: 1rem;
-  left: 1rem;
-  background: #f44336;
-  color: white;
-  padding: 0.25rem 0.75rem;
-  border-radius: 1rem;
-  font-size: 0.875rem;
-  font-weight: 500;
+  top: ${({ theme: propTheme }) => (propTheme || theme).spacing.md};
+  left: ${({ theme: propTheme }) => (propTheme || theme).spacing.md};
+  background: ${({ theme: propTheme }) => (propTheme || theme).colors.error};
+  color: ${({ theme: propTheme }) => (propTheme || theme).colors.textOnDark};
+  padding: ${({ theme: propTheme }) => `${(propTheme || theme).spacing.xs} ${(propTheme || theme).spacing.md}`};
+  border-radius: ${({ theme: propTheme }) => (propTheme || theme).borderRadius.pill};
+  font-size: ${({ theme: propTheme }) => (propTheme || theme).typography.fontSize.sm};
+  font-weight: ${({ theme: propTheme }) => (propTheme || theme).typography.fontWeight.medium};
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: ${({ theme: propTheme }) => (propTheme || theme).spacing.sm};
 
   &::before {
     content: '';
     width: 8px;
     height: 8px;
-    background: white;
+    background: ${({ theme: propTheme }) => (propTheme || theme).colors.textOnDark};
     border-radius: 50%;
     animation: pulse 2s infinite;
   }
@@ -131,11 +133,12 @@ const formatTime = (seconds) => {
   return `${mins}:${secs.toString().padStart(2, '0')}`;
 };
 
-const VideoPlayer = ({ src, isLive, poster, onTimeUpdate }) => {
+const VideoPlayer = React.forwardRef(({ src, isLive, poster, onTimeUpdate, ...props }, ref) => {
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
-  const videoRef = useRef(null);
+  const internalRef = useRef(null);
+  const videoRef = ref || internalRef;
 
   useEffect(() => {
     if (videoRef.current) {
@@ -143,7 +146,7 @@ const VideoPlayer = ({ src, isLive, poster, onTimeUpdate }) => {
         setDuration(videoRef.current.duration);
       });
     }
-  }, []);
+  }, [videoRef]);
 
   const handlePlayPause = () => {
     if (videoRef.current.paused) {
@@ -174,7 +177,7 @@ const VideoPlayer = ({ src, isLive, poster, onTimeUpdate }) => {
   };
 
   return (
-    <VideoContainer>
+    <VideoContainer isLive={isLive} {...props}>
       <Video
         ref={videoRef}
         src={src}
@@ -215,6 +218,6 @@ const VideoPlayer = ({ src, isLive, poster, onTimeUpdate }) => {
       </Controls>
     </VideoContainer>
   );
-};
+});
 
 export default VideoPlayer;

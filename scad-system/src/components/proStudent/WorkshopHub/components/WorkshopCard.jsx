@@ -1,26 +1,26 @@
 import React from 'react';
 import styled from 'styled-components';
+import { Card as BaseCard } from '../../../../styles/components/common';
+import { Button, OutlineButton } from '../../../../styles/components/common/buttons';
+import theme from '../../../../styles/theme';
 
-const Card = styled.div`
-  background-color: white;
-  border-radius: 12px;
+const Card = styled(BaseCard)`
   overflow: hidden;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-  transition: transform 0.2s, box-shadow 0.2s;
   display: flex;
   flex-direction: column;
   height: 100%;
+  padding: 0;
+  background: rgba(15, 23, 42, 0.6);
   
   &:hover {
     transform: translateY(-4px);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
   }
 `;
 
 const CardImage = styled.div`
   position: relative;
   padding-top: 56.25%; // 16:9 aspect ratio
-  background: ${({ theme }) => theme.backgroundLight};
+  background: ${({ theme: propTheme }) => (propTheme || theme).colors.backgroundLight};
   overflow: hidden;
 `;
 
@@ -29,120 +29,99 @@ const StatusBadge = styled.div`
   top: 1rem;
   right: 1rem;
   padding: 0.25rem 0.75rem;
-  border-radius: 1rem;
-  font-size: 0.875rem;
-  font-weight: 500;
-  background: ${({ theme, status }) => {
+  border-radius: ${({ theme: propTheme }) => (propTheme || theme).borderRadius.pill};
+  font-size: ${({ theme: propTheme }) => (propTheme || theme).typography.fontSize.sm};
+  font-weight: ${({ theme: propTheme }) => (propTheme || theme).typography.fontWeight.medium};
+  background: ${({ theme: propTheme, status }) => {
+    const currTheme = propTheme || theme;
     switch (status) {
       case 'live':
       case 'in-progress':
-        return '#2196F3CC';
+        return currTheme.colors.gradientPrimary;
       case 'upcoming':
-        return '#FF9800CC';
+        return currTheme.colors.gradientWarning;
       case 'pre-recorded':
-        return '#4CAF50CC';
+        return currTheme.colors.gradientSuccess;
       default:
-        return theme.primary + 'CC';
+        return currTheme.colors.gradientPrimary;
     }
   }};
-  color: white;
+  backdrop-filter: blur(8px);
+  color: ${({ theme: propTheme }) => (propTheme || theme).colors.textOnPrimary};
+  box-shadow: ${({ theme: propTheme }) => (propTheme || theme).shadows.sm};
 `;
 
 const CardContent = styled.div`
-  padding: 1.25rem;
+  padding: ${({ theme: propTheme }) => (propTheme || theme).spacing.lg};
   display: flex;
   flex-direction: column;
   flex: 1;
 `;
 
 const Title = styled.h3`
-  margin: 0 0 0.5rem;
-  font-size: 1.1rem;
-  color: ${({ theme }) => theme.textPrimary};
+  margin: 0 0 ${({ theme: propTheme }) => (propTheme || theme).spacing.sm};
+  font-size: ${({ theme: propTheme }) => (propTheme || theme).typography.fontSize.lg};
+  color: ${({ theme: propTheme }) => (propTheme || theme).colors.textOnDark};
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
+  font-weight: ${({ theme: propTheme }) => (propTheme || theme).typography.fontWeight.semibold};
 `;
 
 const Info = styled.div`
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  font-size: 0.875rem;
-  color: ${({ theme }) => theme.textSecondary};
-  margin-bottom: 0.5rem;
+  gap: ${({ theme: propTheme }) => (propTheme || theme).spacing.sm};
+  font-size: ${({ theme: propTheme }) => (propTheme || theme).typography.fontSize.sm};
+  color: ${({ theme: propTheme }) => (propTheme || theme).colors.textOnDark};
+  margin-bottom: ${({ theme: propTheme }) => (propTheme || theme).spacing.sm};
 `;
 
 const Description = styled.p`
-  color: ${({ theme }) => theme.textSecondary};
-  font-size: 0.875rem;
-  margin-bottom: 1rem;
+  color: ${({ theme: propTheme }) => (propTheme || theme).colors.textOnDark};
+  font-size: ${({ theme: propTheme }) => (propTheme || theme).typography.fontSize.sm};
+  margin-bottom: ${({ theme: propTheme }) => (propTheme || theme).spacing.md};
   display: -webkit-box;
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  line-height: 1.5;
+  line-height: ${({ theme: propTheme }) => (propTheme || theme).typography.lineHeight.normal};
 `;
 
 const ButtonsContainer = styled.div`
   display: flex;
-  gap: 8px;
-  margin-top: 16px;
+  gap: ${({ theme: propTheme }) => (propTheme || theme).spacing.sm};
+  margin-top: ${({ theme: propTheme }) => (propTheme || theme).spacing.md};
 `;
 
-const Button = styled.button`
-  padding: 8px 16px;
-  border-radius: 6px;
-  font-size: 0.875rem;
-  font-weight: 500;
-  cursor: pointer;
-  border: none;
+const ActionButton = styled(Button)`
   flex: 1;
-  
-  &.primary {
-    background-color: #2196F3;
-    color: white;
-    
-    &:hover {
-      background-color: #1976D2;
-    }
-  }
-  
-  &.secondary {
-    background-color: #F5F5F5;
-    color: #37474F;
-    
-    &:hover {
-      background-color: #E0E0E0;
-    }
-  }
-  
-  &:disabled {
-    background-color: #E0E0E0;
-    color: #9E9E9E;
-    cursor: not-allowed;
-  }
+`;
+
+const ViewDetailsButton = styled(OutlineButton)`
+  flex: 1;
 `;
 
 const CapacityBar = styled.div`
   height: 8px;
-  background: #E0E0E0;
-  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: ${({ theme: propTheme }) => (propTheme || theme).borderRadius.sm};
   overflow: hidden;
-  margin-bottom: 0.5rem;
+  margin-bottom: ${({ theme: propTheme }) => (propTheme || theme).spacing.sm};
 `;
 
 const CapacityFill = styled.div`
   height: 100%;
   width: ${({ current, max }) => (current / max) * 100}%;
-  background: ${({ isFull }) => (isFull ? '#D32F2F' : '#4CAF50')};
+  background: ${({ isFull, theme: propTheme }) => (isFull ? (propTheme || theme).colors.error : (propTheme || theme).colors.success)};
+  transition: width 0.3s ease;
 `;
 
 const CapacityText = styled.div`
-  font-size: 0.75rem;
-  color: ${({ isFull }) => (isFull ? '#D32F2F' : '#757575')};
-  font-weight: 500;
+  font-size: ${({ theme: propTheme }) => (propTheme || theme).typography.fontSize.xs};
+  color: ${({ isFull, theme: propTheme }) => (isFull ? (propTheme || theme).colors.error : (propTheme || theme).colors.textSecondary)};
+  font-weight: ${({ theme: propTheme }) => (propTheme || theme).typography.fontWeight.medium};
 `;
 
 const WorkshopCard = ({ workshop, onClick, onViewDetails, isRegistered, isCompleted }) => {
@@ -205,7 +184,7 @@ const WorkshopCard = ({ workshop, onClick, onViewDetails, isRegistered, isComple
   const actionButton = getActionButton();
 
   return (
-    <Card>
+    <Card onClick={() => onClick(workshop)}>
       <CardImage>
         <img 
           src={workshop.thumbnailUrl} 
@@ -243,7 +222,7 @@ const WorkshopCard = ({ workshop, onClick, onViewDetails, isRegistered, isComple
           {workshop.price !== undefined && !isCompleted && (
             <div style={{ 
               marginBottom: '0.5rem',
-              color: workshop.price === 0 ? '#4CAF50' : '#37474F',
+              color: workshop.price === 0 ? 'rgba(16, 185, 129, 0.9)' : 'rgba(255, 255, 255, 0.9)',
               fontWeight: '500'
             }}>
               {workshop.price === 0 ? 'Free' : `$${workshop.price}`}
@@ -273,11 +252,11 @@ const WorkshopCard = ({ workshop, onClick, onViewDetails, isRegistered, isComple
               alignItems: 'center',
               gap: '4px',
               fontSize: '0.75rem',
-              color: '#FFA000'
+              color: '#FFC107'
             }}>
               <span>{'★'.repeat(Math.round(workshop.rating || 0))}</span>
               {!isCompleted && (
-                <span style={{ color: '#757575' }}>
+                <span style={{ color: 'rgba(255, 255, 255, 0.6)' }}>
                   ({workshop.reviews?.length || 0})
                 </span>
               )}
@@ -285,12 +264,11 @@ const WorkshopCard = ({ workshop, onClick, onViewDetails, isRegistered, isComple
           )}
           
           <ButtonsContainer>
-            <Button className="secondary" onClick={handleViewDetails}>
+            <ViewDetailsButton onClick={handleViewDetails}>
               View Details
-            </Button>
+            </ViewDetailsButton>
             {actionButton.show && (
-              <Button 
-                className="primary"
+              <ActionButton 
                 onClick={(e) => {
                   e.stopPropagation();
                   onClick(workshop);
@@ -298,7 +276,7 @@ const WorkshopCard = ({ workshop, onClick, onViewDetails, isRegistered, isComple
                 disabled={actionButton.disabled}
               >
                 {actionButton.label}
-              </Button>
+              </ActionButton>
             )}
           </ButtonsContainer>
         </div>

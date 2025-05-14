@@ -3,6 +3,7 @@ import Header from '../Header/Header';
 import Footer from '../../../components/layout/Footer/Footer';
 import AnimatedBackground from '../AnimatedBackground/AnimatedBackground';
 import { useAuth } from '../../../contexts/AuthContext';
+import { useUI } from '../../../contexts/UIContext';
 import { useLocation } from 'react-router-dom';
 
 import styled from 'styled-components';
@@ -23,6 +24,7 @@ const Main = styled.main`
 
 const Layout = ({ children }) => {
   const { user } = useAuth();
+  const { isWorkshopModalOpen } = useUI();
   const location = useLocation();
   
   // Check if current page is login page
@@ -31,7 +33,7 @@ const Layout = ({ children }) => {
   return (
     <LayoutContainer>
       <AnimatedBackground isLoginPage={isLoginPage} />
-      {user && <Header />}
+      {user && !isWorkshopModalOpen && <Header />}
       <Main>
         {children}
       </Main>

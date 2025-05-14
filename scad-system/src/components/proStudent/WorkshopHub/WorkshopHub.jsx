@@ -7,53 +7,91 @@ import LiveWorkshopPanel from './components/LiveWorkshopPanel';
 import PreRecordedPanel from './components/PreRecordedPanel';
 import { diverseWorkshops } from '../../../data/mock/diverseWorkshops';
 import { useNotifications } from '../../../contexts/notification';
+// Removed unused imports: useUI, Card, glassMedium
+import { glassBase } from '../../../styles/components/common';
+import { OutlineButton } from '../../../styles/components/common/buttons';
+import { PageHeader, PageTitle } from '../../../styles/components';
 
+// Container with glass effect
 const Container = styled.div`
-  padding: 32px;
+  padding: ${({ theme }) => theme.spacing.xl};
   max-width: 1400px;
   margin: 0 auto;
 `;
 
+// Commented out unused component
+/* 
 const Header = styled.div`
-  margin-bottom: 2rem;
+  margin-bottom: ${({ theme }) => theme.spacing.xl};
   
   h1 {
-    margin: 0 0 1rem;
-    color: ${({ theme }) => theme.textPrimary};
+    margin: 0 0 ${({ theme }) => theme.spacing.md};
+    color: ${({ theme }) => theme.colors.textPrimary};
+    font-weight: ${({ theme }) => theme.typography.fontWeight.semibold};
+    position: relative;
+    
+    &:after {
+      content: '';
+      position: absolute;
+      bottom: -0.5rem;
+      left: 0;
+      width: 3rem;
+      height: 3px;
+      background: linear-gradient(90deg, ${({ theme }) => theme.colors.primary}, transparent);
+      border-radius: 1px;
+    }
   }
 `;
+*/
 
+// Filters container with glassmorphism
 const FiltersContainer = styled.div`
   display: flex;
-  gap: 1rem;
-  margin-bottom: 2rem;
+  gap: ${({ theme }) => theme.spacing.md};
+  margin-bottom: ${({ theme }) => theme.spacing.xl};
   flex-wrap: wrap;
+  padding: ${({ theme }) => theme.spacing.md};
+  border-radius: ${({ theme }) => theme.borderRadius.md};
+  background-color: ${({ theme }) => theme.colors.primary};
+  ${glassBase}
 `;
 
-const FilterButton = styled.button`
-  padding: 0.5rem 1rem;
-  border: none;
-  border-radius: 6px;
-  font-size: 0.875rem;
-  font-weight: 500;
-  cursor: pointer;
-  background: ${({ active, theme }) => active ? theme.primary : '#F5F5F5'};
-  color: ${({ active }) => active ? 'white' : '#37474F'};
+// Custom filter button extending the OutlineButton
+const FilterButton = styled(OutlineButton)`
+  padding: ${({ theme }) => theme.spacing.sm} ${({ theme }) => theme.spacing.lg};
+  font-size: ${({ theme }) => theme.typography.fontSize.sm};
+  border-radius: ${({ theme }) => theme.borderRadius.md};
+  background: ${({ active, theme }) => active ? 
+    `rgba(${parseInt(theme.colors.primary.slice(1, 3), 16)}, 
+           ${parseInt(theme.colors.primary.slice(3, 5), 16)}, 
+           ${parseInt(theme.colors.primary.slice(5, 7), 16)}, 0.7)` : 
+    'rgba(15, 23, 42, 0.25)'};
+  color: ${({ active, theme }) => active ? 'white' : 'rgba(255, 255, 255, 0.9)'};
+  border: 1px solid ${({ active, theme }) => active ? 
+    'rgba(99, 102, 241, 0.5)' : 
+    'rgba(255, 255, 255, 0.1)'};
   
   &:hover {
-    background: ${({ active, theme }) => active ? theme.primary : '#E0E0E0'};
+    background: ${({ active, theme }) => active ? 
+      `rgba(${parseInt(theme.colors.primary.slice(1, 3), 16)}, 
+             ${parseInt(theme.colors.primary.slice(3, 5), 16)}, 
+             ${parseInt(theme.colors.primary.slice(5, 7), 16)}, 0.9)` : 
+      'rgba(15, 23, 42, 0.4)'};
+    transform: translateY(-2px);
   }
 `;
 
+// Workshops grid with responsive design
 const WorkshopsGrid = styled.div`
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
-  gap: 2rem;
+  gap: ${({ theme }) => theme.spacing.xl};
   
-  @media (max-width: 480px) {
+  @media (max-width: ${({ theme }) => theme.breakpoints.sm}) {
     grid-template-columns: 1fr;
   }
 `;
+
 
 const WorkshopHub = () => {
   const [filter, setFilter] = useState('all');
@@ -183,13 +221,40 @@ const WorkshopHub = () => {
     });
   };
 
+  // Conditionally render either the panels or the main content
+  if (showLivePanel && selectedWorkshop) {
+    return (
+      <LiveWorkshopPanel
+        workshop={selectedWorkshop}
+        onClose={() => {
+          setShowLivePanel(false);
+          setSelectedWorkshop(null);
+        }}
+      />
+    );
+  }
+  
+  if (showPreRecordedPanel && selectedWorkshop) {
+    return (
+      <PreRecordedPanel
+        workshop={selectedWorkshop}
+        onClose={() => {
+          setShowPreRecordedPanel(false);
+          setSelectedWorkshop(null);
+        }}
+      />
+    );
+  }
+
+  // Render main workshop hub content if no panels are shown
   return (
     <Container>
-      <Header>
-        <h1>Workshop Hub</h1>
-      </Header>      <FiltersContainer>
-        <FilterButton 
-          active={filter === 'all'} 
+      <PageHeader>
+        <PageTitle>Workshop Hub</PageTitle>
+      </PageHeader>
+      <FiltersContainer>
+        <FilterButton
+          active={filter === 'all'}
           onClick={() => setFilter('all')}
         >
           All Workshops
@@ -269,26 +334,6 @@ const WorkshopHub = () => {
           onJoin={(workshop) => {
             setShowModal(false);
             setShowLivePanel(true);
-          }}
-        />
-      )}
-
-      {showLivePanel && selectedWorkshop && (
-        <LiveWorkshopPanel
-          workshop={selectedWorkshop}
-          onClose={() => {
-            setShowLivePanel(false);
-            setSelectedWorkshop(null);
-          }}
-        />
-      )}
-
-      {showPreRecordedPanel && selectedWorkshop && (
-        <PreRecordedPanel
-          workshop={selectedWorkshop}
-          onClose={() => {
-            setShowPreRecordedPanel(false);
-            setSelectedWorkshop(null);
           }}
         />
       )}

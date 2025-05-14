@@ -1,8 +1,15 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import styled from 'styled-components';
 import VideoPlayer from './VideoPlayer';
 import LiveChat from './LiveChat';
 import Notes from './Notes';
+import { useUI } from '../../../../contexts/UIContext';
+import { 
+  Card as BaseCard, 
+  glassDeep,
+  // Removed unused import: OutlineButton
+  IconButton 
+} from '../../../../styles/components';
 
 const PanelOverlay = styled.div`
   position: fixed;
@@ -10,52 +17,85 @@ const PanelOverlay = styled.div`
   left: 0;
   right: 0;
   bottom: 0;
-  background-color: #FFFFFF;
-  z-index: 2000;
+  background-color: ${({ theme }) => theme.colors.primary};
+  z-index: ${({ theme }) => theme.zIndex.modal};
   display: flex;
   flex-direction: column;
 `;
 
 const Header = styled.div`
-  padding: 1rem;
-  border-bottom: 1px solid #E0E0E0;
+  padding: ${({ theme }) => theme.spacing.md};
+  border-bottom: 1px solid ${({ theme }) => theme.colors.primaryDark};
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: white;
+  background: ${({ theme }) => theme.colors.primary};
+  color: ${({ theme }) => theme.colors.textOnDark};
 `;
 
 const Title = styled.h2`
   margin: 0;
-  font-size: 1.25rem;
-  color: #263238;
+  font-size: ${({ theme }) => theme.typography.fontSize.lg};
+  color: ${({ theme }) => theme.colors.textOnDark};
   display: flex;
   align-items: center;
-  gap: 1rem;
+  gap: ${({ theme }) => theme.spacing.md};
 `;
 
-const CloseButton = styled.button`
-  background: none;
-  border: none;
+const StatusBadge = styled.span`
+  font-size: ${({ theme }) => theme.typography.fontSize.sm};
+  color: ${({ theme }) => theme.colors.success};
+  background: ${({ theme }) => theme.colors.successLight};
+  padding: ${({ theme }) => theme.spacing.xs} ${({ theme }) => theme.spacing.md};
+  border-radius: ${({ theme }) => theme.borderRadius.pill};
+  display: flex;
+  align-items: center;
+  gap: ${({ theme }) => theme.spacing.sm};
+`;
+
+const StatusIndicator = styled.span`
+  width: 8px;
+  height: 8px;
+  background: ${({ theme }) => theme.colors.success};
+  border-radius: 50%;
+  animation: pulse 2s infinite;
+
+  @keyframes pulse {
+    0% {
+      opacity: 0.5;
+      transform: scale(0.8);
+    }
+    50% {
+      opacity: 1;
+      transform: scale(1.2);
+    }
+    100% {
+      opacity: 0.5;
+      transform: scale(0.8);
+    }
+  }
+`;
+
+const CloseButton = styled(IconButton)`
   font-size: 1.5rem;
-  cursor: pointer;
-  color: #546E7A;
-  padding: 0.5rem;
+  color: ${({ theme }) => theme.colors.textOnDark};
+  margin-left: ${({ theme }) => theme.spacing.sm};
   
   &:hover {
-    color: #263238;
+    color: ${({ theme }) => theme.colors.textOnDark};
+    background: rgba(255, 255, 255, 0.1);
   }
 `;
 
 const Content = styled.div`
   display: grid;
   grid-template-columns: 2fr 1fr;
-  gap: 1rem;
-  padding: 1rem;
+  gap: ${({ theme }) => theme.spacing.md};
+  padding: ${({ theme }) => theme.spacing.md};
   height: calc(100vh - 64px);
   overflow: hidden;
   
-  @media (max-width: 1024px) {
+  @media (max-width: ${({ theme }) => theme.breakpoints.md}) {
     grid-template-columns: 1fr;
   }
 `;
@@ -63,7 +103,7 @@ const Content = styled.div`
 const MainSection = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: ${({ theme }) => theme.spacing.md};
   overflow: hidden;
   min-height: 0;
 `;
@@ -71,33 +111,66 @@ const MainSection = styled.div`
 const SideSection = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: ${({ theme }) => theme.spacing.md};
   overflow: hidden;
   min-height: 0;
 `;
 
 const TabContainer = styled.div`
   display: flex;
-  background: #F5F5F5;
-  border-radius: 8px;
-  padding: 0.25rem;
-  margin-bottom: 0.5rem;
+  background: ${({ theme }) => theme.colors.backgroundLight};
+  border-radius: ${({ theme }) => theme.borderRadius.md};
+  padding: ${({ theme }) => theme.spacing.xs};
+  margin-bottom: ${({ theme }) => theme.spacing.sm};
 `;
 
 const Tab = styled.button`
   flex: 1;
-  padding: 0.5rem;
+  padding: ${({ theme }) => theme.spacing.sm};
   border: none;
-  background: ${props => props.active ? 'white' : 'transparent'};
-  border-radius: 6px;
-  color: ${props => props.active ? '#263238' : '#546E7A'};
-  font-weight: 500;
+  background: ${props => props.active ? props.theme.colors.surface : 'transparent'};
+  border-radius: ${({ theme }) => theme.borderRadius.sm};
+  color: ${props => props.active ? props.theme.colors.textPrimary : props.theme.colors.textSecondary};
+  font-weight: ${({ theme }) => theme.typography.fontWeight.medium};
   cursor: pointer;
-  transition: all 0.2s;
+  transition: all ${({ theme }) => theme.transitions.fast};
   
   &:hover {
-    background: ${props => props.active ? 'white' : '#E0E0E0'};
+    background: ${props => props.active ? props.theme.colors.surface : props.theme.colors.surfaceHover};
   }
+`;
+
+const ParticipantsList = styled(BaseCard)`
+  padding: ${({ theme }) => theme.spacing.md};
+  color: ${({ theme }) => theme.colors.textSecondary};
+  font-size: ${({ theme }) => theme.typography.fontSize.sm};
+  height: 100%;
+  overflow: auto;
+  ${glassDeep}
+`;
+
+const ParticipantCount = styled.div`
+  font-weight: ${({ theme }) => theme.typography.fontWeight.medium};
+  margin-bottom: ${({ theme }) => theme.spacing.md};
+`;
+
+const ParticipantItem = styled.div`
+  padding: ${({ theme }) => theme.spacing.sm};
+  display: flex;
+  align-items: center;
+  gap: ${({ theme }) => theme.spacing.sm};
+  border-bottom: 1px solid ${({ theme }) => theme.colors.divider};
+  
+  &:last-child {
+    border-bottom: none;
+  }
+`;
+
+const ParticipantAvatar = styled.div`
+  width: 32px;
+  height: 32px;
+  background: ${({ theme }) => theme.colors.backgroundLight};
+  border-radius: 50%;
 `;
 
 const LiveWorkshopPanel = ({ workshop, onClose }) => {
@@ -105,6 +178,15 @@ const LiveWorkshopPanel = ({ workshop, onClose }) => {
   const [notes, setNotes] = useState(() => {
     return localStorage.getItem(`workshop-notes-${workshop.id}`) || '';
   });
+  const { setWorkshopModalOpen } = useUI();
+
+  useEffect(() => {
+    // Set modal open when component mounts
+    setWorkshopModalOpen(true);
+    
+    // Set modal closed when component unmounts
+    return () => setWorkshopModalOpen(false);
+  }, [setWorkshopModalOpen]);
 
   const handleSaveNotes = (newNotes) => {
     setNotes(newNotes);
@@ -116,28 +198,21 @@ const LiveWorkshopPanel = ({ workshop, onClose }) => {
       <Header>
         <Title>
           {workshop.title}
-          <span style={{
-            fontSize: '0.875rem',
-            color: '#4CAF50',
-            background: '#E8F5E9',
-            padding: '0.25rem 0.75rem',
-            borderRadius: '1rem',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '0.5rem'
-          }}>
-            <span style={{
-              width: '8px',
-              height: '8px',
-              background: '#4CAF50',
-              borderRadius: '50%',
-              animation: 'pulse 2s infinite'
-            }} />
+          <StatusBadge>
+            <StatusIndicator />
             Live Now
-          </span>
+          </StatusBadge>
         </Title>
-        <CloseButton onClick={onClose}>&times;</CloseButton>
       </Header>
+      
+      <div style={{ 
+        display: 'flex',
+        justifyContent: 'flex-start',
+        padding: '0 16px',
+        borderBottom: '1px solid rgba(255, 255, 255, 0.1)'
+      }}>
+        <CloseButton onClick={onClose}>&times;</CloseButton>
+      </div>
       
       <Content>
         <MainSection>
@@ -181,37 +256,17 @@ const LiveWorkshopPanel = ({ workshop, onClose }) => {
           {activeTab === 'chat' ? (
             <LiveChat onlineCount={workshop.currentAttendees} />
           ) : (
-            <div style={{
-              padding: '1rem',
-              color: '#546E7A',
-              fontSize: '0.875rem',
-              background: 'white',
-              border: '1px solid #E0E0E0',
-              borderRadius: '8px',
-              height: '100%',
-              overflow: 'auto'
-            }}>
-              <div style={{ fontWeight: '500', marginBottom: '1rem' }}>
+            <ParticipantsList>
+              <ParticipantCount>
                 {workshop.currentAttendees} participants in session
-              </div>
+              </ParticipantCount>
               {Array.from({ length: workshop.currentAttendees }).map((_, i) => (
-                <div key={i} style={{
-                  padding: '0.5rem',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '0.5rem',
-                  borderBottom: i < workshop.currentAttendees - 1 ? '1px solid #E0E0E0' : 'none'
-                }}>
-                  <div style={{
-                    width: '32px',
-                    height: '32px',
-                    background: '#E0E0E0',
-                    borderRadius: '50%'
-                  }} />
+                <ParticipantItem key={i}>
+                  <ParticipantAvatar />
                   <div>Participant {i + 1}</div>
-                </div>
+                </ParticipantItem>
               ))}
-            </div>
+            </ParticipantsList>
           )}
         </SideSection>
       </Content>

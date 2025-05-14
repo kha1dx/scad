@@ -1,5 +1,9 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import styled from 'styled-components';
+import { glassDeep } from '../../../../styles/components/common/glassmorphism';
+import { Button, OutlineButton } from '../../../../styles/components/common/buttons';
+import { useUI } from '../../../../contexts/UIContext';
+import theme from '../../../../styles/theme';
 
 const ModalOverlay = styled.div`
   position: fixed;
@@ -7,120 +11,132 @@ const ModalOverlay = styled.div`
   left: 0;
   right: 0;
   bottom: 0;
-  background-color: rgba(0, 0, 0, 0.6);
+  background-color: rgba(0, 0, 0, 0.7);
   display: flex;
   justify-content: center;
   align-items: center;
-  z-index: 2000;
-  padding: 20px;
-  backdrop-filter: blur(3px);
+  z-index: ${({ theme: propTheme }) => (propTheme || theme).zIndex.modal};
+  padding: ${({ theme: propTheme }) => (propTheme || theme).spacing.md};
+  backdrop-filter: blur(8px);
 `;
 
 const ModalContent = styled.div`
-  background-color: #FFFFFF;
-  border-radius: 12px;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
-  padding: 28px;
+  ${glassDeep}
+  border-radius: ${({ theme: propTheme }) => (propTheme || theme).borderRadius.lg};
+  box-shadow: ${({ theme: propTheme }) => (propTheme || theme).shadows.xl};
+  padding: ${({ theme: propTheme }) => (propTheme || theme).spacing.xl};
   width: 90%;
-  max-width: 600px;
+  max-width: 700px;
   max-height: 90vh;
   overflow-y: auto;
   position: relative;
+  color: ${({ theme: propTheme }) => (propTheme || theme).colors.textOnDark};
 `;
 
 const CloseButton = styled.button`
-  position: absolute;
-  top: 1rem;
-  right: 1rem;
-  background: none;
+  position: relative;
+  background: rgba(255, 255, 255, 0.1);
   border: none;
-  font-size: 1.5rem;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: ${({ theme: propTheme }) => (propTheme || theme).typography.fontSize.lg};
   cursor: pointer;
-  color: #546E7A;
+  color: rgba(255, 255, 255, 0.8);
   z-index: 1;
+  transition: all ${({ theme: propTheme }) => (propTheme || theme).transitions.fast};
+  margin: ${({ theme: propTheme }) => (propTheme || theme).spacing.sm} 0;
   
   &:hover {
-    color: #263238;
+    background: rgba(255, 255, 255, 0.2);
+    color: white;
+    transform: scale(1.1);
   }
 `;
 
 const WorkshopTitle = styled.h2`
-  margin: 0 0 1rem;
-  color: #263238;
-  font-size: 1.75rem;
+  margin: 0 0 ${({ theme: propTheme }) => (propTheme || theme).spacing.md};
+  color: ${({ theme: propTheme }) => (propTheme || theme).colors.textOnDark};
+  font-size: ${({ theme: propTheme }) => (propTheme || theme).typography.fontSize.xl};
+  font-weight: ${({ theme: propTheme }) => (propTheme || theme).typography.fontWeight.semibold};
 `;
 
 const WorkshopStatus = styled.div`
   display: inline-block;
-  padding: 0.25rem 0.75rem;
-  background: ${({ status }) => {
-  switch (status) {
+  padding: ${({ theme: propTheme }) => (propTheme || theme).spacing.xs} ${({ theme: propTheme }) => (propTheme || theme).spacing.md};
+  background: ${({ status, theme: propTheme }) => {
+    const currTheme = propTheme || theme;
+    switch (status) {
       case 'completed':
-        return '#4CAF50';
+        return currTheme.colors.gradientSuccess;
       case 'in-progress':
-        return '#2196F3';  // Changed from #FF5722 to a more appropriate blue
+        return currTheme.colors.gradientPrimary;
       case 'recorded':
-        return '#2196F3';
+        return currTheme.colors.gradientPrimary;
       case 'registered':
-        return '#FFC107';
+        return currTheme.colors.gradientWarning;
       default:
-        return '#9E9E9E';
+        return 'rgba(158, 158, 158, 0.7)';
     }
   }};
-  color: #FFFFFF;
-  border-radius: 1rem;
-  font-size: 0.875rem;
+  color: ${({ theme: propTheme }) => (propTheme || theme).colors.textOnPrimary};
+  border-radius: ${({ theme: propTheme }) => (propTheme || theme).borderRadius.pill};
+  font-size: ${({ theme: propTheme }) => (propTheme || theme).typography.fontSize.sm};
+  font-weight: ${({ theme: propTheme }) => (propTheme || theme).typography.fontWeight.medium};
+  box-shadow: ${({ theme: propTheme }) => (propTheme || theme).shadows.sm};
 `;
 
 const WorkshopInfo = styled.div`
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 1.5rem;
-  margin-bottom: 2rem;
+  gap: ${({ theme: propTheme }) => (propTheme || theme).spacing.xl};
+  margin-bottom: ${({ theme: propTheme }) => (propTheme || theme).spacing.xl};
 `;
 
 const InfoItem = styled.div`
   h4 {
-    margin: 0 0 0.25rem;
-    color: #546E7A;
-    font-size: 0.875rem;
+    margin: 0 0 ${({ theme: propTheme }) => (propTheme || theme).spacing.xs};
+    color: ${({ theme: propTheme }) => (propTheme || theme).colors.textSecondary};
+    font-size: ${({ theme: propTheme }) => (propTheme || theme).typography.fontSize.sm};
+    font-weight: ${({ theme: propTheme }) => (propTheme || theme).typography.fontWeight.medium};
   }
   
   p {
     margin: 0;
-    color: #263238;
-    font-weight: 500;
+    color: ${({ theme: propTheme }) => (propTheme || theme).colors.textOnDark};
+    font-weight: ${({ theme: propTheme }) => (propTheme || theme).typography.fontWeight.medium};
   }
 `;
 
 const Description = styled.div`
-  margin-bottom: 2rem;
+  margin-bottom: ${({ theme: propTheme }) => (propTheme || theme).spacing.xl};
   h3 {
-    color: #263238;
-    margin-bottom: 0.5rem;
+    color: ${({ theme: propTheme }) => (propTheme || theme).colors.textOnDark};
+    font-size: ${({ theme: propTheme }) => (propTheme || theme).typography.fontSize.lg};
+    margin-bottom: ${({ theme: propTheme }) => (propTheme || theme).spacing.sm};
+    font-weight: ${({ theme: propTheme }) => (propTheme || theme).typography.fontWeight.semibold};
   }
   p {
-    color: #37474F;
-    line-height: 1.6;
+    color: rgba(255, 255, 255, 0.8);
+    line-height: ${({ theme: propTheme }) => (propTheme || theme).typography.lineHeight.normal};
   }
 `;
 
 const ButtonGroup = styled.div`
   display: flex;
-  gap: 0.5rem;
-  margin-top: 1rem;
+  gap: ${({ theme: propTheme }) => (propTheme || theme).spacing.sm};
+  margin-top: ${({ theme: propTheme }) => (propTheme || theme).spacing.md};
 `;
 
-const Button = styled.button`
-  padding: 0.5rem 1rem;
-  border: none;
-  border-radius: 8px;
-  cursor: pointer;
-  background: ${({ primary }) => (primary ? '#2196F3' : '#E0E0E0')};
-  color: ${({ primary }) => (primary ? '#FFFFFF' : '#263238')};
-  &:hover {
-    background: ${({ primary }) => (primary ? '#1976D2' : '#BDBDBD')};
-  }
+const ActionButton = styled(Button)`
+  flex: 1;
+`;
+
+const SecondaryActionButton = styled(OutlineButton)`
+  flex: 1;
 `;
 
 const WorkshopModal = ({ 
@@ -133,6 +149,15 @@ const WorkshopModal = ({
   completedData 
 }) => {
   const [isRegistering, setIsRegistering] = useState(false);
+  const { setWorkshopModalOpen } = useUI();
+  
+  useEffect(() => {
+    // Set modal open when component mounts
+    setWorkshopModalOpen(true);
+    
+    // Set modal closed when component unmounts
+    return () => setWorkshopModalOpen(false);
+  }, [setWorkshopModalOpen]);
 
   const handleRegister = async () => {
     setIsRegistering(true);
@@ -176,8 +201,6 @@ const WorkshopModal = ({
   return (
     <ModalOverlay onClick={onClose}>
       <ModalContent onClick={e => e.stopPropagation()}>
-        <CloseButton onClick={onClose}>&times;</CloseButton>
-        
         <WorkshopTitle>{workshop.title}</WorkshopTitle>
         <div style={{ display: 'flex', gap: '8px', marginBottom: '16px' }}>
           <WorkshopStatus status={status}>
@@ -190,6 +213,7 @@ const WorkshopModal = ({
             </WorkshopStatus>
           )}
         </div>
+        <CloseButton onClick={onClose}>&times;</CloseButton>
 
         <WorkshopInfo>
           <InfoItem>
@@ -239,36 +263,35 @@ const WorkshopModal = ({
 
         <ButtonGroup>
           {status === 'upcoming' && !isRegistered && (
-            <Button
-              primary
+            <ActionButton
               onClick={handleRegister}
               disabled={isRegistering || workshop.currentAttendees >= workshop.maxAttendees}
             >
               {isRegistering ? 'Registering...' : 
                workshop.currentAttendees >= workshop.maxAttendees ? 'Workshop Full' : 
                'Register Now'}
-            </Button>
+            </ActionButton>
           )}
           
           {status === 'upcoming' && isRegistered && (
-            <Button onClick={handleUnregister}>
+            <SecondaryActionButton onClick={handleUnregister}>
               Unregister
-            </Button>
+            </SecondaryActionButton>
           )}
           
           {status === 'live' && isRegistered && (
-            <Button primary onClick={handleJoinSession}>
+            <ActionButton onClick={handleJoinSession}>
               Join Live Session
-            </Button>
+            </ActionButton>
           )}
           
           {status === 'recorded' && workshop.videoUrl && (
-            <Button primary onClick={() => onJoin(workshop)}>
+            <ActionButton onClick={() => onJoin(workshop)}>
               Watch Recording
-            </Button>
+            </ActionButton>
           )}
           
-          <Button onClick={onClose}>Close</Button>
+          <SecondaryActionButton onClick={onClose}>Close</SecondaryActionButton>
         </ButtonGroup>
       </ModalContent>
     </ModalOverlay>

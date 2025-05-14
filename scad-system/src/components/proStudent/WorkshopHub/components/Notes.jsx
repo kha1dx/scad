@@ -1,15 +1,18 @@
 import React, { useState, useEffect } from 'react';
 import styled from 'styled-components';
+import { 
+  Card, 
+  glassDeep,
+  Textarea
+} from '../../../../styles/components';
 
-const NotesContainer = styled.div`
-  background: white;
-  border: 1px solid #E0E0E0;
-  border-radius: 8px;
-  padding: 1rem;
+const NotesContainer = styled(Card)`
+  padding: ${({ theme }) => theme.spacing.md};
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: ${({ theme }) => theme.spacing.md};
   height: 100%;
+  ${glassDeep}
 `;
 
 const Header = styled.div`
@@ -20,32 +23,31 @@ const Header = styled.div`
 
 const Title = styled.h3`
   margin: 0;
-  font-size: 1rem;
-  color: #263238;
+  font-size: ${({ theme }) => theme.typography.fontSize.md};
+  color: ${({ theme }) => theme.colors.textPrimary};
 `;
 
 const SaveIndicator = styled.div`
-  font-size: 0.875rem;
-  color: #757575;
+  font-size: ${({ theme }) => theme.typography.fontSize.sm};
+  color: ${({ theme }) => theme.colors.textSecondary};
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: ${({ theme }) => theme.spacing.sm};
 `;
 
-const TextArea = styled.textarea`
+const TextArea = styled(Textarea)`
   flex: 1;
-  border: none;
   resize: none;
-  font-family: inherit;
-  line-height: 1.5;
-  color: #37474F;
+  line-height: ${({ theme }) => theme.typography.lineHeight.normal};
+  color: ${({ theme }) => theme.colors.textPrimary};
+  background: transparent;
   
   &:focus {
     outline: none;
   }
 `;
 
-const Notes = ({ workshopId, onSave, initialValue = '' }) => {
+const Notes = ({ workshopId, onSave, initialValue = '', ...props }) => {
   const [notes, setNotes] = useState(initialValue);
   const [isSaving, setIsSaving] = useState(false);
   const [lastSaved, setLastSaved] = useState(null);
@@ -80,7 +82,7 @@ const Notes = ({ workshopId, onSave, initialValue = '' }) => {
   };
 
   return (
-    <NotesContainer>
+    <NotesContainer {...props}>
       <Header>
         <Title>Workshop Notes</Title>
         <SaveIndicator>

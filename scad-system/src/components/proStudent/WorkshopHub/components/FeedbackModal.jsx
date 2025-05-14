@@ -1,63 +1,50 @@
 import React, { useState } from 'react';
 import styled from 'styled-components';
 import { FiX, FiStar } from 'react-icons/fi';
+import { 
+  ModalContent, 
+  ModalBackdrop,
+  PrimaryButton,
+  Textarea,
+  IconButton
+} from '../../../../styles/components';
 
-const StyledModal = styled.div`
-  position: fixed;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  background: white;
-  padding: 2rem;
-  border-radius: 12px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+const StyledModal = styled(ModalContent)`
   max-width: 500px;
   width: 90%;
-  z-index: 1000;
+  padding: ${({ theme }) => theme.spacing.xl};
 `;
 
-const Backdrop = styled.div`
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(0, 0, 0, 0.5);
-  z-index: 999;
-`;
-
-const CloseButton = styled.button`
+const CloseButton = styled(IconButton)`
   position: absolute;
-  top: 1rem;
-  right: 1rem;
-  background: none;
-  border: none;
-  cursor: pointer;
-  color: ${({ theme }) => theme.textSecondary};
+  top: ${({ theme }) => theme.spacing.md};
+  right: ${({ theme }) => theme.spacing.md};
+  color: ${({ theme }) => theme.colors.textSecondary};
   
   &:hover {
-    color: ${({ theme }) => theme.textPrimary};
+    color: ${({ theme }) => theme.colors.textPrimary};
   }
 `;
 
 const Title = styled.h2`
-  margin-bottom: 1.5rem;
-  color: ${({ theme }) => theme.textPrimary};
+  margin-bottom: ${({ theme }) => theme.spacing.lg};
+  color: ${({ theme }) => theme.colors.textPrimary};
+  font-size: ${({ theme }) => theme.typography.fontSize.xl};
 `;
 
 const StarRating = styled.div`
   display: flex;
-  gap: 0.5rem;
-  margin-bottom: 1.5rem;
+  gap: ${({ theme }) => theme.spacing.sm};
+  margin-bottom: ${({ theme }) => theme.spacing.lg};
 `;
 
 const StarButton = styled.button`
   background: none;
   border: none;
   cursor: pointer;
-  padding: 4px;
-  color: ${({ theme, active }) => active ? theme.warning : theme.textSecondary};
-  transition: transform 0.2s;
+  padding: ${({ theme }) => theme.spacing.xs};
+  color: ${({ theme, active }) => active ? theme.colors.warning : theme.colors.textSecondary};
+  transition: transform ${({ theme }) => theme.transitions.fast};
   
   &:hover {
     transform: scale(1.2);
@@ -69,38 +56,18 @@ const StarButton = styled.button`
   }
 `;
 
-const Textarea = styled.textarea`
+const FeedbackTextArea = styled(Textarea)`
   width: 100%;
   min-height: 120px;
-  padding: 1rem;
-  border: 1px solid ${({ theme }) => theme.borderColor};
-  border-radius: 8px;
-  margin-bottom: 1rem;
-  font-family: inherit;
+  margin-bottom: ${({ theme }) => theme.spacing.md};
   resize: vertical;
-  
-  &:focus {
-    outline: none;
-    border-color: ${({ theme }) => theme.primary};
-  }
 `;
 
-const SubmitButton = styled.button`
+const SubmitButton = styled(PrimaryButton)`
   width: 100%;
-  padding: 12px;
-  background: ${({ theme }) => theme.primary};
-  color: white;
-  border: none;
-  border-radius: 6px;
-  cursor: pointer;
-  font-weight: 500;
-  
-  &:hover {
-    opacity: 0.9;
-  }
   
   &:disabled {
-    background: ${({ theme }) => theme.textSecondary};
+    background: ${({ theme }) => theme.colors.textDisabled};
     cursor: not-allowed;
   }
 `;
@@ -116,7 +83,7 @@ const FeedbackModal = ({ workshop, onClose, onSubmit }) => {
 
   return (
     <>
-      <Backdrop onClick={onClose} />
+      <ModalBackdrop onClick={onClose} />
       <StyledModal>
         <CloseButton onClick={onClose}><FiX size={24} /></CloseButton>
         
@@ -134,7 +101,7 @@ const FeedbackModal = ({ workshop, onClose, onSubmit }) => {
           ))}
         </StarRating>
         
-        <Textarea
+        <FeedbackTextArea
           placeholder="Share your experience with this workshop..."
           value={feedback}
           onChange={(e) => setFeedback(e.target.value)}

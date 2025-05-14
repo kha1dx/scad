@@ -76,6 +76,17 @@ export const applicationStatus = [
     status: 'Rejected',
     appliedDate: '2025-03-25',
     companyLogo: 'https://images.unsplash.com/photo-1561070791-2526d30994b5?ixlib=rb-1.2.1&auto=format&fit=crop&w=300&q=80'
+  },
+  {
+    id: 'APP-2025-004',
+    company: 'TechInnovate',
+    position: 'Data Science Intern',
+    status: 'Accepted',
+    appliedDate: '2025-04-02',
+    interviewDate: '2025-04-15',
+    acceptedDate: '2025-04-25',
+    startDate: '2025-06-01',
+    companyLogo: 'https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d?ixlib=rb-1.2.1&auto=format&fit=crop&w=300&q=80'
   }
 ];
 

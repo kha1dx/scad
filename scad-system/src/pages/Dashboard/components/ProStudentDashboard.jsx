@@ -112,9 +112,9 @@ const DashboardHeader = styled.header`
 
 const NavContainer = styled.nav`
   display: flex;
+  flex-direction: column;
   gap: 1.25rem;
   margin-bottom: 2.5rem;
-  flex-wrap: wrap;
   background: rgba(15, 23, 42, 0.65);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
@@ -225,9 +225,8 @@ const NavContainer = styled.nav`
   }
   
   @media (max-width: 768px) {
-    flex-direction: column;
     padding: 1rem;
-    gap: 0.85rem;
+    gap: 1rem;
   }
 `;
 
@@ -258,7 +257,7 @@ const NavLogo = styled.div`
 
 const NavButton = styled(Button)`
   flex: 1;
-  min-width: 150px;
+  min-width: 120px;
   background: ${props => props.active ? 'rgba(79, 70, 229, 0.75)' : 'rgba(15, 23, 42, 0.4)'};
   color: ${props => props.active ? 'white' : 'rgba(255, 255, 255, 0.8)'};
   border: ${props => props.active ? '1px solid rgba(99, 102, 241, 0.5)' : '1px solid rgba(148, 163, 184, 0.2)'};
@@ -343,6 +342,18 @@ const NavButton = styled(Button)`
     ${props => props.active && `
       filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.7));
     `}
+  }
+`;
+
+const NavRow = styled.div`
+  display: flex;
+  gap: 1.25rem;
+  width: 100%;
+  justify-content: space-between;
+  
+  @media (max-width: 768px) {
+    flex-direction: column;
+    gap: 0.75rem;
   }
 `;
 
@@ -598,8 +609,6 @@ const ProStudentDashboard = () => {
         return <WorkshopHub />;
       case 'internships':
         return <Internships />;
-      case 'companies':
-        return <SuggestedCompanies />;
       case 'applications':
         return <ApplicationsList />;
       case 'reports':
@@ -633,59 +642,59 @@ const ProStudentDashboard = () => {
         <div className="neon-spot-2"></div>
         <div className="neon-spot-3"></div>
         
-        <NavButton 
-          active={activeView === 'dashboard'} 
-          onClick={() => setActiveView('dashboard')}
-        >
-          <FaHome /> Dashboard
-        </NavButton>
-        <NavButton 
-          active={activeView === 'profile'} 
-          onClick={() => setActiveView('profile')}
-        >
-          <FaUserGraduate /> Profile
-        </NavButton>
-        <NavButton 
-          active={activeView === 'majors'} 
-          onClick={() => setActiveView('majors')}
-        >
-          <FaGraduationCap /> Majors
-        </NavButton>
-        <NavButton 
-          active={activeView === 'assessments'} 
-          onClick={() => setActiveView('assessments')}
-        >
-          <FaChartBar /> Assessments
-        </NavButton>
-        <NavButton 
-          active={activeView === 'workshops'} 
-          onClick={() => setActiveView('workshops')}
-        >
-          <FaChalkboardTeacher /> Workshops
-        </NavButton>
-        <NavButton 
-          active={activeView === 'companies'} 
-          onClick={() => setActiveView('companies')}
-        >
-          <FaBuilding /> Companies
-        </NavButton>
-        <NavButton 
-          active={activeView === 'applications'} 
-          onClick={() => setActiveView('applications')}
-        >
-          <FaClipboardList /> Applications
-        </NavButton>
-        <NavButton 
-          active={activeView === 'reports'} 
-          onClick={() => setActiveView('reports')}
-        >
-          <FaFileAlt /> Reports & Evaluations
-        </NavButton>        <NavButton 
-          active={activeView === 'video'} 
-          onClick={() => setActiveView('video')}
-        >
-          <FaVideo /> Appointments
-        </NavButton>
+        <NavRow>
+          <NavButton 
+            active={activeView === 'dashboard'} 
+            onClick={() => setActiveView('dashboard')}
+          >
+            <FaHome /> Dashboard
+          </NavButton>
+          <NavButton 
+            active={activeView === 'profile'} 
+            onClick={() => setActiveView('profile')}
+          >
+            <FaUserGraduate /> Profile
+          </NavButton>
+          <NavButton 
+            active={activeView === 'majors'} 
+            onClick={() => setActiveView('majors')}
+          >
+            <FaGraduationCap /> Majors
+          </NavButton>
+          <NavButton 
+            active={activeView === 'assessments'} 
+            onClick={() => setActiveView('assessments')}
+          >
+            <FaChartBar /> Assessments
+          </NavButton>
+        </NavRow>
+        
+        <NavRow>
+          <NavButton 
+            active={activeView === 'workshops'} 
+            onClick={() => setActiveView('workshops')}
+          >
+            <FaChalkboardTeacher /> Workshops
+          </NavButton>
+          <NavButton 
+            active={activeView === 'applications'} 
+            onClick={() => setActiveView('applications')}
+          >
+            <FaClipboardList /> Applications
+          </NavButton>
+          <NavButton 
+            active={activeView === 'reports'} 
+            onClick={() => setActiveView('reports')}
+          >
+            <FaFileAlt /> Reports & Evaluations
+          </NavButton>
+          <NavButton 
+            active={activeView === 'video'} 
+            onClick={() => setActiveView('video')}
+          >
+            <FaVideo /> Appointments
+          </NavButton>
+        </NavRow>
       </NavContainer>
       
       {notification && (

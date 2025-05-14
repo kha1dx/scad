@@ -62,6 +62,7 @@ import WorkshopHub from '../../../pages/WorkshopHub/WorkshopHub';
 import Internships from '../../../pages/Internships/Internships';
 import ReportManagement from '../../../components/student/ReportManagement/ReportManagement';
 import ApplicationsList from '../../../components/student/ApplicationsList/ApplicationsList';
+import VideoCallSystemDemo from '../../../components/proStudent/VideoCallSystem/VideoCallSystemDemo';
 
 // Import mock data
 import companiesData from '../../../data/mock/companies';
@@ -499,20 +500,18 @@ const ProStudentDashboard = () => {
                 </DashboardCard>
               </GridColumn>
 
-              <GridColumn>
-                <DashboardCard>
-                  <h3>Video Call</h3>
+              <GridColumn>                <DashboardCard>
+                  <h3>Appointments</h3>
                   <VideoContainer>
                     {isVideoActive ? (
                       <div style={{ width: '100%', height: '300px', background: 'rgba(0,0,0,0.2)' }}>
                         {/* Video stream would go here */}
                       </div>
                     ) : (
-                      <VideoStatus>No active video call</VideoStatus>
-                    )}
-                    <VideoControls>
+                      <VideoStatus>No active appointments</VideoStatus>
+                    )}                    <VideoControls>
                       <VideoButton onClick={handleVideoCall}>
-                        {isVideoActive ? 'End Call' : 'Start Call'}
+                        {isVideoActive ? 'End Appointment' : 'Start Appointment'}
                       </VideoButton>
                     </VideoControls>
                   </VideoContainer>
@@ -604,23 +603,10 @@ const ProStudentDashboard = () => {
       case 'applications':
         return <ApplicationsList />;
       case 'reports':
-        return <ReportManagement />;
-      case 'video':
+        return <ReportManagement />;      case 'video':
         return (
           <VideoContainer>
-            <h3>Video Call</h3>
-            {isVideoActive ? (
-              <div style={{ width: '100%', height: '500px', background: 'rgba(0,0,0,0.2)' }}>
-                {/* Video stream would go here */}
-              </div>
-            ) : (
-              <VideoStatus>No active video call</VideoStatus>
-            )}
-            <VideoControls>
-              <VideoButton onClick={handleVideoCall}>
-                {isVideoActive ? 'End Call' : 'Start Call'}
-              </VideoButton>
-            </VideoControls>
+            <VideoCallSystemDemo />
           </VideoContainer>
         );
       default:
@@ -694,12 +680,11 @@ const ProStudentDashboard = () => {
           onClick={() => setActiveView('reports')}
         >
           <FaFileAlt /> Reports & Evaluations
-        </NavButton>
-        <NavButton 
+        </NavButton>        <NavButton 
           active={activeView === 'video'} 
           onClick={() => setActiveView('video')}
         >
-          <FaVideo /> Video Calls
+          <FaVideo /> Appointments
         </NavButton>
       </NavContainer>
       

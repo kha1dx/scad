@@ -116,6 +116,10 @@ const InternshipListing = () => {
   };
 
   const isStudent = user && (user.role === 'student' || user.role === 'proStudent');
+  const isCompany = user && user.role === 'company';
+  const isScadOffice = user && user.role === 'scadOffice';
+  const isFaculty = user && user.role === 'faculty';
+  const canApply = isStudent && !isCompany && !isScadOffice && !isFaculty;
 
   return (
     <InternshipContainer>
@@ -305,23 +309,13 @@ const InternshipListing = () => {
             </ContentSection>
             
             <FilterActions>
-              {isStudent ? (
+              {canApply && (
                 <ApplyButton 
-                type="button" 
-                onClick={(e) => {
-                  e.stopPropagation(); // Stop event propagation
-                  handleApplyNow(e);
-                }}
-              >
-                Apply Now
-              </ApplyButton>
-              ) : (
-                <ApplyButton 
+                  type="button" 
                   onClick={(e) => {
                     e.stopPropagation(); // Stop event propagation
                     handleApplyNow(e);
                   }}
-                  type="button"
                 >
                   Apply Now
                 </ApplyButton>

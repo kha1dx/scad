@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useContext } from 'react';
 import { FaMapMarkerAlt } from 'react-icons/fa';
+import { AuthContext } from '../../../../App';
 import {
   InternshipCard as Card,
   CardHeader,
@@ -22,8 +23,13 @@ const InternshipCard = ({
   calculateDaysRemaining, 
   openApplicationModal 
 }) => {
+  const { user } = useContext(AuthContext);
   const isExpired = new Date(internship.deadline) < new Date();
   const isLastDay = calculateDaysRemaining(internship.deadline) === 'Last day to apply!';
+  const isCompany = user && user.role === 'company';
+  const isScadOffice = user && user.role === 'scadOffice';
+  const isFaculty = user && user.role === 'faculty';
+  const canApply = !isCompany && !isScadOffice && !isFaculty;
   
   return (
     <Card>
@@ -62,12 +68,14 @@ const InternshipCard = ({
             </p>
           </DeadlineInfo>
           <div style={{ textAlign: 'right' }}>
-            <ApplyButton 
-              onClick={() => openApplicationModal(internship)}
-              disabled={isExpired}
-            >
-              {isExpired ? 'Expired' : 'Apply Now'}
-            </ApplyButton>
+            {canApply && (
+              <ApplyButton 
+                onClick={() => openApplicationModal(internship)}
+                disabled={isExpired}
+              >
+                {isExpired ? 'Expired' : 'Apply Now'}
+              </ApplyButton>
+            )}
           </div>
         </div>
       </CardHeader>

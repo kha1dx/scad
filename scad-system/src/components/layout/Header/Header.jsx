@@ -265,7 +265,11 @@ const Header = () => {
                 {/* Faculty specific links */}
                 {user.role === 'faculty' && (
                   <NavItem>
-                  
+                       <NavItem>
+                  <NavLink to="/internships" active={isActive('/internships')}>
+                    Internships
+                  </NavLink>
+                </NavItem>
                   </NavItem>
                 )}
 

@@ -2,6 +2,8 @@ import React, { useState, useEffect, useRef, useCallback } from "react";
 import styled from "styled-components";
 import { useNotifications } from "../../../contexts/NotificationContext";
 import OnlineStatusIndicator from "./OnlineStatusIndicator";
+import GrayPopupNotification from "../../common/NotificationSystem/GrayPopupNotification";
+import { handleEndCallProStudent } from "./handleEndCall";
 import {
   FaVideo,
   FaVideoSlash,
@@ -282,20 +284,7 @@ const VideoCallInterface = ({ participant, onEndCall }) => {
   }, []);
 
   const handleEndCall = useCallback(() => {
-    // Stop all media tracks when ending the call
-    if (streamRef.current) {
-      const tracks = streamRef.current.getTracks();
-      tracks.forEach(track => track.stop());
-      streamRef.current = null;
-    }
-    
-    if (onEndCall) onEndCall();
-    addNotification({
-      title: 'Call Ended',
-      message: `Call with ${participant?.name || 'User'} has ended`,
-      type: 'info',
-      forRole: 'proStudent'
-    });
+    handleEndCallProStudent(streamRef, onEndCall, participant, addNotification);
   }, [onEndCall, participant, addNotification]);
 
   const handleParticipantLeft = useCallback(() => {

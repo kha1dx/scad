@@ -10,6 +10,7 @@ import {
 } from "./index";
 import GreenPopupNotification from "../../common/NotificationSystem/GreenPopupNotification";
 import RedPopupNotification from "../../common/NotificationSystem/RedPopupNotification";
+import GrayPopupNotification from "../../common/NotificationSystem/GrayPopupNotification";
 
 // Styled components for the demo container
 const DemoContainer = styled.div`
@@ -489,11 +490,18 @@ const VideoCallSystemDemo = () => {
       type: "info",
     });
   };
-
   // Function to handle ending a call
   const endCall = () => {
     setActiveCall(false);
     setCurrentParticipant(null);
+    
+    // Show gray notification when user manually ends call
+    addNotification({
+      component: GrayPopupNotification,
+      props: {
+        message: "You ended the call"
+      }
+    });
   };
   // Function to handle accepting an incoming call
   const acceptCall = (caller) => {
@@ -529,6 +537,34 @@ const VideoCallSystemDemo = () => {
       setIsExitingCall(false);
     }, 300);
   };
+
+  // Add this useEffect to automatically end calls after 25 seconds
+  useEffect(() => {
+    // Set up timer to automatically end calls after 25 seconds
+    let callEndTimer;
+    if (activeCall && currentParticipant) {
+      callEndTimer = setTimeout(() => {
+        // End the call
+        setActiveCall(false);
+        
+        // Show gray notification that the participant ended the call
+        addNotification({
+          component: GrayPopupNotification,
+          props: {
+            message: `${currentParticipant.name} ended the call`
+          }
+        });
+        
+        // Reset participant
+        setCurrentParticipant(null);
+      }, 25000);
+    }
+    
+    // Cleanup timer when component unmounts or call ends
+    return () => {
+      if (callEndTimer) clearTimeout(callEndTimer);
+    };
+  }, [activeCall, currentParticipant, addNotification]);
 
   return (
     <div>

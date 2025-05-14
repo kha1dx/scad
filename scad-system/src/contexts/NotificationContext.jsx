@@ -8,6 +8,12 @@ export const useNotifications = () => useContext(NotificationContext);
 export const NotificationProvider = ({ children }) => {
   const { user } = useAuth();
   const [notifications, setNotifications] = useState([]);
+  const [popupNotification, setPopupNotification] = useState(null);
+
+  // Clear popup notification
+  const clearPopupNotification = () => {
+    setPopupNotification(null);
+  };
 
   // Load notifications when user logs in or changes
   useEffect(() => {
@@ -161,9 +167,20 @@ export const NotificationProvider = ({ children }) => {
     
     setNotifications(demoNotifications);
   };
-
   // Add a new notification with role checking
   const addNotification = (notification, sendEmail = false) => {
+    // Check if it's a component-based notification
+    if (notification.component) {
+      // Show component notification directly
+      const NotificationComponent = notification.component;
+      setPopupNotification({
+        id: Date.now(),
+        component: NotificationComponent,
+        props: notification.props || {}
+      });
+      return null;
+    }
+    
     // Validate if the notification is meant for the current user's role
     if (user && notification.forRole && notification.forRole !== user.role) {
       console.warn(`Notification not added: Target role ${notification.forRole} doesn't match current user role ${user.role}`);
@@ -374,9 +391,10 @@ export const NotificationProvider = ({ children }) => {
   const getUnreadCount = () => {
     return notifications.filter(notif => !notif.read).length;
   };
-  
-  const value = {
+    const value = {
     notifications,
+    popupNotification,
+    clearPopupNotification,
     addNotification,
     markAsRead,
     markAllAsRead,
@@ -398,10 +416,15 @@ export const NotificationProvider = ({ children }) => {
     notifyWorkshopMessage,
     notifyStudentAppointmentAccepted
   };
-
   return (
     <NotificationContext.Provider value={value}>
       {children}
+      {popupNotification && (
+        <popupNotification.component
+          {...popupNotification.props}
+          onClose={clearPopupNotification}
+        />
+      )}
     </NotificationContext.Provider>
   );
 };

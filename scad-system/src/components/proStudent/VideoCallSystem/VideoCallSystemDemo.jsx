@@ -312,11 +312,10 @@ const VideoCallSystemDemo = () => {
   const [acceptedIncomingRequest, setAcceptedIncomingRequest] = useState(null); // Stores the accepted incoming request
   const [incomingRequestCount, setIncomingRequestCount] = useState(0); // Track number of incoming requests
   const [comingFromDashboard, setComingFromDashboard] = useState(true); // Track if component just mounted from dashboard
-  // State for popup notifications
+    // Popup notification states
   const [showRequestAcceptedPopup, setShowRequestAcceptedPopup] = useState(false);
   const [showIncomingAcceptedPopup, setShowIncomingAcceptedPopup] = useState(false);
   const [showRequestRejectedPopup, setShowRequestRejectedPopup] = useState(false);
-  const [showCallEndedPopup, setShowCallEndedPopup] = useState(false);
   const [popupMessage, setPopupMessage] = useState("");
 
   // Mock users data - Career counselors and SCAD office staff
@@ -597,7 +596,8 @@ const VideoCallSystemDemo = () => {
       forRole: "proStudent"
     });
   }; 
-    // Function to handle starting a call
+  
+  // Function to handle starting a call
   const startCall = (user) => {
     setCurrentParticipant(user);
     setActiveCall(true);
@@ -615,37 +615,27 @@ const VideoCallSystemDemo = () => {
       type: "info",
       forRole: "proStudent"
     });
-    // Timer is now managed in useEffect
   };
   // Function to handle ending a call
   const endCall = () => {
-    // Show popup notification that user ended call
-    if (currentParticipant) {
-      setPopupMessage("You ended the call");
-      // Use gray popup notification
-      setShowRequestRejectedPopup(false);
-      setShowRequestAcceptedPopup(false);
-      setShowIncomingAcceptedPopup(false); 
-      setShowCallEndedPopup(true);
-      
-      addNotification({
-        title: "Call Ended",
-        message: "You ended the call",
-        type: "info",
-        forRole: "proStudent"
-      });
-    }
-    
     setActiveCall(false);
     setCurrentParticipant(null);
+    
+    // Show gray notification when user manually ends call
+    addNotification({
+      component: GrayPopupNotification,
+      props: {
+        message: "You ended the call"
+      }
+    });
   };
+  
   // Function to handle accepting an incoming call
   const acceptCall = (caller) => {
     setCurrentParticipant(caller);
     setActiveCall(true);
     setIncomingCall(null);
     setIsExitingCall(false);
-    // Timer is now managed in useEffect
   };
 
   // Function to handle rejecting an incoming call
@@ -679,40 +669,33 @@ const VideoCallSystemDemo = () => {
     });
   };
 
-  // Cleanup for call timers when component unmounts or call ends
+  // Add this useEffect to automatically end calls after 25 seconds
   useEffect(() => {
-    let callEndTimer = null;
-    
-    // Create the timer when a call becomes active
-    if (activeCall && currentParticipant) {      callEndTimer = setTimeout(() => {
-        // Show popup that other participant ended call
-        setPopupMessage(`${currentParticipant.name} ended the call`);
-        setShowRequestRejectedPopup(false);
-        setShowRequestAcceptedPopup(false);
-        setShowIncomingAcceptedPopup(false);
-        setShowCallEndedPopup(true);
-        
+    // Set up timer to automatically end calls after 25 seconds
+    let callEndTimer;
+    if (activeCall && currentParticipant) {
+      callEndTimer = setTimeout(() => {
         // End the call
         setActiveCall(false);
-        setCurrentParticipant(null);
         
-        // Add notification
+        // Show gray notification that the participant ended the call
         addNotification({
-          title: "Call Ended",
-          message: `${currentParticipant.name} ended the call`,
-          type: "info",
-          forRole: "proStudent"
+          component: GrayPopupNotification,
+          props: {
+            message: `${currentParticipant.name} ended the call`
+          }
         });
+        
+        // Reset participant
+        setCurrentParticipant(null);
       }, 25000);
     }
     
-    // Cleanup function to clear the timer when component unmounts or dependencies change
+    // Cleanup timer when component unmounts or call ends
     return () => {
-      if (callEndTimer) {
-        clearTimeout(callEndTimer);
-      }
+      if (callEndTimer) clearTimeout(callEndTimer);
     };
-  }, [activeCall, currentParticipant]);
+  }, [activeCall, currentParticipant, addNotification]);
 
   return (
     <div>      
@@ -854,16 +837,18 @@ const VideoCallSystemDemo = () => {
           onEndCall={endCall}
         />      )}
       
-      {/* Green popup notifications */}      {showRequestAcceptedPopup && (
+      {/* Green popup notifications */}
+      {showRequestAcceptedPopup && (
         <GreenPopupNotification
-          title=""
+          title="Appointment Request Accepted"
           message={popupMessage}
           duration={4000}
           onClose={() => setShowRequestAcceptedPopup(false)}
         />
-      )}{showIncomingAcceptedPopup && (
+      )}
+      {showIncomingAcceptedPopup && (
         <GreenPopupNotification
-          title=""
+          title="Request Accepted"
           message={popupMessage}
           duration={4000}
           onClose={() => setShowIncomingAcceptedPopup(false)}
@@ -871,7 +856,7 @@ const VideoCallSystemDemo = () => {
       )}
       {showRequestRejectedPopup && (
         <RedPopupNotification
-          title=""
+          title="Request Rejected"
           message={popupMessage}
           duration={4000}
           onClose={() => setShowRequestRejectedPopup(false)}

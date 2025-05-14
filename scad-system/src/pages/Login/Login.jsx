@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
-import LoginAnimation from '../../components/three/LoginAnimation';
 import styled from 'styled-components';
-import { AuthFooter, Button } from '../../styles/components';
+import { Button } from '../../styles/components';
+import AuthFooter from '../../styles/components/AuthFooter';
 
 // Styled components for the login page
 const LoginContainer = styled.div`
@@ -194,7 +194,7 @@ const Login = () => {
 
   return (
     <LoginContainer>
-      <LoginAnimation />
+      {/* <LoginAnimation /> */}
       <ContentWrapper>
         <PageTitle>InterConnect</PageTitle>
         <MainContent>
@@ -246,7 +246,7 @@ const Login = () => {
             </form>
             
             <AuthFooter>
-              Company looking to hire interns? <Link to="/company-register">Register your company</Link>
+              <span>Company looking to hire interns? <Link to="/company-register">Register your company</Link></span>
               <div className="copyright">&copy; 2025 SCAD System. All rights reserved.</div>
             </AuthFooter>
           </LoginPanel>

@@ -3,9 +3,10 @@
  * Used in authentication-related pages like Login and CompanyRegister
  */
 
+import React from 'react';
 import styled from 'styled-components';
 
-const AuthFooter = styled.div`
+const FooterContainer = styled.div`
   margin-top: 2rem;
   padding: 1rem;
   border-top: 1px solid rgba(255, 255, 255, 0.1);
@@ -44,5 +45,13 @@ const AuthFooter = styled.div`
     margin-top: 0.5rem;
   }
 `;
+
+const AuthFooter = ({ children }) => {
+  return (
+    <FooterContainer>
+      {children}
+    </FooterContainer>
+  );
+};
 
 export default AuthFooter;

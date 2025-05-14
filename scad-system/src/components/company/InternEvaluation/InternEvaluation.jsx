@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { useNotifications } from "../../../contexts/NotificationContext";
+import { useNotifications } from "../../../contexts/notification";
 
 const InternEvaluation = ({
   student,

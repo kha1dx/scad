@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { PageHeader, Grid, GridItem } from '../../../styles/components';
 import { SpacePageContainer, GlassContainer, GlowingPageTitle } from '../../../styles/components/CompaniesList';
-import { useNotifications } from '../../../contexts/NotificationContext';
+import { useNotifications } from '../../../contexts/notification';
 import { scadOfficeReportsData } from '../../../data/mock/scadOffice/reportsData';
 
 // Reuse the components from the ReportsList

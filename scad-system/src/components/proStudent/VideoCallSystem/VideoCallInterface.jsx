@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import styled from "styled-components";
-import { useNotifications } from "../../../contexts/NotificationContext";
+import { useNotifications } from '../../../contexts/notification';
 import OnlineStatusIndicator from "./OnlineStatusIndicator";
 import GrayPopupNotification from "../../common/NotificationSystem/GrayPopupNotification";
 import { handleEndCallProStudent } from "./handleEndCall";

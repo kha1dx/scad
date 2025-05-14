@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNotifications } from '../../../contexts/NotificationContext';
+import { useNotifications } from '../../../contexts/notification';
 
 const CompanyEvaluation = ({ internship, onClose, onSave, existingEvaluation }) => {
   const { addNotification } = useNotifications();

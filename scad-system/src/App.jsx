@@ -3,8 +3,8 @@ import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import './App.css';
 import './assets/styles/global.css';
 import Layout from './components/layout/Layout/Layout';
-import { NotificationProvider } from './contexts/NotificationContext';
 import AuthProvider, { useAuth } from './contexts/AuthContext';
+import NotificationProvider from './contexts/notification';
 import { appRoutes, getRouteElement } from './routes';
 import ThemeProvider from './styles/ThemeProvider';
 

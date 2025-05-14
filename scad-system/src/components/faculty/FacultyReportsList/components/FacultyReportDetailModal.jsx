@@ -11,7 +11,7 @@ import {
   CommentTextarea,
   ActionButton
 } from '../../../../styles/components/ReportsList';
-import { useNotifications } from '../../../../contexts/NotificationContext';
+import { useNotifications } from '../../../../contexts/notification';
 import styled from 'styled-components';
 
 // Faculty-specific styled components

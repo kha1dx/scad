@@ -13,7 +13,7 @@ import {
   CommentTextarea,
   ActionButton
 } from '../../../../styles/components/ReportsList';
-import { useNotifications } from '../../../../contexts/NotificationContext';
+import { useNotifications } from '../../../../contexts/notification';
 
 const ReportDetailModal = ({ 
   report, 

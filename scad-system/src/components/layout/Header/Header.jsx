@@ -3,7 +3,7 @@ import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../../contexts/AuthContext';
 import styled from 'styled-components';
 import { FaBell } from 'react-icons/fa';
-import NotificationBell from '../../common/NotificationBell/NotificationBell';
+import NotificationBell from '../../shared/NotificationBell';
 
 const HeaderContainer = styled.header`
   background-color: rgba(13, 18, 30, 0.7);

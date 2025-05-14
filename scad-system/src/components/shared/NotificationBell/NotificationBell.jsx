@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import styled from 'styled-components';
-import { useNotifications } from '../../../contexts/NotificationContext';
+import { useNotifications } from '../../../contexts/notification';
 
+// Styled components
 const BellContainer = styled.div`
   position: relative;
   cursor: pointer;
@@ -154,6 +155,10 @@ const UnreadIndicator = styled.div`
   right: 12px;
 `;
 
+/**
+ * NotificationBell component displays a bell icon with a badge showing unread notifications count
+ * and a dropdown panel with notification items.
+ */
 const NotificationBell = () => {
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef(null);
@@ -165,6 +170,7 @@ const NotificationBell = () => {
     deleteNotification
   } = useNotifications();
 
+  // Close panel when clicking outside
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (containerRef.current && !containerRef.current.contains(event.target)) {
@@ -176,26 +182,33 @@ const NotificationBell = () => {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
+  /**
+   * Handle notification click - mark as read and navigate if needed
+   */
   const handleNotificationClick = (notification) => {
     markAsRead(notification.id);
-    // Handle navigation or highlighting based on notification type
+    
+    // Handle navigation based on notification type
     if (notification.data?.workshopId) {
-      // You can implement workshop highlighting or navigation here
       console.log('Navigate to workshop:', notification.data.workshopId);
     } else if (notification.type === 'application') {
-      // Handle application notification click
       console.log('Navigate to application:', notification.data?.applicationId);
     } else if (notification.type === 'status') {
-      // Handle status update notification click
       console.log('Navigate to status update:', notification.data?.statusId);
     }
   };
 
+  /**
+   * Handle delete button click - stop propagation and delete notification
+   */
   const handleDeleteClick = (e, notificationId) => {
     e.stopPropagation();
     deleteNotification(notificationId);
   };
 
+  /**
+   * Format timestamp to relative time (e.g., "2h ago")
+   */
   const formatTimeAgo = (timestamp) => {
     const now = new Date();
     const notifTime = new Date(timestamp);
@@ -274,4 +287,4 @@ const NotificationBell = () => {
   );
 };
 
-export default NotificationBell;
+export default NotificationBell; 

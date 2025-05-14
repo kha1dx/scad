@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import styled from "styled-components";
-import { useNotifications } from "../../../contexts/NotificationContext";
+import { useNotifications } from '../../../contexts/notification';
 import { FaCheck } from "react-icons/fa";
 import {
   VideoCallInterface,

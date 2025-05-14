@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import styled from "styled-components";
 import { FaPhone, FaPhoneSlash } from "react-icons/fa";
-import { useNotifications } from "../../../contexts/NotificationContext";
+import { useNotifications } from '../../../contexts/notification';
 
 const NotificationContainer = styled.div`
   position: fixed;

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { PageHeader, Grid, GridItem } from '../../../styles/components';
 import { SpacePageContainer, GlassContainer, GlowingPageTitle } from '../../../styles/components/CompaniesList';
-import { useNotifications } from '../../../contexts/NotificationContext';
+import { useNotifications } from '../../../contexts/notification';
 import { scadWorkshops as initialWorkshops } from '../../../data/mock/scadOffice/workshopsData';
 import WorkshopsList from './WorkshopsList';
 import WorkshopForm from './WorkshopForm';

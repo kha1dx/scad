@@ -6,7 +6,7 @@ import WorkshopModal from './components/WorkshopModal';
 import LiveWorkshopPanel from './components/LiveWorkshopPanel';
 import PreRecordedPanel from './components/PreRecordedPanel';
 import { diverseWorkshops } from '../../../data/mock/diverseWorkshops';
-import { useNotifications } from '../../../contexts/NotificationContext';
+import { useNotifications } from '../../../contexts/notification';
 
 const Container = styled.div`
   padding: 32px;

@@ -1,5 +1,5 @@
 // filepath: /Users/omaric/Documents/GitHub/SEniors-Inshallah-/scad-system/src/utils/notificationUtils.js
-import { useNotifications } from '../contexts/NotificationContext';
+import { useNotifications } from '../contexts/notification';
 
 /**
  * Hook for sending application notifications to companies

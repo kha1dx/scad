@@ -112,7 +112,7 @@ const CTASection = ({ onLoginClick, onCompanyRegisterClick }) => {
               className="px-8 py-4 bg-purple-600 rounded-full font-medium text-lg hover:shadow-lg transition-all text-white"
                           
             >
-              Register as a Company
+              Register as a Company.
             </motion.button>
           </div>
         </motion.div>

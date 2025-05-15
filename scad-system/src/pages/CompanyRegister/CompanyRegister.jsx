@@ -1,8 +1,8 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import LoginAnimation from '../../components/three/LoginAnimation';
 import styled from 'styled-components';
-import { AuthFooter, Button } from '../../styles/components';
+import AuthFooter from '../../styles/components/AuthFooter';
+import { Button } from '../../styles/components/Button';
 
 // Styled components for the registration page
 const RegisterContainer = styled.div`
@@ -258,7 +258,7 @@ const CompanyRegister = () => {
 
   return (
     <RegisterContainer>
-      <LoginAnimation />
+      {/* <LoginAnimation /> */}
       <ContentWrapper>
         <PageTitle>InterConnect</PageTitle>
         <MainContent>
@@ -366,8 +366,8 @@ const CompanyRegister = () => {
             </form>
             
             <AuthFooter>
-              Already registered? <Link to="/login">Sign in to your account</Link>
-              <div className="copyright">&copy; 2025 SCAD System. All rights reserved.</div>
+                Already registered? <Link to="/login">Sign in to your account</Link>
+                <div className="copyright">&copy; 2025 SCAD System. All rights reserved.</div>
             </AuthFooter>
           </RegisterPanel>
         </MainContent>

@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 
-const LoginAnimation = ({ className }) => {
+const AnimationContainer = ({ className }) => {
   const containerRef = useRef(null);
 
   useEffect(() => {
@@ -277,4 +277,4 @@ const LoginAnimation = ({ className }) => {
   );
 };
 
-export default LoginAnimation;
+export default AnimationContainer;

@@ -3,67 +3,14 @@ import styled from 'styled-components';
 import { Card, Input, Textarea, Button, Select } from '../../../styles/components';
 
 const FormContainer = styled(Card)`
-  padding: 2rem;
-  margin-bottom: 0;
-  max-height: 80vh;
+  padding: 1.5rem;
+  margin-bottom: 1rem;
+  max-height: 90vh;
   overflow-y: auto;
-  background: rgba(15, 23, 42, 0.85);
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(99, 102, 241, 0.3);
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
-  z-index: 101;
-  border-radius: 16px;
-  
-  /* Custom scrollbar styling */
-  &::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
-  }
-  
-  &::-webkit-scrollbar-track {
-    background: rgba(15, 23, 42, 0.2);
-    border-radius: 10px;
-  }
-  
-  &::-webkit-scrollbar-thumb {
-    background: rgba(99, 102, 241, 0.3);
-    border-radius: 10px;
-  }
-  
-  &::-webkit-scrollbar-thumb:hover {
-    background: rgba(99, 102, 241, 0.5);
-  }
 `;
 
 const FormTitle = styled.h2`
-  margin-bottom: 2rem;
-  padding-bottom: 1.5rem;
-  font-size: 1.75rem;
-  border-bottom: 1px solid rgba(99, 102, 241, 0.2);
-  position: relative;
-  background: linear-gradient(
-    to right,
-    rgba(255, 255, 255, 0.95),
-    rgba(99, 102, 241, 0.9)
-  );
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  
-  &:after {
-    content: '';
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    width: 100%;
-    height: 1px;
-    background: linear-gradient(
-      to right,
-      rgba(99, 102, 241, 0.1),
-      rgba(99, 102, 241, 0.5),
-      rgba(99, 102, 241, 0.1)
-    );
-  }
+  margin-bottom: 1.5rem;
 `;
 
 const FormGroup = styled.div`
@@ -94,26 +41,9 @@ const HelperText = styled.p`
 `;
 
 const SectionTitle = styled.h3`
-  margin: 2.5rem 0 1.5rem;
-  padding-bottom: 0.75rem;
-  color: rgba(255, 255, 255, 0.9);
-  font-size: 1.25rem;
-  border-bottom: 1px solid rgba(99, 102, 241, 0.3);
-  position: relative;
-  
-  &:after {
-    content: '';
-    position: absolute;
-    bottom: -1px;
-    left: 0;
-    width: 30%;
-    height: 2px;
-    background: linear-gradient(
-      to right,
-      rgba(99, 102, 241, 0.8),
-      rgba(99, 102, 241, 0.2)
-    );
-  }
+  margin: 2rem 0 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid ${({ theme }) => theme.colors.borderLight};
 `;
 
 const ActionButtons = styled.div`

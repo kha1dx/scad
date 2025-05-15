@@ -290,9 +290,9 @@ const CompanyDashboard = () => {
       case 'interns':
         return (
           <div>
-            <h2>Current Interns Management</h2>
-            <p>Manage and track the progress of your current interns. Update their status and provide evaluations.</p>
-            
+            <PageHeader> 
+              <PageTitle>Current Interns Management</PageTitle>
+            </PageHeader>            
             <div style={{ marginTop: '2rem' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
                 <h3>Active Interns</h3>

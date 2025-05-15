@@ -1,6 +1,8 @@
 import React, { useState, useRef, useEffect } from 'react';
 import styled from 'styled-components';
 import theme from '../../../../styles/theme';
+import { glassDeep, glassMedium } from '../../../../styles/components/common/glassmorphism';
+import { fadeInAnimation, pulseAnimation } from '../../../../styles/components/common/animations';
 
 const VideoContainer = styled.div`
   position: relative;
@@ -10,6 +12,12 @@ const VideoContainer = styled.div`
   border-radius: ${({ theme: propTheme }) => (propTheme || theme).borderRadius.lg};
   overflow: hidden;
   margin-bottom: ${({ isLive, theme: propTheme }) => isLive ? '0' : (propTheme || theme).spacing.md};
+  box-shadow: ${({ theme: propTheme }) => (propTheme || theme).shadows.lg};
+  transition: all 0.3s ease;
+  
+  &:hover {
+    box-shadow: ${({ theme: propTheme }) => (propTheme || theme).shadows.xl};
+  }
   
   @media (max-width: ${({ theme: propTheme }) => (propTheme || theme).breakpoints.md}) {
     max-height: ${({ isLive, theme: propTheme }) => isLive ? '50vh' : '40vh'};
@@ -20,6 +28,7 @@ const Video = styled.video`
   width: 100%;
   height: 100%;
   object-fit: contain;
+  background: #000;
 `;
 
 const Controls = styled.div`
@@ -27,16 +36,22 @@ const Controls = styled.div`
   bottom: 0;
   left: 0;
   right: 0;
-  background: linear-gradient(to top, rgba(0,0,0,0.7), transparent);
+  background: linear-gradient(to top, rgba(0,0,0,0.9), transparent);
   padding: ${({ theme: propTheme }) => (propTheme || theme).spacing.md};
   display: flex;
   align-items: center;
   gap: ${({ theme: propTheme }) => (propTheme || theme).spacing.md};
-  opacity: 1;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  ${glassMedium}
+  
+  ${VideoContainer}:hover & {
+    opacity: 1;
+  }
 `;
 
 const Button = styled.button`
-  background: none;
+  background: rgba(255, 255, 255, 0.15);
   border: none;
   color: ${({ theme: propTheme }) => (propTheme || theme).colors.textOnDark};
   cursor: pointer;
@@ -44,47 +59,70 @@ const Button = styled.button`
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
+  width: 40px;
+  height: 40px;
+  border-radius: ${({ theme: propTheme }) => (propTheme || theme).borderRadius.sm};
+  transition: all 0.3s ease;
+  ${glassDeep}
 
   svg {
     width: 24px;
     height: 24px;
+    transition: transform 0.3s ease;
   }
 
   &:hover {
-    background: rgba(255,255,255,0.1);
-    border-radius: ${({ theme: propTheme }) => (propTheme || theme).borderRadius.sm};
+    background: rgba(255, 255, 255, 0.25);
+    transform: scale(1.05);
+    
+    svg {
+      transform: scale(1.1);
+    }
+  }
+  
+  &:active {
+    transform: scale(0.95);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
   }
 `;
 
 const Progress = styled.input`
   flex: 1;
-  height: 4px;
-  border-radius: 2px;
+  height: 6px;
+  border-radius: 3px;
   background: rgba(255,255,255,0.2);
   cursor: pointer;
   -webkit-appearance: none;
-  transition: height 0.2s;
+  transition: all 0.3s ease;
 
   &::-webkit-slider-thumb {
     -webkit-appearance: none;
-    width: 12px;
-    height: 12px;
+    width: 16px;
+    height: 16px;
     background: white;
     border-radius: 50%;
     cursor: pointer;
-    transition: all ${({ theme: propTheme }) => (propTheme || theme).transitions.fast};
+    transition: all 0.3s ease;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
   }
 
   &::-webkit-slider-runnable-track {
-    height: 4px;
+    height: 6px;
     background: rgba(255,255,255,0.2);
-    border-radius: 2px;
+    border-radius: 3px;
   }
 
   &:hover {
-    height: 6px;
+    height: 8px;
+    
+    &::-webkit-slider-thumb {
+      transform: scale(1.2);
+    }
   }
 `;
 
@@ -92,8 +130,13 @@ const Time = styled.div`
   color: ${({ theme: propTheme }) => (propTheme || theme).colors.textOnDark};
   font-size: ${({ theme: propTheme }) => (propTheme || theme).typography.fontSize.sm};
   font-variant-numeric: tabular-nums;
-  min-width: 100px;
+  min-width: 120px;
   text-align: right;
+  font-weight: ${({ theme: propTheme }) => (propTheme || theme).typography.fontWeight.medium};
+  padding: ${({ theme: propTheme }) => (propTheme || theme).spacing.sm};
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: ${({ theme: propTheme }) => (propTheme || theme).borderRadius.sm};
+  ${glassDeep}
 `;
 
 const LiveIndicator = styled.div`
@@ -109,6 +152,9 @@ const LiveIndicator = styled.div`
   display: flex;
   align-items: center;
   gap: ${({ theme: propTheme }) => (propTheme || theme).spacing.sm};
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+  animation: ${fadeInAnimation} 0.5s ease-out;
+  ${glassDeep}
 
   &::before {
     content: '';
@@ -116,13 +162,7 @@ const LiveIndicator = styled.div`
     height: 8px;
     background: ${({ theme: propTheme }) => (propTheme || theme).colors.textOnDark};
     border-radius: 50%;
-    animation: pulse 2s infinite;
-  }
-
-  @keyframes pulse {
-    0% { opacity: 1; }
-    50% { opacity: 0.5; }
-    100% { opacity: 1; }
+    animation: ${pulseAnimation} 2s infinite;
   }
 `;
 
@@ -137,40 +177,61 @@ const VideoPlayer = React.forwardRef(({ src, isLive, poster, onTimeUpdate, ...pr
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
+  const [isLoaded, setIsLoaded] = useState(false);
   const internalRef = useRef(null);
   const videoRef = ref || internalRef;
 
   useEffect(() => {
-    if (videoRef.current) {
-      videoRef.current.addEventListener('loadedmetadata', () => {
-        setDuration(videoRef.current.duration);
-      });
-    }
-  }, [videoRef]);
+    const video = videoRef.current;
+    if (!video) return;
 
-  const handlePlayPause = () => {
-    if (videoRef.current.paused) {
-      videoRef.current.play();
-      setIsPlaying(true);
-    } else {
-      videoRef.current.pause();
+    const handleLoadedMetadata = () => {
+      setDuration(video.duration);
+      setIsLoaded(true);
+    };
+
+    video.addEventListener('loadedmetadata', handleLoadedMetadata);
+    
+    return () => {
+      video.removeEventListener('loadedmetadata', handleLoadedMetadata);
+      // Cleanup video element when component unmounts
+      if (video) {
+        video.pause();
+        video.src = '';
+        video.load();
+      }
+    };
+  }, [videoRef, onTimeUpdate, src]);
+
+  const handlePlayPause = async () => {
+    try {
+      if (videoRef.current.paused) {
+        await videoRef.current.play();
+        setIsPlaying(true);
+      } else {
+        videoRef.current.pause();
+        setIsPlaying(false);
+      }
+    } catch (error) {
+      console.warn('Playback error:', error);
       setIsPlaying(false);
     }
   };
 
   const handleStop = () => {
-    videoRef.current.pause();
-    videoRef.current.currentTime = 0;
-    setIsPlaying(false);
-    setCurrentTime(0);
+    // Do nothing when stop button is clicked
+    // Button is clickable but doesn't perform any action
   };
 
   const handleTimeUpdate = () => {
-    setCurrentTime(videoRef.current.currentTime);
-    onTimeUpdate?.(videoRef.current.currentTime);
+    if (videoRef.current) {
+      setCurrentTime(videoRef.current.currentTime);
+      onTimeUpdate?.(videoRef.current.currentTime);
+    }
   };
 
   const handleProgress = (e) => {
+    if (!videoRef.current) return;
     const time = parseFloat(e.target.value);
     videoRef.current.currentTime = time;
     setCurrentTime(time);
@@ -187,7 +248,9 @@ const VideoPlayer = React.forwardRef(({ src, isLive, poster, onTimeUpdate, ...pr
       />
       {isLive && <LiveIndicator>In Progress</LiveIndicator>}
       <Controls>
-        <Button onClick={handlePlayPause}>
+        <Button 
+          onClick={handlePlayPause}
+        >
           {isPlaying ? (
             <svg viewBox="0 0 24 24" fill="currentColor">
               <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
@@ -198,23 +261,22 @@ const VideoPlayer = React.forwardRef(({ src, isLive, poster, onTimeUpdate, ...pr
             </svg>
           )}
         </Button>
-        <Button onClick={handleStop}>
+        <Button 
+          onClick={handleStop}
+        >
           <svg viewBox="0 0 24 24" fill="currentColor">
             <path d="M6 6h12v12H6z"/>
           </svg>
         </Button>
-        {!isLive && (
-          <>
-            <Progress
-              type="range"
-              min="0"
-              max={duration || 0}
-              value={currentTime}
-              onChange={handleProgress}
-            />
-            <Time>{formatTime(currentTime)} / {formatTime(duration)}</Time>
-          </>
-        )}
+        <Progress
+          type="range"
+          min="0"
+          max={duration || 0}
+          value={currentTime}
+          onChange={handleProgress}
+          disabled={!isLoaded}
+        />
+        <Time>{formatTime(currentTime)} / {formatTime(duration)}</Time>
       </Controls>
     </VideoContainer>
   );

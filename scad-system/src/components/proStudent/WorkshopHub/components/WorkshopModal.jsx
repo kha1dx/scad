@@ -157,7 +157,7 @@ const WorkshopModal = ({
     
     // Set modal closed when component unmounts
     return () => setWorkshopModalOpen(false);
-  }, [setWorkshopModalOpen]);
+  }, [setWorkshopModalOpen, workshop.id]);
 
   const handleRegister = async () => {
     setIsRegistering(true);

@@ -3,12 +3,12 @@ import styled from 'styled-components';
 import VideoPlayer from './VideoPlayer';
 import Notes from './Notes';
 import { useUI } from '../../../../contexts/UIContext';
-import theme from '../../../../styles/theme';
 import { 
   Card as BaseCard, 
-  glassDeep, 
   IconButton 
 } from '../../../../styles/components';
+import { glassDeep } from '../../../../styles/components/common/glassmorphism';
+import { fadeInAnimation, scaleInAnimation } from '../../../../styles/components/common/animations';
 
 const PanelOverlay = styled.div`
   position: fixed;
@@ -16,49 +16,61 @@ const PanelOverlay = styled.div`
   left: 0;
   right: 0;
   bottom: 0;
-  background-color: ${({ theme: propTheme }) => (propTheme || theme).colors.primary};
-  z-index: ${({ theme: propTheme }) => (propTheme || theme).zIndex.modal};
+  background-color: rgba(15, 23, 42, 0.95);
+  z-index: ${({ theme }) => theme.zIndex.modal};
   display: flex;
   flex-direction: column;
+  animation: ${fadeInAnimation} 0.3s ease-out;
 `;
 
 const Header = styled.div`
-  padding: ${({ theme: propTheme }) => (propTheme || theme).spacing.md};
-  border-bottom: 1px solid ${({ theme: propTheme }) => (propTheme || theme).colors.primaryDark};
+  padding: ${({ theme }) => theme.spacing.md};
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: ${({ theme: propTheme }) => (propTheme || theme).colors.primary};
-  color: ${({ theme: propTheme }) => (propTheme || theme).colors.textOnDark};
+  background: ${({ theme }) => theme.colors.primary};
+  color: ${({ theme }) => theme.colors.textOnDark};
+  ${glassDeep}
 `;
 
 const Title = styled.h2`
   margin: 0;
-  font-size: ${({ theme: propTheme }) => (propTheme || theme).typography.fontSize.lg};
-  color: ${({ theme: propTheme }) => (propTheme || theme).colors.textOnDark};
+  font-size: ${({ theme }) => theme.typography.fontSize.lg};
+  color: ${({ theme }) => theme.colors.textOnDark};
+  display: flex;
+  align-items: center;
+  gap: ${({ theme }) => theme.spacing.md};
+  transition: color 0.3s ease;
+  
+  &:hover {
+    color: ${({ theme }) => theme.colors.primaryLight};
+  }
 `;
 
 const CloseButton = styled(IconButton)`
   font-size: 1.5rem;
-  color: ${({ theme: propTheme }) => (propTheme || theme).colors.textOnDark};
-  margin-left: ${({ theme: propTheme }) => (propTheme || theme).spacing.sm};
+  color: ${({ theme }) => theme.colors.textOnDark};
+  margin-left: ${({ theme }) => theme.spacing.sm};
+  transition: all 0.3s ease;
   
   &:hover {
-    color: ${({ theme: propTheme }) => (propTheme || theme).colors.textOnDark};
+    color: ${({ theme }) => theme.colors.textOnDark};
     background: rgba(255, 255, 255, 0.1);
+    transform: rotate(90deg);
   }
 `;
 
 const Content = styled.div`
-  flex: 1;
   display: grid;
   grid-template-columns: 3fr 1fr;
-  gap: ${({ theme: propTheme }) => (propTheme || theme).spacing.md};
-  padding: ${({ theme: propTheme }) => (propTheme || theme).spacing.md};
+  gap: ${({ theme }) => theme.spacing.md};
+  padding: ${({ theme }) => theme.spacing.md};
   height: calc(100vh - 64px);
   overflow: hidden;
+  animation: ${scaleInAnimation} 0.3s ease-out;
   
-  @media (max-width: ${({ theme: propTheme }) => (propTheme || theme).breakpoints.md}) {
+  @media (max-width: ${({ theme }) => theme.breakpoints.md}) {
     grid-template-columns: 1fr;
   }
 `;
@@ -66,49 +78,57 @@ const Content = styled.div`
 const MainSection = styled.div`
   display: flex;
   flex-direction: column;
-  gap: ${({ theme: propTheme }) => (propTheme || theme).spacing.md};
+  gap: ${({ theme }) => theme.spacing.md};
+  overflow: hidden;
+  min-height: 0;
 `;
 
 const ChaptersList = styled(BaseCard)`
   ${glassDeep}
   overflow: hidden;
+  transition: all 0.3s ease;
+  
+  &:hover {
+    box-shadow: ${({ theme }) => theme.shadows.lg};
+  }
 `;
 
 const ChapterItem = styled.button`
   width: 100%;
-  padding: ${({ theme: propTheme }) => `${(propTheme || theme).spacing.md} ${(propTheme || theme).spacing.lg}`};
+  padding: ${({ theme }) => `${theme.spacing.md} ${theme.spacing.lg}`};
   text-align: left;
   background: none;
   border: none;
   cursor: pointer;
   display: flex;
   align-items: center;
-  gap: ${({ theme: propTheme }) => (propTheme || theme).spacing.md};
-  border-bottom: 1px solid ${({ theme: propTheme }) => (propTheme || theme).colors.divider};
+  gap: ${({ theme }) => theme.spacing.md};
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  transition: all 0.3s ease;
   
   &:last-child {
     border-bottom: none;
   }
   
   &:hover {
-    background: ${({ theme: propTheme }) => (propTheme || theme).colors.surfaceHover};
+    background: rgba(255, 255, 255, 0.05);
   }
   
   .time {
-    color: ${({ theme: propTheme }) => (propTheme || theme).colors.primary};
-    font-weight: ${({ theme: propTheme }) => (propTheme || theme).typography.fontWeight.medium};
+    color: ${({ theme }) => theme.colors.primaryLight};
+    font-weight: ${({ theme }) => theme.typography.fontWeight.medium};
     min-width: 4rem;
   }
   
   .title {
-    color: ${({ theme: propTheme }) => (propTheme || theme).colors.textPrimary};
+    color: ${({ theme }) => theme.colors.textOnDark};
   }
   
   &.current {
-    background: ${({ theme: propTheme }) => (propTheme || theme).colors.primaryLight};
+    background: rgba(99, 102, 241, 0.2);
     
     .time, .title {
-      color: ${({ theme: propTheme }) => (propTheme || theme).colors.primaryDark};
+      color: ${({ theme }) => theme.colors.primaryLight};
     }
   }
 `;
@@ -129,7 +149,7 @@ const PreRecordedPanel = ({ workshop, onClose }) => {
     
     // Set modal closed when component unmounts
     return () => setWorkshopModalOpen(false);
-  }, [setWorkshopModalOpen]);
+  }, [setWorkshopModalOpen, workshop.id]);
   
   const handleChapterClick = (index, time) => {
     setCurrentChapter(index);
@@ -144,16 +164,8 @@ const PreRecordedPanel = ({ workshop, onClose }) => {
     <PanelOverlay>
       <Header>
         <Title>{workshop.title}</Title>
-      </Header>
-      
-      <div style={{ 
-        display: 'flex',
-        justifyContent: 'flex-start',
-        padding: '0 16px',
-        borderBottom: '1px solid rgba(255, 255, 255, 0.1)'
-      }}>
         <CloseButton onClick={onClose}>&times;</CloseButton>
-      </div>
+      </Header>
       
       <Content>
         <MainSection>

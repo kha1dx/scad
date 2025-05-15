@@ -1,24 +1,69 @@
 import React, { useState } from 'react';
 import styled from 'styled-components';
-import { Card as BaseCard } from '../../../../styles/components/common';
-import { Button as BaseButton } from '../../../../styles/components/common/buttons';
+import { Card as BaseCard, IconButton } from '../../../../styles/components';
+import { glassDeep } from '../../../../styles/components/common/glassmorphism';
+import { Button } from '../../../../styles/components/common/buttons';
 
 const Card = styled(BaseCard)`
   height: 100%;
   padding: ${({ theme }) => theme.spacing.xl};
+  ${glassDeep}
+  transition: all 0.3s ease;
+  
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow: ${({ theme }) => theme.shadows.lg};
+  }
+  
+  &:before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(
+      120deg,
+      transparent, 
+      transparent,
+      rgba(99, 102, 241, 0.05),
+      transparent,
+      transparent
+    );
+    background-size: 200% 100%;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    pointer-events: none;
+  }
+  
+  &:hover:before {
+    opacity: 1;
+  }
 `;
 
 const Title = styled.h3`
   margin: 0 0 ${({ theme }) => theme.spacing.md};
   font-size: ${({ theme }) => theme.typography.fontSize.lg};
-  color: ${({ theme }) => theme.colors.textPrimary};
+  color: ${({ theme }) => theme.colors.textOnDark};
   font-weight: ${({ theme }) => theme.typography.fontWeight.semibold};
+  transition: color 0.3s ease;
+  
+  ${Card}:hover & {
+    color: ${({ theme }) => theme.colors.primaryLight};
+  }
 `;
 
 const CompletedDate = styled.div`
   font-size: ${({ theme }) => theme.typography.fontSize.sm};
-  color: ${({ theme }) => theme.colors.textSecondary};
+  color: ${({ theme }) => theme.colors.textOnDark};
+  opacity: 0.8;
   margin-bottom: ${({ theme }) => theme.spacing.xl};
+  display: flex;
+  align-items: center;
+  
+  svg {
+    margin-right: 0.5rem;
+  }
 `;
 
 const CardContent = styled.div`
@@ -80,6 +125,7 @@ const Textarea = styled.textarea`
   margin-bottom: ${({ theme }) => theme.spacing.md};
   background: rgba(15, 23, 42, 0.3);
   color: rgba(255, 255, 255, 0.9);
+  transition: all 0.3s ease;
   
   &:focus {
     outline: none;
@@ -92,14 +138,30 @@ const Textarea = styled.textarea`
   }
 `;
 
-const WorkshopButton = styled(BaseButton)`
+const WorkshopButton = styled(Button)`
   white-space: nowrap;
+  transition: all 0.3s ease;
+  
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: ${({ theme }) => theme.shadows.md};
+  }
+  
+  &:active {
+    transform: translateY(0);
+  }
 `;
 
 const ThankYouMessage = styled.div`
   color: ${({ theme }) => theme.colors.success};
   font-weight: ${({ theme }) => theme.typography.fontWeight.medium};
   margin-bottom: ${({ theme }) => theme.spacing.md};
+  display: flex;
+  align-items: center;
+  
+  svg {
+    margin-right: 0.5rem;
+  }
 `;
 
 const SavedReview = styled.div`
@@ -107,6 +169,12 @@ const SavedReview = styled.div`
   padding: ${({ theme }) => theme.spacing.md};
   border-radius: ${({ theme }) => theme.borderRadius.md};
   border: 1px solid rgba(255, 255, 255, 0.05);
+  transition: all 0.3s ease;
+  
+  &:hover {
+    background: rgba(15, 23, 42, 0.3);
+    border-color: rgba(255, 255, 255, 0.1);
+  }
 `;
 
 const SavedRating = styled.div`
@@ -116,7 +184,8 @@ const SavedRating = styled.div`
 `;
 
 const SavedFeedback = styled.p`
-  color: ${({ theme }) => theme.colors.textSecondary};
+  color: ${({ theme }) => theme.colors.textOnDark};
+  opacity: 0.8;
   font-size: ${({ theme }) => theme.typography.fontSize.sm};
   margin: 0;
   line-height: ${({ theme }) => theme.typography.lineHeight.normal};
@@ -139,6 +208,8 @@ const Certificate = styled.div`
   margin: ${({ theme }) => theme.spacing.md} 0;
   font-family: 'Serif';
   border-radius: ${({ theme }) => theme.borderRadius.md};
+  box-shadow: ${({ theme }) => theme.shadows.lg};
+  transition: all 0.3s ease;
 
   &::before {
     content: '';
@@ -148,6 +219,11 @@ const Certificate = styled.div`
     right: 10px;
     bottom: 10px;
     border: 1px solid rgba(230, 213, 167, 0.3);
+  }
+  
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow: ${({ theme }) => theme.shadows.xl};
   }
 `;
 
@@ -206,6 +282,12 @@ const CompletedWorkshopCard = ({ workshop, completedData, onViewCertificate, onR
         <div>
           <Title>{workshop.title}</Title>
           <CompletedDate>
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+              <line x1="16" y1="2" x2="16" y2="6"></line>
+              <line x1="8" y1="2" x2="8" y2="6"></line>
+              <line x1="3" y1="10" x2="21" y2="10"></line>
+            </svg>
             Completed on {new Date(completedData.date).toLocaleDateString('en-US', {
               year: 'numeric',
               month: 'long',
@@ -250,6 +332,10 @@ const CompletedWorkshopCard = ({ workshop, completedData, onViewCertificate, onR
             ) : (
               <>
                 <ThankYouMessage>
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                    <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                  </svg>
                   Thank you for your review!
                 </ThankYouMessage>
                 <SavedReview>

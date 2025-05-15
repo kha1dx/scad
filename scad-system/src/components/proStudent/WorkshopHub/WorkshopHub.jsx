@@ -7,56 +7,36 @@ import LiveWorkshopPanel from './components/LiveWorkshopPanel';
 import PreRecordedPanel from './components/PreRecordedPanel';
 import { diverseWorkshops } from '../../../data/mock/diverseWorkshops';
 import { useNotifications } from '../../../contexts/notification';
-// Removed unused imports: useUI, Card, glassMedium
-import { glassBase } from '../../../styles/components/common';
+import { glassMedium } from '../../../styles/components/common/glassmorphism';
 import { OutlineButton } from '../../../styles/components/common/buttons';
 import { PageHeader, PageTitle } from '../../../styles/components';
+import { floatAnimation } from '../../../styles/components/common/animations';
 
-// Container with glass effect
+// Container with enhanced glass effect
 const Container = styled.div`
   padding: ${({ theme }) => theme.spacing.xl};
   max-width: 1400px;
   margin: 0 auto;
 `;
 
-// Commented out unused component
-/* 
-const Header = styled.div`
-  margin-bottom: ${({ theme }) => theme.spacing.xl};
-  
-  h1 {
-    margin: 0 0 ${({ theme }) => theme.spacing.md};
-    color: ${({ theme }) => theme.colors.textPrimary};
-    font-weight: ${({ theme }) => theme.typography.fontWeight.semibold};
-    position: relative;
-    
-    &:after {
-      content: '';
-      position: absolute;
-      bottom: -0.5rem;
-      left: 0;
-      width: 3rem;
-      height: 3px;
-      background: linear-gradient(90deg, ${({ theme }) => theme.colors.primary}, transparent);
-      border-radius: 1px;
-    }
-  }
-`;
-*/
-
-// Filters container with glassmorphism
+// Enhanced filters container with improved glassmorphism
 const FiltersContainer = styled.div`
   display: flex;
   gap: ${({ theme }) => theme.spacing.md};
   margin-bottom: ${({ theme }) => theme.spacing.xl};
   flex-wrap: wrap;
-  padding: ${({ theme }) => theme.spacing.md};
-  border-radius: ${({ theme }) => theme.borderRadius.md};
-  background-color: ${({ theme }) => theme.colors.primary};
-  ${glassBase}
+  padding: ${({ theme }) => theme.spacing.lg};
+  border-radius: ${({ theme }) => theme.borderRadius.lg};
+  ${glassMedium}
+  box-shadow: ${({ theme }) => theme.shadows.md};
+  transition: all 0.3s ease;
+  
+  &:hover {
+    box-shadow: ${({ theme }) => theme.shadows.lg};
+  }
 `;
 
-// Custom filter button extending the OutlineButton
+// Enhanced filter button with improved styling
 const FilterButton = styled(OutlineButton)`
   padding: ${({ theme }) => theme.spacing.sm} ${({ theme }) => theme.spacing.lg};
   font-size: ${({ theme }) => theme.typography.fontSize.sm};
@@ -70,6 +50,7 @@ const FilterButton = styled(OutlineButton)`
   border: 1px solid ${({ active, theme }) => active ? 
     'rgba(99, 102, 241, 0.5)' : 
     'rgba(255, 255, 255, 0.1)'};
+  transition: all 0.3s ease;
   
   &:hover {
     background: ${({ active, theme }) => active ? 
@@ -78,10 +59,15 @@ const FilterButton = styled(OutlineButton)`
              ${parseInt(theme.colors.primary.slice(5, 7), 16)}, 0.9)` : 
       'rgba(15, 23, 42, 0.4)'};
     transform: translateY(-2px);
+    box-shadow: ${({ theme }) => theme.shadows.md};
+  }
+  
+  &:active {
+    transform: translateY(0);
   }
 `;
 
-// Workshops grid with responsive design
+// Enhanced workshops grid with responsive design and animations
 const WorkshopsGrid = styled.div`
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
@@ -90,8 +76,49 @@ const WorkshopsGrid = styled.div`
   @media (max-width: ${({ theme }) => theme.breakpoints.sm}) {
     grid-template-columns: 1fr;
   }
+  
+  > * {
+    animation: ${floatAnimation} 0.5s ease-out forwards;
+    opacity: 1;
+    
+    &:nth-child(1) { animation-delay: 0.05s; }
+    &:nth-child(2) { animation-delay: 0.1s; }
+    &:nth-child(3) { animation-delay: 0.15s; }
+    &:nth-child(4) { animation-delay: 0.2s; }
+    &:nth-child(5) { animation-delay: 0.25s; }
+    &:nth-child(6) { animation-delay: 0.3s; }
+    &:nth-child(7) { animation-delay: 0.35s; }
+    &:nth-child(8) { animation-delay: 0.4s; }
+    &:nth-child(9) { animation-delay: 0.45s; }
+    &:nth-child(10) { animation-delay: 0.5s; }
+  }
 `;
 
+// Empty state component
+const EmptyState = styled.div`
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: ${({ theme }) => theme.spacing.xxl};
+  ${glassMedium}
+  border-radius: ${({ theme }) => theme.borderRadius.lg};
+  margin: ${({ theme }) => theme.spacing.xl} 0;
+  
+  h3 {
+    color: ${({ theme }) => theme.colors.textOnDark};
+    margin-bottom: ${({ theme }) => theme.spacing.md};
+    font-size: ${({ theme }) => theme.typography.fontSize.xl};
+  }
+  
+  p {
+    color: ${({ theme }) => theme.colors.textOnDark};
+    opacity: 0.8;
+    max-width: 500px;
+    margin-bottom: ${({ theme }) => theme.spacing.lg};
+  }
+`;
 
 const WorkshopHub = () => {
   const [filter, setFilter] = useState('all');
@@ -289,34 +316,43 @@ const WorkshopHub = () => {
         >
           Completed
         </FilterButton>
-      </FiltersContainer>      <WorkshopsGrid>
-        {filteredWorkshops.map(workshop => {
-          const completedData = completedWorkshops.find(w => w.id === workshop.id);
-          
-          if (filter === 'completed' && completedData) {
+      </FiltersContainer>
+      
+      {filteredWorkshops.length === 0 ? (
+        <EmptyState>
+          <h3>No Workshops Found</h3>
+          <p>There are no workshops matching your current filter. Try selecting a different category or check back later for new workshops.</p>
+        </EmptyState>
+      ) : (
+        <WorkshopsGrid>
+          {filteredWorkshops.map(workshop => {
+            const completedData = completedWorkshops.find(w => w.id === workshop.id);
+            
+            if (filter === 'completed' && completedData) {
+              return (
+                <CompletedWorkshopCard
+                  key={workshop.id}
+                  workshop={workshop}
+                  completedData={completedData}
+                  onViewCertificate={() => window.alert('Certificate viewer coming soon!')}
+                  onRate={handleRate}
+                />
+              );
+            }
+            
             return (
-              <CompletedWorkshopCard
+              <WorkshopCard
                 key={workshop.id}
                 workshop={workshop}
-                completedData={completedData}
-                onViewCertificate={() => window.alert('Certificate viewer coming soon!')}
-                onRate={handleRate}
+                onClick={handleWorkshopAction}
+                onViewDetails={handleViewDetails}
+                isRegistered={registeredWorkshops.includes(workshop.id)}
+                isCompleted={!!completedData}
               />
             );
-          }
-          
-          return (
-            <WorkshopCard
-              key={workshop.id}
-              workshop={workshop}
-              onClick={handleWorkshopAction}
-              onViewDetails={handleViewDetails}
-              isRegistered={registeredWorkshops.includes(workshop.id)}
-              isCompleted={!!completedData}
-            />
-          );
-        })}
-      </WorkshopsGrid>
+          })}
+        </WorkshopsGrid>
+      )}
 
       {showModal && selectedWorkshop && (
         <WorkshopModal

@@ -6,9 +6,10 @@ import Notes from './Notes';
 import { useUI } from '../../../../contexts/UIContext';
 import { 
   Card as BaseCard, 
-  glassDeep, 
   IconButton 
 } from '../../../../styles/components';
+import { glassDeep, glassMedium } from '../../../../styles/components/common/glassmorphism';
+import { fadeInAnimation, scaleInAnimation } from '../../../../styles/components/common/animations';
 
 const PanelOverlay = styled.div`
   position: fixed;
@@ -16,59 +17,59 @@ const PanelOverlay = styled.div`
   left: 0;
   right: 0;
   bottom: 0;
-  background-color: ${({ theme }) => theme.colors.primary};
+  background-color: rgba(15, 23, 42, 0.95);
   z-index: ${({ theme }) => theme.zIndex.modal};
   display: flex;
   flex-direction: column;
+  animation: ${fadeInAnimation} 0.3s ease-out;
 `;
 
 const Header = styled.div`
   padding: ${({ theme }) => theme.spacing.md};
-  border-bottom: 1px solid ${({ theme }) => theme.colors.primaryDark};
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
   display: flex;
   align-items: center;
   justify-content: space-between;
   background: ${({ theme }) => theme.colors.primary};
   color: ${({ theme }) => theme.colors.textOnDark};
-  position: relative;
+  ${glassDeep}
 `;
 
 const Title = styled.h2`
   margin: 0;
   font-size: ${({ theme }) => theme.typography.fontSize.lg};
   color: ${({ theme }) => theme.colors.textOnDark};
+  display: flex;
+  align-items: center;
+  gap: ${({ theme }) => theme.spacing.md};
+  transition: color 0.3s ease;
+  
+  &:hover {
+    color: ${({ theme }) => theme.colors.primaryLight};
+  }
 `;
 
 const CloseButton = styled(IconButton)`
-  position: absolute;
-  top: ${({ theme }) => theme.spacing.sm};
-  right: ${({ theme }) => theme.spacing.md};
   font-size: 1.5rem;
   color: ${({ theme }) => theme.colors.textOnDark};
-  background: rgba(255, 255, 255, 0.1);
-  border-radius: 50%;
-  width: 32px;
-  height: 32px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  margin-left: ${({ theme }) => theme.spacing.sm};
+  transition: all 0.3s ease;
   
   &:hover {
-    color: white;
-    background: rgba(255, 255, 255, 0.2);
-    transform: scale(1.1);
+    color: ${({ theme }) => theme.colors.textOnDark};
+    background: rgba(255, 255, 255, 0.1);
+    transform: rotate(90deg);
   }
 `;
 
 const Content = styled.div`
-  flex: 1;
   display: grid;
   grid-template-columns: 2fr 1fr;
   gap: ${({ theme }) => theme.spacing.md};
   padding: ${({ theme }) => theme.spacing.md};
   height: calc(100vh - 64px);
   overflow: hidden;
-  background: ${({ theme }) => theme.colors.primaryDark};
+  animation: ${scaleInAnimation} 0.3s ease-out;
   
   @media (max-width: ${({ theme }) => theme.breakpoints.md}) {
     grid-template-columns: 1fr;
@@ -80,9 +81,7 @@ const MainSection = styled.div`
   flex-direction: column;
   gap: ${({ theme }) => theme.spacing.md};
   overflow: hidden;
-  background: rgba(0, 0, 0, 0.2);
-  border-radius: ${({ theme }) => theme.borderRadius.md};
-  padding: ${({ theme }) => theme.spacing.md};
+  min-height: 0;
 `;
 
 const SideSection = styled.div`
@@ -90,58 +89,75 @@ const SideSection = styled.div`
   flex-direction: column;
   gap: ${({ theme }) => theme.spacing.md};
   overflow: hidden;
-  background: rgba(0, 0, 0, 0.2);
-  border-radius: ${({ theme }) => theme.borderRadius.md};
-  padding: ${({ theme }) => theme.spacing.md};
+  min-height: 0;
 `;
 
 const TabContainer = styled.div`
   display: flex;
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(15, 23, 42, 0.3);
   border-radius: ${({ theme }) => theme.borderRadius.md};
   padding: ${({ theme }) => theme.spacing.xs};
   margin-bottom: ${({ theme }) => theme.spacing.sm};
+  ${glassMedium}
 `;
 
 const Tab = styled.button`
   flex: 1;
   padding: ${({ theme }) => theme.spacing.sm};
   border: none;
-  background: ${props => props.active ? 'rgba(255, 255, 255, 0.2)' : 'transparent'};
+  background: ${props => props.active ? 'rgba(99, 102, 241, 0.2)' : 'transparent'};
   border-radius: ${({ theme }) => theme.borderRadius.sm};
-  color: ${props => props.active ? 'white' : 'rgba(255, 255, 255, 0.7)'};
+  color: ${props => props.active ? props.theme.colors.textOnDark : 'rgba(255, 255, 255, 0.7)'};
   font-weight: ${({ theme }) => theme.typography.fontWeight.medium};
   cursor: pointer;
-  transition: all ${({ theme }) => theme.transitions.fast};
+  transition: all 0.3s ease;
   
   &:hover {
-    background: ${props => props.active ? 'rgba(255, 255, 255, 0.25)' : 'rgba(255, 255, 255, 0.1)'};
-    color: white;
+    background: ${props => props.active ? 'rgba(99, 102, 241, 0.3)' : 'rgba(255, 255, 255, 0.1)'};
+    color: ${({ theme }) => theme.colors.textOnDark};
   }
 `;
 
 const ResourceCard = styled(BaseCard)`
-  background: rgba(255, 255, 255, 0.1);
-  color: white;
-  padding: 0;
+  padding: ${({ theme }) => theme.spacing.md};
+  color: ${({ theme }) => theme.colors.textOnDark};
+  font-size: ${({ theme }) => theme.typography.fontSize.sm};
+  height: 100%;
   overflow: auto;
+  ${glassDeep}
+  transition: all 0.3s ease;
+  
+  &:hover {
+    box-shadow: ${({ theme }) => theme.shadows.lg};
+  }
   
   ul {
-    padding: 1rem;
+    padding: 0;
     list-style: none;
     margin: 0;
   }
   
   li {
-    padding: 0.5rem 0;
+    padding: ${({ theme }) => theme.spacing.sm};
     border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    transition: all 0.3s ease;
+    
+    &:hover {
+      background: rgba(255, 255, 255, 0.05);
+    }
+    
+    &:last-child {
+      border-bottom: none;
+    }
   }
   
   a {
-    color: #90CAF9;
+    color: ${({ theme }) => theme.colors.primaryLight};
     text-decoration: none;
+    transition: all 0.3s ease;
     
     &:hover {
+      color: ${({ theme }) => theme.colors.primary};
       text-decoration: underline;
     }
   }
@@ -157,7 +173,7 @@ const LiveSessionPanel = ({ workshop, onClose }) => {
     
     // Set modal closed when component unmounts
     return () => setWorkshopModalOpen(false);
-  }, [setWorkshopModalOpen]);
+  }, [setWorkshopModalOpen, workshop.id]);
 
   return (
     <PanelOverlay>

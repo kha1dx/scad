@@ -7,6 +7,8 @@ import {
   StudentAvatar,
   CompanyLogo,
   SpaceTag,
+  StatusButtonGroup,
+  StatusButton,
   CommentSection,
   CommentTextarea,
   ActionButton
@@ -97,8 +99,7 @@ const FacultyReportDetailModal = ({
     }
   };
   
-  // This function will be used in a future enhancement to add status change buttons
-  // eslint-disable-next-line no-unused-vars
+  // This function is used to handle status button clicks
   const handleStatusButtonClick = (newStatus) => {
     if (newStatus === 'accepted') {
       onStatusChange(newStatus);
@@ -377,6 +378,51 @@ const FacultyReportDetailModal = ({
                   <p style={{ color: 'rgba(255, 255, 255, 0.9)', margin: 0 }}>{report.appealMessage}</p>
                 </div>
               )}
+              
+              {/* Status Change Section */}
+              <div style={{ marginBottom: '1.5rem' }}>
+                <h4 style={{ color: '#fff', marginBottom: '1rem' }}>Change Report Status</h4>
+                
+                {report.status === 'under_appeal' && (
+                  <div style={{ 
+                    padding: '0.75rem', 
+                    backgroundColor: 'rgba(13, 110, 253, 0.1)', 
+                    borderRadius: '4px',
+                    marginBottom: '1rem',
+                    color: 'var(--info-color)',
+                    border: '1px solid rgba(13, 110, 253, 0.2)'
+                  }}>
+                    <p style={{ margin: 0, fontSize: '0.9rem' }}>
+                      <strong>Note:</strong> This report is currently under appeal. Please review the appeal message above before making a decision.
+                    </p>
+                  </div>
+                )}
+                
+                {/* Status Buttons */}
+                <StatusButtonGroup>
+                  <StatusButton 
+                    variant={report.status === 'accepted' || pendingStatus === 'accepted' ? 'accent' : 'outline'}
+                    onClick={() => handleStatusButtonClick('accepted')}
+                    disabled={showClarificationSection}
+                  >
+                    Accept
+                  </StatusButton>
+                  <StatusButton 
+                    variant={report.status === 'flagged' || pendingStatus === 'flagged' ? 'warning' : 'outline'}
+                    onClick={() => handleStatusButtonClick('flagged')}
+                    disabled={showClarificationSection}
+                  >
+                    Flag
+                  </StatusButton>
+                  <StatusButton 
+                    variant={report.status === 'rejected' || pendingStatus === 'rejected' ? 'danger' : 'outline'}
+                    onClick={() => handleStatusButtonClick('rejected')}
+                    disabled={showClarificationSection}
+                  >
+                    Reject
+                  </StatusButton>
+                </StatusButtonGroup>
+              </div>
             </div>
             
             <Divider style={{ margin: '1.5rem 0' }} />

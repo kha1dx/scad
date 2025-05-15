@@ -12,6 +12,7 @@ import CompaniesList from '../../../components/scadOffice/CompaniesList/Companie
 import DashboardNav from '../../../components/scadOffice/DashboardNav/DashboardNav';
 import CycleManagement from '../../../components/scadOffice/CycleManagement/CycleManagement';
 import StatisticsCards from '../../../components/scadOffice/StatisticsCards/StatisticsCards';
+import DetailedStatisticsCharts from '../../../components/scadOffice/DetailedStatisticsCharts/DetailedStatisticsCharts';
 import ActivityList from '../../../components/scadOffice/ActivityList/ActivityList';
 import ApprovalsList from '../../../components/scadOffice/ApprovalsList/ApprovalsList';
 import SettingsPanel from '../../../components/scadOffice/SettingsPanel/SettingsPanel';
@@ -173,6 +174,26 @@ export const WelcomeText = styled.p`
   }
 `;
 
+export const SectionTitle = styled.h2`
+  font-size: 1.5rem;
+  color: rgba(255, 255, 255, 0.95);
+  margin: 1.5rem 0;
+  position: relative;
+  display: inline-block;
+  padding-bottom: 0.5rem;
+  
+  &::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: linear-gradient(90deg, rgba(99, 102, 241, 0.8), transparent);
+    border-radius: 1px;
+  }
+`;
+
 const ScadOfficeDashboard = () => {
   const [activeView, setActiveView] = useState('dashboard');
   const [selectedStudentId, setSelectedStudentId] = useState(null);
@@ -222,6 +243,45 @@ const ScadOfficeDashboard = () => {
     { value: '87', label: 'Active Internships' },
     { value: '24', label: 'Pending Reports' }
   ];
+
+  // Mock data for detailed statistics
+  const reportStatistics = {
+    accepted: 43,
+    rejected: 12,
+    flagged: 7
+  };
+
+  const reviewTimeStatistics = {
+    'May': 3.2,
+    'June': 2.5,
+    'July': 2.1,
+    'August': 1.8,
+    'September': 1.5
+  };
+
+  const topCoursesStatistics = {
+    'Software Engineering': 28,
+    'Database Systems': 22,
+    'Web Development': 18,
+    'Computer Networks': 15,
+    'AI & Machine Learning': 12
+  };
+
+  const companyRatingStatistics = {
+    'Tech Solutions Inc.': 4.8,
+    'Global Systems LLC': 4.6,
+    'Digital Innovations': 4.5,
+    'Future Tech': 4.3,
+    'Smart Development': 4.2
+  };
+
+  const internshipCountStatistics = {
+    'Tech Solutions Inc.': 14,
+    'Global Systems LLC': 12,
+    'Digital Innovations': 9,
+    'Future Tech': 8,
+    'Smart Development': 7
+  };
 
   // Mock data for recent activities
   const recentActivities = [
@@ -311,6 +371,18 @@ const ScadOfficeDashboard = () => {
             />
             
             <StatisticsCards stats={statisticsData} />
+            
+            <SectionTitle>Detailed Analytics</SectionTitle>
+            
+            <DetailedStatisticsCharts 
+              reportStats={reportStatistics}
+              reviewTimeStats={reviewTimeStatistics}
+              courseStats={topCoursesStatistics}
+              companyRatingStats={companyRatingStatistics}
+              internshipCountStats={internshipCountStatistics}
+            />
+            
+            <SectionTitle>Recent Activity & Approvals</SectionTitle>
             
             <CardGrid columns={2}>
               <ActivityList 

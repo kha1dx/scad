@@ -5,14 +5,14 @@ import {
   PageHeader, 
   PageTitle
 } from '../../../styles/components';
-import { CardGrid } from '../../../styles/components/ModernCard';
 import styled, { keyframes } from 'styled-components';
 import FacultyReportsList from '../../../components/faculty/FacultyReportsList/FacultyReportsList';
 import FacultyNav from '../../../components/faculty/FacultyNav/FacultyNav';
 import FacultyInternshipListing from '../../../components/faculty/FacultyInternshipListing/FacultyInternshipListing';
 import FacultyDownloadCenter from '../../../components/faculty/FacultyDownloadCenter/FacultyDownloadCenter';
 import FacultyStatistics from '../../../components/faculty/FacultyStatistics/FacultyStatistics';
-import { FaChartLine, FaFileAlt, FaChartBar, FaBriefcase, FaDownload } from 'react-icons/fa';
+import DetailedStatisticsCharts from '../../../components/scadOffice/DetailedStatisticsCharts/DetailedStatisticsCharts';
+
 
 // Animation keyframes
 const titleGlow = keyframes`
@@ -211,6 +211,39 @@ const FacultyDashboard = () => {
     companies: ['Google', 'IBM', 'Nestlé'],
     frequentCompanies: ['Amazon', 'Vodafone', 'Microsoft']
   };
+  
+  // Statistics data required for DetailedStatisticsCharts component
+  const reviewTimeStats = {
+    'Jan': 2.8,
+    'Feb': 2.5, 
+    'Mar': 2.2,
+    'Apr': 1.8,
+    'May': 1.3
+  };
+  
+  const courseStats = {
+    'Software Engineering': 24,
+    'Web Development': 18,
+    'Database Systems': 15,
+    'Computer Networks': 12,
+    'Mobile App Development': 10
+  };
+  
+  const companyRatingStats = {
+    'Google': 4.9,
+    'IBM': 4.7,
+    'Amazon': 4.6,
+    'Microsoft': 4.5,
+    'Vodafone': 4.3
+  };
+  
+  const internshipCountStats = {
+    'Google': 12,
+    'IBM': 10,
+    'Amazon': 8,
+    'Microsoft': 7,
+    'Vodafone': 5
+  };
 
   // View handlers for different dashboard sections
   const renderView = () => {
@@ -224,36 +257,22 @@ const FacultyDashboard = () => {
                 Review student internship reports, monitor internship opportunities, 
                 and generate department performance analytics.
               </WelcomeText>
-            </WelcomeSection>
-            
-            <CardContainer>
-              <StyledCard>
-                <h3>Student Reports</h3>
-                <p>Review and evaluate student internship reports. Accept, flag, or reject reports based on your evaluation.</p>
-                <button className="btn" onClick={() => setActiveView('reports')}>View Reports</button>
-              </StyledCard>
-              
-              <StyledCard>
-                <h3>Available Internships</h3>
-                <p>Browse available internship opportunities for your department students.</p>
-                <button className="btn" onClick={() => setActiveView('internships')}>View Internships</button>
-              </StyledCard>
-              
-              <StyledCard>
-                <h3>Department Statistics</h3>
-                <p>View analytics and trends related to your department's internship program.</p>
-                <button className="btn" onClick={() => setActiveView('statistics')}>View Statistics</button>
-              </StyledCard>
-              
-              <StyledCard>
-                <h3>Download Reports</h3>
-                <p>Generate and download PDF reports for department analysis and record-keeping.</p>
-                <button className="btn" onClick={() => setActiveView('downloads')}>Download Center</button>
-              </StyledCard>
-            </CardContainer>
+            </WelcomeSection>            
+            <DetailedStatisticsCharts
+              reportStats={{
+                accepted: reportStats.accepted,
+                rejected: reportStats.rejected,
+                flagged: reportStats.flagged
+              }}
+              reviewTimeStats={reviewTimeStats}
+              courseStats={courseStats}
+              companyRatingStats={companyRatingStats}
+              internshipCountStats={internshipCountStats}
+            />
+
           </>
         );
-        
+
       case 'reports':
         // Using the faculty-specific FacultyReportsList component
         return <FacultyReportsList />;

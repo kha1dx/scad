@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import {FaUserGraduate, FaHome, FaGraduationCap, FaBuilding, FaFileAlt, FaClipboardList } from 'react-icons/fa';
+import {FaUserGraduate, FaHome, FaGraduationCap, FaFileAlt, FaClipboardList } from 'react-icons/fa';
 import {
   DashboardContainer,
   SpaceBackground,
@@ -23,14 +23,12 @@ import {
   ApplyButton
 } from '../../../styles/components/ProStudentDashboard/styles';
 import styled, { keyframes } from 'styled-components';
-import { glassDeep, glassHover } from '../../../styles/components/common/glassmorphism';
 import { Button, PageTitle } from '../../../styles/components';
 import { PageHeader } from '../../../styles/components';
 
 // Import the components
 import StudentProfile from '../../../components/proStudent/StudentProfile';
 import MajorsList from '../../../components/proStudent/MajorsList/MajorsList';
-import SuggestedCompanies from '../../../components/proStudent/SuggestedCompanies/SuggestedCompanies';
 import Internships from '../../../pages/Internships/Internships';
 import ReportManagement from '../../../components/student/ReportManagement/ReportManagement';
 import ApplicationsList from '../../../components/student/ApplicationsList/ApplicationsList';
@@ -470,7 +468,7 @@ const CompleteProfileButton = styled(Button)`
 
 const StudentDashboard = () => {
   const [activeView, setActiveView] = useState('dashboard');
-  const [notification, setNotification] = useState(null);
+  const [notification] = useState(null);
 
 
   // Mock data for application status
@@ -621,8 +619,6 @@ const StudentDashboard = () => {
         return <MajorsList />;
       case 'internships':
         return <Internships />;
-      case 'companies':
-        return <SuggestedCompanies />;
       case 'reports':
         return <ReportManagement />;
       case 'applications':
@@ -668,12 +664,6 @@ const StudentDashboard = () => {
           onClick={() => setActiveView('majors')}
         >
           <FaGraduationCap /> Majors
-        </NavButton>
-        <NavButton 
-          active={activeView === 'companies'} 
-          onClick={() => setActiveView('companies')}
-        >
-          <FaBuilding /> Companies
         </NavButton>
         <NavButton 
           active={activeView === 'applications'} 

@@ -1,18 +1,17 @@
 import React, { useState, useEffect } from 'react';
-import styled, { keyframes, css } from 'styled-components';
-import { glassMedium, glassHover } from '../../../styles/components/common/glassmorphism';
+import styled, { keyframes } from 'styled-components';
 import { Button, SecondaryButton, DangerButton } from '../../../styles/components/common/buttons';
-import { fadeInAnimation, pulseAnimation } from '../../../styles/components/common/animations';
+import { pulseAnimation } from '../../../styles/components/common/animations';
 import { 
   FormGroup, 
   Label, 
   Input, 
-  Textarea, 
-  Select 
+  Textarea
 } from '../../../styles/components/common/forms';
 import { TabContainer, TabList, Tab, TabPanel } from '../../common/Tabs';
 import { ProfileSection as BaseProfileSection, ItemContainer, ItemHeader, ItemTitle, ItemSubtitle, ItemContent } from '../../common/ProfileSection';
 import ProfileNameWithBadge from '../../common/ProfileNameWithBadge';
+import { FaUser, FaEnvelope, FaPhone, FaMapMarkerAlt, FaGraduationCap, FaBriefcase, FaStar, FaEdit, FaSave, FaTimes } from "react-icons/fa";
 
 // Animation keyframes
 const fadeIn = keyframes`
@@ -116,17 +115,7 @@ const ProfileAvatar = styled.div`
 `;
 
 const ProfileInfo = styled.div`
-  flex: 1;
-`;
-
-const ProfileName = styled.h2`
-  margin: 0 0 0.5rem 0;
-  font-size: 1.5rem;
-  color: rgba(255, 255, 255, 0.95);
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.5rem;
+  flex: 1; 
 `;
 
 const ProfileDetails = styled.p`
@@ -143,54 +132,6 @@ const ProfileActions = styled.div`
 
 const StyledButton = styled(Button)`
   margin-left: 0.75rem;
-`;
-
-// Pro Badge component
-const ProBadge = styled.span`
-  display: inline-flex;
-  align-items: center;
-  background: linear-gradient(135deg, rgba(99, 102, 241, 0.9), rgba(79, 70, 229, 0.9));
-  color: white;
-  font-size: 0.8rem;
-  font-weight: bold;
-  padding: 0.25rem 0.75rem;
-  border-radius: 1rem;
-  margin-left: 0.75rem;
-  box-shadow: 0 0 10px rgba(99, 102, 241, 0.5);
-  animation: pulse 2s infinite;
-  position: relative;
-  z-index: 1;
-  
-  &::before {
-    content: '★';
-    margin-right: 0.25rem;
-  }
-  
-  &::after {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: inherit;
-    border-radius: inherit;
-    filter: blur(5px);
-    z-index: -1;
-    opacity: 0.5;
-  }
-  
-  @keyframes pulse {
-    0% {
-      box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.7);
-    }
-    70% {
-      box-shadow: 0 0 0 10px rgba(99, 102, 241, 0);
-    }
-    100% {
-      box-shadow: 0 0 0 0 rgba(99, 102, 241, 0);
-    }
-  }
 `;
 
 // Form components
@@ -260,6 +201,7 @@ const StudentProfile = ({ defaultTab = 'experience', isProStudent = false }) => 
   const [activeTab, setActiveTab] = useState(defaultTab);
   const [isPro, setIsPro] = useState(isProStudent);
   const [showProPrompt, setShowProPrompt] = useState(false);
+  const [editedProfile, setEditedProfile] = useState(null);
   
   // New state for form data
   const [formData, setFormData] = useState({
@@ -500,17 +442,6 @@ const StudentProfile = ({ defaultTab = 'experience', isProStudent = false }) => 
     setFormData({
       ...formData,
       [name]: value
-    });
-  };
-  
-  const handlePreferenceChange = (e) => {
-    const { name, value } = e.target;
-    setFormData({
-      ...formData,
-      preferences: {
-        ...formData.preferences,
-        [name]: value
-      }
     });
   };
   

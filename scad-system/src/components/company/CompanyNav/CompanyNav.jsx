@@ -2,7 +2,7 @@ import React from 'react';
 import styled from 'styled-components';
 import { keyframes } from 'styled-components';
 import { Button } from '../../../styles/components';
-import { FaChartLine, FaBriefcase, FaUsers, FaClipboardCheck, FaStar } from 'react-icons/fa';
+import { FaChartLine, FaBriefcase, FaUsers, FaClipboardCheck } from 'react-icons/fa';
 
 // Advanced moving neon glow animations
 const neonPulse = keyframes`

@@ -2,7 +2,6 @@ import React from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../../contexts/AuthContext';
 import styled from 'styled-components';
-import { FaBell } from 'react-icons/fa';
 import NotificationBell from '../../shared/NotificationBell';
 
 const HeaderContainer = styled.header`

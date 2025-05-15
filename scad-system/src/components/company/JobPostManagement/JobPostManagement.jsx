@@ -2,8 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { FaPlus, FaUsers } from 'react-icons/fa';
 import {
   Container,
-  HeaderSection,
-  HeaderTitle,
   CreateButton,
   JobPostsGrid,
   EmptyStateContainer,

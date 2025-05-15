@@ -3,7 +3,7 @@
  * Displays a neutral gray popup notification for call endings
  */
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import styled, { keyframes } from "styled-components";
 import { FaPhone, FaTimes } from "react-icons/fa";
 
@@ -107,7 +107,7 @@ const GrayPopupNotification = ({
 }) => {
   const [exiting, setExiting] = useState(false);
 
-  const handleClose = () => {
+  const handleClose = useCallback(() => {
     setExiting(true);
 
     // Allow animation to complete before removing
@@ -116,7 +116,7 @@ const GrayPopupNotification = ({
         onClose();
       }
     }, 300);
-  };
+  }, [onClose]);
 
   useEffect(() => {
     const timer = setTimeout(() => {

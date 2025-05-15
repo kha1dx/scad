@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import styled from 'styled-components';
 import { FaDownload, FaFileAlt, FaChartBar, FaUser } from 'react-icons/fa';
 import { jsPDF } from "jspdf";

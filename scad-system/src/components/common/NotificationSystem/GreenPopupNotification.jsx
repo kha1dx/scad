@@ -3,7 +3,7 @@
  * Displays a green popup notification at the top of the screen
  */
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import styled, { keyframes } from "styled-components";
 import { FaCheck, FaTimes } from "react-icons/fa";
 
@@ -107,7 +107,7 @@ const GreenPopupNotification = ({
 }) => {
   const [exiting, setExiting] = useState(false);
 
-  const handleClose = () => {
+  const handleClose = useCallback(() => {
     setExiting(true);
 
     // Allow animation to complete before removing
@@ -116,7 +116,7 @@ const GreenPopupNotification = ({
         onClose();
       }
     }, 300);
-  };
+  }, [onClose]);
 
   useEffect(() => {
     const timer = setTimeout(() => {

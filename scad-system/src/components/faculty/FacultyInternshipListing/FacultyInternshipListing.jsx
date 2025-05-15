@@ -1,7 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import styled from 'styled-components';
 import { toast } from 'react-toastify';
-import { useAuth } from '../../../contexts/AuthContext';
 import { PageHeader, PageTitle } from '../../../styles/components';
 import internships from '../../../data/mock/internships';
 import {
@@ -26,8 +25,7 @@ import {
   InternshipTag,
   ContentSection,
   ModalOverlay,
-  ModalContent,
-  ApplyButton
+  ModalContent
 } from '../../../styles/components/InternshipListing';
 
 // Faculty-specific styled components
@@ -130,11 +128,9 @@ const StudentSelector = styled.select`
   }
 `;
 
-const FacultyInternshipListing = () => {
-  const { user } = useAuth();
-  
+const FacultyInternshipListing = () => {  
   // State
-  const [internshipsList, setInternshipsList] = useState(internships);
+  const [internshipsList] = useState(internships); // Removed setInternshipsList since it's not used
   const [searchTerm, setSearchTerm] = useState('');
   const [industryFilter, setIndustryFilter] = useState('');
   const [durationFilter, setDurationFilter] = useState('');

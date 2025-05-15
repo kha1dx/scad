@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import styled from 'styled-components';
 import { Card as BaseCard } from '../../../../styles/components';
 import { Button, OutlineButton } from '../../../../styles/components/common/buttons';

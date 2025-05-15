@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import styled from 'styled-components';
-import { Card as BaseCard, IconButton } from '../../../../styles/components';
+import { Card as BaseCard } from '../../../../styles/components';
 import { glassDeep } from '../../../../styles/components/common/glassmorphism';
 import { Button } from '../../../../styles/components/common/buttons';
 

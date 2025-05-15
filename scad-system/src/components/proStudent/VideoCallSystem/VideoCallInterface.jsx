@@ -2,7 +2,6 @@ import React, { useState, useEffect, useRef, useCallback } from "react";
 import styled from "styled-components";
 import { useNotifications } from '../../../contexts/notification';
 import OnlineStatusIndicator from "./OnlineStatusIndicator";
-import GrayPopupNotification from "../../common/NotificationSystem/GrayPopupNotification";
 import { handleEndCallProStudent } from "./handleEndCall";
 import {
   FaVideo,
@@ -11,7 +10,9 @@ import {
   FaMicrophoneSlash,
   FaDesktop,
   FaPhoneSlash,
-  FaTimes,
+  FaExpand,
+  FaCompress,
+  FaUser,
 } from "react-icons/fa";
 
 // Styled components for the video call interface
@@ -411,7 +412,7 @@ const VideoCallInterface = ({ participant, onEndCall }) => {
         <h3>Call with {participant?.name || 'User'}</h3>
         <OnlineStatusIndicator isOnline={true} />
         <CloseButton onClick={handleEndCall}>
-          <FaTimes />
+          <FaUser />
         </CloseButton>
       </CallHeader>
       

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import styled from "styled-components";
 import { FaPhone, FaPhoneSlash } from "react-icons/fa";
 import { useNotifications } from '../../../contexts/notification';
@@ -122,7 +122,7 @@ const RejectButton = styled(ActionButton)`
 `;
 
 const VideoCallNotification = ({ caller, onAccept, onReject, isExiting }) => {
-  const [display, setDisplay] = useState(true);
+  const [display] = useState(true);
   const { addNotification } = useNotifications();
 
   const handleAccept = () => {

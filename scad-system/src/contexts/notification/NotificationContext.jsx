@@ -43,7 +43,7 @@ export const NotificationProvider = ({ children }) => {
         demoNotifications = [
           {
             id: 1,
-            title: 'New Application Received',
+            title: 'New Application Received via email',
             message: 'Sarah Johnson applied for the UI/UX Design Intern position.',
             read: false,
             timestamp: new Date(new Date().getTime() - 30 * 60000).toISOString(),
@@ -53,7 +53,7 @@ export const NotificationProvider = ({ children }) => {
           },
           {
             id: 2,
-            title: 'Application Status Updated',
+            title: 'Application Status Updated via email',
             message: 'Your job posting for Backend Developer has been approved by SCAD Office.',
             read: true,
             timestamp: new Date(new Date().getTime() - 120 * 60000).toISOString(),

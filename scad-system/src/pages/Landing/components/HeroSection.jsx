@@ -122,7 +122,7 @@ const HeroSection = () => {
                     />
                   </svg>
                 </Link>
-                <button className="inline-flex items-center justify-center px-8 py-4 text-base font-semibold text-purple-700 transition-all duration-200 bg-white border-2 border-purple-500 rounded-full hover:bg-purple-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500">
+                <Link to= "/company-register"className="inline-flex items-center justify-center px-8 py-4 text-base font-semibold text-purple-700 transition-all duration-200 bg-white border-2 border-purple-500 rounded-full hover:bg-purple-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500">
                   Register as a Company
                   <svg
                     className="w-5 h-5 ml-2"
@@ -138,7 +138,7 @@ const HeroSection = () => {
                       d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"
                     />
                   </svg>
-                </button>
+                </Link>
               </div>
 
               <div className="hero-stats mt-8 sm:mt-12">

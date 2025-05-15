@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import styled from 'styled-components';
 import { PageHeader, Grid, GridItem } from '../../../styles/components';
 import { SpacePageContainer, GlassContainer, GlowingPageTitle } from '../../../styles/components/CompaniesList';
 import { useNotifications } from '../../../contexts/notification';
@@ -6,6 +7,39 @@ import { scadWorkshops as initialWorkshops } from '../../../data/mock/scadOffice
 import WorkshopsList from './WorkshopsList';
 import WorkshopForm from './WorkshopForm';
 import WorkshopDetails from './WorkshopDetails';
+
+// Close button for modals
+const CloseButton = styled.button`
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(15, 23, 42, 0.6);
+  border: 1px solid rgba(99, 102, 241, 0.3);
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 20px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  z-index: 110;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  
+  &:hover {
+    background: rgba(99, 102, 241, 0.5);
+    transform: scale(1.1);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+    color: rgba(255, 255, 255, 1);
+  }
+  
+  &:active {
+    transform: scale(0.95);
+  }
+`;
 
 const WorkshopsManagement = () => {
   // State for workshops data
@@ -116,43 +150,95 @@ const WorkshopsManagement = () => {
           <GlowingPageTitle>Workshops Management</GlowingPageTitle>
         </PageHeader>
         
-        <Grid columns={isFormOpen || isViewOpen ? 2 : 1}>
-          <GridItem>
-            <WorkshopsList 
-              workshops={filteredWorkshops}
-              onCreateWorkshop={handleCreateWorkshop}
-              onSelectWorkshop={handleSelectWorkshop}
-              onEditWorkshop={handleEditWorkshop}
-              onDeleteWorkshop={handleDeleteWorkshop}
-              filterText={filterText}
-              setFilterText={setFilterText}
-              filterStatus={filterStatus}
-              setFilterStatus={setFilterStatus}
-            />
-          </GridItem>
+        <div className="workshop-content" style={{ position: "relative" }}>
+          {/* Use a modal layout approach instead of grid columns for forms and details */}
+          <WorkshopsList 
+            workshops={filteredWorkshops}
+            onCreateWorkshop={handleCreateWorkshop}
+            onSelectWorkshop={handleSelectWorkshop}
+            onEditWorkshop={handleEditWorkshop}
+            onDeleteWorkshop={handleDeleteWorkshop}
+            filterText={filterText}
+            setFilterText={setFilterText}
+            filterStatus={filterStatus}
+            setFilterStatus={setFilterStatus}
+          />
           
           {isFormOpen && (
-            <GridItem>
-              <WorkshopForm 
-                workshop={isEditing ? selectedWorkshop : null}
-                isEditing={isEditing}
-                onSave={handleSaveWorkshop}
-                onCancel={handleClose}
-              />
-            </GridItem>
+            <div className="modal-container" style={{
+              position: "fixed",
+              top: 0,
+              left: 0,
+              right: 0,
+              bottom: 0,
+              display: "flex",
+              justifyContent: "center",
+              alignItems: "center",
+              backgroundColor: "rgba(15, 23, 42, 0.8)",
+              backdropFilter: "blur(8px)",
+              zIndex: 100,
+              padding: "20px"
+            }}>
+              <CloseButton onClick={handleClose}>×</CloseButton>
+              <div style={{ 
+                width: "95%", 
+                maxWidth: "750px",
+                maxHeight: "85vh",
+                overflow: "auto",
+                borderRadius: "16px",
+                boxShadow: "0 15px 50px rgba(0, 0, 0, 0.3)",
+                scrollbarWidth: "thin",
+                scrollbarColor: "rgba(99, 102, 241, 0.3) rgba(15, 23, 42, 0.2)",
+                position: "relative"
+              }}>
+                <CloseButton onClick={handleClose}>×</CloseButton>
+                <WorkshopForm 
+                  workshop={isEditing ? selectedWorkshop : null}
+                  isEditing={isEditing}
+                  onSave={handleSaveWorkshop}
+                  onCancel={handleClose}
+                />
+              </div>
+            </div>
           )}
           
           {isViewOpen && selectedWorkshop && (
-            <GridItem>
-              <WorkshopDetails 
-                workshop={selectedWorkshop}
-                onEdit={() => handleEditWorkshop(selectedWorkshop)}
-                onDelete={() => handleDeleteWorkshop(selectedWorkshop.id)}
-                onClose={handleClose}
-              />
-            </GridItem>
+            <div className="modal-container" style={{
+              position: "fixed",
+              top: 0,
+              left: 0,
+              right: 0,
+              bottom: 0,
+              display: "flex",
+              justifyContent: "center",
+              alignItems: "center",
+              backgroundColor: "rgba(15, 23, 42, 0.8)",
+              backdropFilter: "blur(8px)",
+              zIndex: 100,
+              padding: "20px"
+            }}>
+              <CloseButton onClick={handleClose}>×</CloseButton>
+              <div style={{ 
+                width: "95%", 
+                maxWidth: "750px",
+                maxHeight: "85vh",
+                overflow: "auto",
+                borderRadius: "16px",
+                boxShadow: "0 15px 50px rgba(0, 0, 0, 0.3)",
+                scrollbarWidth: "thin",
+                scrollbarColor: "rgba(99, 102, 241, 0.3) rgba(15, 23, 42, 0.2)"
+              }}>
+                <CloseButton onClick={handleClose}>×</CloseButton>
+                <WorkshopDetails 
+                  workshop={selectedWorkshop}
+                  onEdit={() => handleEditWorkshop(selectedWorkshop)}
+                  onDelete={() => handleDeleteWorkshop(selectedWorkshop.id)}
+                  onClose={handleClose}
+                />
+              </div>
+            </div>
           )}
-        </Grid>
+        </div>
       </GlassContainer>
     </SpacePageContainer>
   );

@@ -216,7 +216,7 @@ const MajorSemesterSelection = () => {
                   backgroundColor: '#e9ecef',
                   height: '20px',
                   borderRadius: '10px',
-                  overflow: 'hidden',
+                  overflow: 'auto',
                   marginTop: '0.5rem'
                 }}>
                   <div style={{ 

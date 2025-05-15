@@ -1,8 +1,161 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import styled from 'styled-components';
+import { 
+  Textarea, 
+  Label, 
+  FormGroup, 
+  ErrorMessage 
+} from '../../../../styles/components/common/forms';
+import { 
+  Button, 
+  SecondaryButton 
+} from '../../../../styles/components/common/buttons';
+import { glassDeep, glassMedium } from '../../../../styles/components/common/glassmorphism';
 
-const AppealForm = ({ report, onClose, onSubmit }) => {
-  const [appealMessage, setAppealMessage] = useState('');
+const AppealContainer = styled.div`
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  padding: 1.5rem 0;
+  animation: fadeIn 0.3s ease;
+  
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+`;
+
+const AppealHeader = styled.div`
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+  
+  h3 {
+    color: rgba(255, 255, 255, 0.9);
+    margin: 0;
+    font-size: 1.5rem;
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.7));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-weight: 600;
+  }
+  
+  button {
+    background: transparent;
+    border: none;
+    font-size: 1.5rem;
+    cursor: pointer;
+    color: rgba(255, 255, 255, 0.7);
+    
+    &:hover {
+      color: rgba(255, 255, 255, 0.9);
+    }
+  }
+`;
+
+const ReportInfoCard = styled.div`
+  ${glassMedium}
+  border-radius: 12px;
+  padding: 1.25rem;
+  margin-bottom: 1.5rem;
+  border-left: 4px solid ${props => props.statusColor};
+  transition: all 0.3s ease;
+  
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+  }
+`;
+
+const ReportHeader = styled.div`
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+  
+  h4 {
+    margin: 0;
+    color: rgba(255, 255, 255, 0.9);
+  }
+`;
+
+const StatusBadge = styled.span`
+  font-size: 0.75rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+  background-color: ${props => `${props.color}30`};
+  color: ${props => props.color};
+`;
+
+const DateInfo = styled.p`
+  font-size: 0.875rem;
+  color: rgba(255, 255, 255, 0.7);
+  margin: 0 0 0.5rem 0;
+`;
+
+const FacultyFeedback = styled.div`
+  ${glassMedium}
+  border-radius: 12px;
+  padding: 1.25rem;
+  margin-bottom: 1.5rem;
+  border-left: 4px solid ${props => props.statusColor};
+  transition: all 0.3s ease;
+  
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+  }
+  
+  h4 {
+    margin: 0 0 0.75rem 0;
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 1.1rem;
+  }
+  
+  p {
+    margin: 0;
+    color: rgba(255, 255, 255, 0.8);
+    line-height: 1.5;
+  }
+`;
+
+const FormActions = styled.div`
+  display: flex;
+  justify-content: space-between;
+  margin-top: 2rem;
+  
+  @media (max-width: 576px) {
+    flex-direction: column-reverse;
+    gap: 1rem;
+  }
+  
+  button {
+    transition: all 0.3s ease;
+    
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+  }
+`;
+
+const CharacterCount = styled.small`
+  display: block;
+  color: ${props => props.isError ? 'rgba(239, 68, 68, 0.8)' : 'rgba(255, 255, 255, 0.6)'};
+  font-size: 0.75rem;
+  margin-top: 0.25rem;
+  text-align: right;
+`;
+
+const AppealForm = ({ report, onClose, onSubmit, existingAppeal }) => {
+  const [appealMessage, setAppealMessage] = useState(existingAppeal || '');
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (existingAppeal) {
+      setAppealMessage(existingAppeal);
+    }
+  }, [existingAppeal]);
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -12,8 +165,8 @@ const AppealForm = ({ report, onClose, onSubmit }) => {
       return;
     }
     
-    if (appealMessage.length < 20) {
-      setError('Your appeal message is too short. Please provide more details.');
+    if (appealMessage.length < 50) {
+      setError('Your appeal message is too short. Please provide more details (minimum 50 characters).');
       return;
     }
     
@@ -22,179 +175,77 @@ const AppealForm = ({ report, onClose, onSubmit }) => {
 
   const getStatusColor = (status) => {
     switch(status) {
-      case 'flagged': return 'var(--warning-color)';
-      case 'rejected': return 'var(--danger-color)';
-      default: return 'var(--text-secondary)';
+      case 'flagged': return 'rgba(245, 158, 11, 0.9)'; // Amber
+      case 'rejected': return 'rgba(239, 68, 68, 0.9)'; // Red
+      default: return 'rgba(99, 102, 241, 0.9)'; // Indigo
     }
   };
 
   const getStatusLabel = (status) => {
     switch(status) {
-      case 'flagged': return 'Flagged';
+      case 'flagged': return 'Needs Revision';
       case 'rejected': return 'Rejected';
+      case 'under_appeal': return 'Under Appeal';
       default: return status.charAt(0).toUpperCase() + status.slice(1);
     }
   };
 
   return (
-    <div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
-        <h3>Appeal Report</h3>
-        <button 
-          onClick={onClose} 
-          style={{ 
-            backgroundColor: 'transparent', 
-            border: 'none', 
-            fontSize: '1.5rem', 
-            cursor: 'pointer',
-            color: 'var(--text-primary)'
-          }}
-        >
-          &times;
-        </button>
-      </div>
+    <AppealContainer>
+      <AppealHeader>
+        <h3>Appeal Report Decision</h3>
+        <button onClick={onClose}>&times;</button>
+      </AppealHeader>
 
-      <div style={{ 
-        padding: '1rem',
-        backgroundColor: 'var(--light-color)',
-        borderRadius: '8px',
-        marginBottom: '1.5rem',
-        borderLeft: `4px solid ${getStatusColor(report.status)}`
-      }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
-          <h4 style={{ margin: 0 }}>{report.title}</h4>
-          <span style={{ 
-            fontSize: '0.75rem',
-            padding: '0.25rem 0.5rem',
-            borderRadius: '4px',
-            backgroundColor: `${getStatusColor(report.status)}20`,
-            color: getStatusColor(report.status)
-          }}>
+      <ReportInfoCard statusColor={getStatusColor(report.status)}>
+        <ReportHeader>
+          <h4>{report.title}</h4>
+          <StatusBadge color={getStatusColor(report.status)}>
             {getStatusLabel(report.status)}
-          </span>
-        </div>
-        <p style={{ 
-          fontSize: '0.875rem', 
-          color: 'var(--text-secondary)',
-          margin: '0 0 0.5rem 0'
-        }}>
+          </StatusBadge>
+        </ReportHeader>
+        <DateInfo>
           Submitted on {new Date(report.submissionDate).toLocaleDateString()}
-        </p>
-      </div>
+        </DateInfo>
+      </ReportInfoCard>
 
-      {/* Show clarification comments if available */}
-      {report.clarificationComments && report.clarificationComments.length > 0 && (
-        <div style={{ marginBottom: '1.5rem' }}>
-          <h4>Faculty Comments</h4>
-          <div style={{ 
-            padding: '1rem',
-            backgroundColor: 'var(--light-color)',
-            borderRadius: '8px',
-            borderLeft: `4px solid ${getStatusColor(report.status)}`
-          }}>
-            <div style={{ marginBottom: '0.5rem' }}>
-              <span style={{ fontWeight: 'bold' }}>{report.clarificationComments[0].author}</span>
-              <span style={{ 
-                fontSize: '0.875rem', 
-                color: 'var(--text-secondary)',
-                marginLeft: '0.5rem'
-              }}>
-                {new Date(report.clarificationComments[0].date).toLocaleDateString()}
-              </span>
-            </div>
-            <p style={{ margin: 0, whiteSpace: 'pre-line' }}>{report.clarificationComments[0].comment}</p>
-          </div>
-        </div>
+      {/* Show faculty feedback or rejection reason */}
+      {report.rejectionReason && (
+        <FacultyFeedback statusColor={getStatusColor(report.status)}>
+          <h4>{report.status === 'flagged' ? 'Revision Reason' : 'Rejection Reason'}:</h4>
+          <p>{report.rejectionReason}</p>
+        </FacultyFeedback>
       )}
 
       <form onSubmit={handleSubmit}>
-        <div style={{ marginBottom: '1.5rem' }}>
-          <label htmlFor="appealMessage" style={{ display: 'block', marginBottom: '0.5rem', fontWeight: 'bold' }}>
-            Explain why you believe your report should be reconsidered:
-          </label>
-          <textarea
+        <FormGroup>
+          <Label htmlFor="appealMessage">Appeal Message</Label>
+          <Textarea
             id="appealMessage"
             value={appealMessage}
             onChange={(e) => {
               setAppealMessage(e.target.value);
               if (error) setError('');
             }}
-            placeholder="Provide a detailed explanation of why you're appealing this decision. Include any relevant information that may not have been considered."
+            placeholder="Explain why you believe this decision should be reconsidered..."
             rows={6}
-            style={{ 
-              width: '100%', 
-              padding: '0.75rem',
-              borderRadius: '4px',
-              border: error ? '1px solid var(--danger-color)' : '1px solid var(--border-color)'
-            }}
           />
-          {error && (
-            <p style={{ color: 'var(--danger-color)', margin: '0.5rem 0 0 0', fontSize: '0.875rem' }}>
-              {error}
-            </p>
-          )}
-          <p style={{ 
-            fontSize: '0.875rem', 
-            color: 'var(--text-secondary)',
-            margin: '0.5rem 0 0 0'
-          }}>
-            {appealMessage.length} characters (minimum 20)
-          </p>
-        </div>
+          {error && <ErrorMessage>{error}</ErrorMessage>}
+          <CharacterCount isError={appealMessage.length < 50}>
+            Minimum 50 characters. Current: {appealMessage.length}
+          </CharacterCount>
+        </FormGroup>
 
-        <div style={{ 
-          backgroundColor: 'rgba(13, 110, 253, 0.1)',
-          borderRadius: '8px',
-          padding: '1rem',
-          marginBottom: '1.5rem',
-          border: '1px solid rgba(13, 110, 253, 0.2)'
-        }}>
-          <h4 style={{ margin: '0 0 0.5rem 0', color: 'var(--primary-color)' }}>Appeal Guidelines</h4>
-          <ul style={{ 
-            margin: 0,
-            paddingLeft: '1.5rem',
-            fontSize: '0.875rem'
-          }}>
-            <li>Be specific about why you believe the evaluation was incorrect.</li>
-            <li>Focus on factual information rather than emotional appeals.</li>
-            <li>Reference specific parts of your report that meet the requirements.</li>
-            <li>Suggest specific improvements you've made or plan to make (if applicable).</li>
-            <li>Keep your language professional and respectful.</li>
-          </ul>
-        </div>
-
-        <div style={{ display: 'flex', justifyContent: 'space-between', gap: '1rem' }}>
-          <button 
-            type="button" 
-            onClick={onClose}
-            style={{ 
-              flex: '1',
-              padding: '0.75rem',
-              backgroundColor: 'transparent',
-              border: '1px solid var(--border-color)',
-              borderRadius: '4px',
-              cursor: 'pointer'
-            }}
-          >
+        <FormActions>
+          <SecondaryButton type="button" onClick={onClose}>
             Cancel
-          </button>
-          <button 
-            type="submit"
-            style={{ 
-              flex: '1',
-              padding: '0.75rem',
-              backgroundColor: 'var(--primary-color)',
-              color: 'white',
-              border: 'none',
-              borderRadius: '4px',
-              cursor: 'pointer'
-            }}
-          >
+          </SecondaryButton>
+          <Button type="submit">
             Submit Appeal
-          </button>
-        </div>
+          </Button>
+        </FormActions>
       </form>
-    </div>
+    </AppealContainer>
   );
 };
 

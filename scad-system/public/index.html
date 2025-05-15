@@ -41,3 +41,24 @@
     -->
   </body>
 </html>
+<script>
+  // Helper function to fix modal scrolling issues
+  window.fixModalScrolling = function() {
+    setTimeout(function() {
+      const coursesList = document.getElementById('courses-list');
+      if (coursesList) {
+        coursesList.style.overflowY = 'auto';
+        coursesList.style.maxHeight = '40vh';
+        coursesList.style.border = '1px solid rgba(99, 102, 241, 0.3)';
+        console.log('Applied scrolling styles to course list');
+      }
+    }, 500);
+  };
+
+  // Attach event listener
+  document.addEventListener('click', function(e) {
+    if (e.target && e.target.id === 'major-select') {
+      window.fixModalScrolling();
+    }
+  });
+</script>

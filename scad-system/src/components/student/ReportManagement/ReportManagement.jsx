@@ -22,6 +22,7 @@ import InternshipReport from '../InternshipReport/InternshipReport';
 import MajorCoursesSelection from '../MajorCoursesSelection/MajorCoursesSelection';
 import AppealForm from './components/AppealForm';
 import ClarificationComments from './components/ClarificationComments';
+import CompanyEvaluation from './components/CompanyEvaluation';
 
 // Mock data for completed internships
 const mockCompletedInternships = [
@@ -48,13 +49,27 @@ const mockCompletedInternships = [
       solutions: "Implemented a systematic approach to learning the codebase...",
       skillsGained: ["React", "Node.js", "TypeScript", "Agile Development", "Team Collaboration"],
       futureApplications: "The skills gained will be valuable for my future career in software development...",
-      advisorFeedback: "Excellent report demonstrating clear learning outcomes and professional growth."
+      advisorFeedback: "Excellent report demonstrating clear learning outcomes and professional growth.",
+      isFinalized: true
     },
     helpfulCourses: [
       { id: "CS101", name: "Introduction to Programming", code: "CS101" },
       { id: "CS201", name: "Data Structures and Algorithms", code: "CS201" },
       { id: "CS301", name: "Web Development", code: "CS301" }
-    ]
+    ],
+    companyEvaluation: {
+      workEnvironment: 4,
+      mentorship: 5,
+      learningOpportunities: 5,
+      workLifeBalance: 3,
+      compensation: 4,
+      overallExperience: 4,
+      strengths: "Great mentorship program with senior engineers. Regular feedback sessions. Exposure to latest technologies and modern development practices.",
+      improvements: "Work-life balance could be improved during crunch periods. More structured onboarding process would be beneficial for new interns.",
+      additionalComments: "Overall, a fantastic experience that significantly improved my technical skills and professional network.",
+      recommended: true,
+      submissionDate: "2023-09-20"
+    }
   },
   {
     id: "INT002",
@@ -79,12 +94,107 @@ const mockCompletedInternships = [
       solutions: "Developed efficient data preprocessing pipelines...",
       skillsGained: ["Python", "Machine Learning", "Data Analysis", "SQL", "Data Visualization"],
       futureApplications: "The experience will be beneficial for my future work in data science...",
-      advisorFeedback: "Good report showing technical growth and practical application of skills."
+      advisorFeedback: "Good report showing technical growth and practical application of skills.",
+      isFinalized: true
     },
     helpfulCourses: [
       { id: "DS101", name: "Introduction to Data Science", code: "DS101" },
       { id: "DS201", name: "Machine Learning", code: "DS201" },
       { id: "DS301", name: "Big Data Analytics", code: "DS301" }
+    ]
+  },
+  {
+    id: "INT003",
+    position: "UX Design Intern",
+    company: {
+      name: "CreativeUI",
+      logo: "https://via.placeholder.com/50"
+    },
+    startDate: "2022-09-01",
+    endDate: "2022-12-31",
+    duration: 4,
+    location: "Austin, TX",
+    description: "Collaborated with design team to create user interfaces and experiences for mobile and web applications. Conducted user research and usability testing.",
+    report: {
+      id: "R003",
+      title: "Fall 2022 UX Design Internship Report",
+      submissionDate: "2023-01-10",
+      status: "flagged",
+      summary: "During my internship at CreativeUI, I gained valuable experience in user experience design and research...",
+      learningOutcomes: "Learned user-centered design processes and improved my skills with design tools...",
+      challenges: "Balancing user needs with business requirements...",
+      solutions: "Developed a framework for evaluating design decisions...",
+      skillsGained: ["Figma", "User Research", "Prototyping", "Usability Testing", "Design Thinking"],
+      futureApplications: "The design principles I learned will inform my approach to product development...",
+      advisorFeedback: "",
+      rejectionReason: "The report lacks specific examples of your contributions to projects. Please add at least 2-3 detailed case studies of your work, including your design process and outcomes.",
+      isFinalized: true
+    },
+    helpfulCourses: [
+      { id: "DES101", name: "Introduction to Design", code: "DES101" },
+      { id: "DES201", name: "User Experience Design", code: "DES201" }
+    ]
+  },
+  {
+    id: "INT004",
+    position: "Marketing Intern",
+    company: {
+      name: "Global Brand Inc",
+      logo: "https://via.placeholder.com/50"
+    },
+    startDate: "2022-06-01",
+    endDate: "2022-08-31",
+    duration: 3,
+    location: "Chicago, IL",
+    description: "Assisted in developing and executing marketing campaigns. Conducted market research and analyzed campaign performance data.",
+    report: {
+      id: "R004",
+      title: "Summer 2022 Marketing Internship Report",
+      submissionDate: "2022-09-05",
+      status: "rejected",
+      summary: "My internship at Global Brand Inc provided valuable insights into marketing strategy and execution...",
+      learningOutcomes: "Gained practical experience in digital marketing and analytics...",
+      challenges: "Managing multiple campaign deadlines...",
+      solutions: "Implemented project management tools and workflows...",
+      skillsGained: ["Social Media Marketing", "Content Creation", "Analytics", "Campaign Management", "SEO"],
+      futureApplications: "The marketing skills I gained will be applicable to various industries and roles...",
+      advisorFeedback: "",
+      rejectionReason: "This report does not meet the minimum academic standards required. There is insufficient critical analysis of your experience, and the report fails to connect your internship to relevant marketing theories discussed in your coursework. Additionally, the report contains several grammatical errors and lacks professional formatting.",
+      isFinalized: true
+    },
+    helpfulCourses: [
+      { id: "MKT101", name: "Principles of Marketing", code: "MKT101" },
+      { id: "MKT201", name: "Digital Marketing", code: "MKT201" }
+    ],
+    companyEvaluation: {
+      workEnvironment: 2,
+      mentorship: 1,
+      learningOpportunities: 2,
+      workLifeBalance: 3,
+      compensation: 2,
+      overallExperience: 2,
+      strengths: "Good exposure to real-world marketing campaigns. Opportunity to work with diverse marketing channels including social media, email, and content marketing.",
+      improvements: "Very limited mentorship and guidance. Interns were often left to figure things out on their own. More structured learning opportunities and regular feedback sessions would greatly improve the internship experience.",
+      additionalComments: "The internship felt more like cheap labor than an educational opportunity. Most tasks were repetitive and didn't align with learning objectives.",
+      recommended: false,
+      submissionDate: "2022-09-10"
+    }
+  },
+  {
+    id: "INT005",
+    position: "Business Analyst Intern",
+    company: {
+      name: "ConsultCorp",
+      logo: "https://via.placeholder.com/50"
+    },
+    startDate: "2023-09-01",
+    endDate: "2023-12-15",
+    duration: 3.5,
+    location: "Boston, MA",
+    description: "Worked on data analysis projects to provide business insights. Created reports and dashboards to help business stakeholders make informed decisions.",
+    helpfulCourses: [
+      { id: "BA101", name: "Business Analytics", code: "BA101" },
+      { id: "BA201", name: "Data Visualization", code: "BA201" }
     ]
   }
 ];
@@ -290,12 +400,14 @@ const ModalOverlay = styled.div`
   left: 0;
   right: 0;
   bottom: 0;
-  background-color: rgba(0, 0, 0, 0.7);
+  background-color: rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(5px);
   display: flex;
   justify-content: center;
   align-items: center;
   z-index: 1000;
-  animation: fadeIn 0.3s ease;
+  animation: fadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  padding: 20px;
   
   @keyframes fadeIn {
     from { opacity: 0; }
@@ -303,17 +415,76 @@ const ModalOverlay = styled.div`
   }
 `;
 
-const ActionSelectionModal = styled.div`
+const ModalContent = styled.div`
   ${glassDeep}
-  border-radius: 12px;
+  border-radius: 18px;
   padding: 2rem;
   width: 90%;
-  max-width: 500px;
-  animation: slideUp 0.3s ease;
+  max-width: 800px;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+  position: relative;
+  animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  
+  /* Custom scrollbar for better UX */
+  &::-webkit-scrollbar {
+    width: 8px;
+  }
+  
+  &::-webkit-scrollbar-track {
+    background: rgba(15, 23, 42, 0.2);
+    border-radius: 5px;
+  }
+  
+  &::-webkit-scrollbar-thumb {
+    background: rgba(99, 102, 241, 0.6);
+    border-radius: 5px;
+  }
+  
+  &::-webkit-scrollbar-thumb:hover {
+    background: rgba(99, 102, 241, 0.8);
+  }
   
   @keyframes slideUp {
-    from { transform: translateY(20px); opacity: 0; }
+    from { transform: translateY(30px); opacity: 0; }
     to { transform: translateY(0); opacity: 1; }
+  }
+`;
+
+const ActionSelectionModal = styled.div`
+  ${glassDeep}
+  border-radius: 18px;
+  padding: 2rem;
+  width: 90%;
+  max-width: 600px;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+  position: relative;
+  animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  
+  /* Custom scrollbar for better UX */
+  &::-webkit-scrollbar {
+    width: 8px;
+  }
+  
+  &::-webkit-scrollbar-track {
+    background: rgba(15, 23, 42, 0.2);
+    border-radius: 5px;
+  }
+  
+  &::-webkit-scrollbar-thumb {
+    background: rgba(99, 102, 241, 0.6);
+    border-radius: 5px;
+  }
+  
+  &::-webkit-scrollbar-thumb:hover {
+    background: rgba(99, 102, 241, 0.8);
   }
   
   h2 {
@@ -334,22 +505,35 @@ const ActionSelectionModal = styled.div`
     display: flex;
     align-items: center;
     gap: 1rem;
-    padding: 1rem;
+    padding: 1.2rem;
     background: rgba(99, 102, 241, 0.2);
     border: 1px solid rgba(99, 102, 241, 0.3);
-    border-radius: 8px;
+    border-radius: 12px;
     color: white;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: all 0.3s ease;
     
     &:hover {
       background: rgba(99, 102, 241, 0.3);
-      transform: translateY(-2px);
+      transform: translateY(-3px);
+      box-shadow: 0 7px 14px rgba(0, 0, 0, 0.1);
+    }
+    
+    &:active {
+      transform: translateY(-1px);
     }
     
     .icon {
       font-size: 1.5rem;
-      color: rgba(99, 102, 241, 0.8);
+      color: rgba(99, 102, 241, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 40px;
+      
+      svg {
+        filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.1));
+      }
     }
     
     .text {
@@ -358,13 +542,15 @@ const ActionSelectionModal = styled.div`
       h3 {
         margin: 0 0 0.25rem 0;
         font-size: 1.1rem;
-        color: rgba(255, 255, 255, 0.9);
+        color: rgba(255, 255, 255, 0.95);
+        font-weight: 600;
       }
       
       p {
         margin: 0;
         font-size: 0.875rem;
         color: rgba(255, 255, 255, 0.7);
+        line-height: 1.4;
       }
     }
   }
@@ -373,14 +559,23 @@ const ActionSelectionModal = styled.div`
     position: absolute;
     top: 1rem;
     right: 1rem;
-    background: transparent;
-    border: none;
-    color: rgba(255, 255, 255, 0.7);
-    font-size: 1.5rem;
+    background: rgba(99, 102, 241, 0.2);
+    border: 1px solid rgba(99, 102, 241, 0.3);
+    border-radius: 50%;
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 1.25rem;
     cursor: pointer;
+    transition: all 0.2s ease;
     
     &:hover {
-      color: rgba(255, 255, 255, 0.9);
+      background: rgba(99, 102, 241, 0.4);
+      color: rgba(255, 255, 255, 1);
+      transform: rotate(90deg);
     }
   }
 `;
@@ -395,6 +590,7 @@ const ReportManagement = () => {
   const [showCoursesForm, setShowCoursesForm] = useState(false);
   const [showAppealForm, setShowAppealForm] = useState(false);
   const [showActionSelection, setShowActionSelection] = useState(false);
+  const [showCompanyEvaluation, setShowCompanyEvaluation] = useState(false);
 
   useEffect(() => {
     // Simulate API call to fetch completed internships
@@ -426,8 +622,23 @@ const ReportManagement = () => {
 
   const handleShowReportForm = () => {
     if (selectedInternship) {
+      // Validate that we have all required properties before showing the form
+      if (!selectedInternship.company || !selectedInternship.company.name) {
+        console.error("Selected internship missing company data:", selectedInternship);
+        addNotification({
+          title: "Error",
+          message: "Internship data is incomplete. Please try selecting another internship.",
+          type: "error",
+        });
+        return;
+      }
+      
       setShowReportForm(true);
       setShowActionSelection(false);
+      
+      // Log to verify the internship data is correctly passed
+      console.log("Opening report form with internship:", selectedInternship);
+      console.log("Existing report data:", selectedInternship.report);
     } else {
       addNotification({
         title: "Error",
@@ -464,8 +675,33 @@ const ReportManagement = () => {
     }
   };
 
+  const handleShowCompanyEvaluation = () => {
+    if (selectedInternship) {
+      setShowCompanyEvaluation(true);
+      setShowActionSelection(false);
+    } else {
+      addNotification({
+        title: "Error",
+        message: "Please select an internship first.",
+        type: "error",
+      });
+    }
+  };
+
   const handleSaveReport = (report) => {
     try {
+      if (!report) {
+        console.error("Report data is undefined or null");
+        addNotification({
+          title: "Error",
+          message: "No report data provided. Please try again.",
+          type: "error",
+        });
+        return;
+      }
+      
+      console.log("Saving report data:", report);
+      
       const updatedReport = {
         ...report,
         id: report.id || `R${Date.now()}`,
@@ -495,9 +731,7 @@ const ReportManagement = () => {
           message: "Your report draft has been saved. You can continue editing later.",
           type: "info",
         });
-      }
-      
-      if (!report.isFinalized) {
+        
         setShowReportForm(false);
       }
     } catch (error) {
@@ -586,6 +820,42 @@ const ReportManagement = () => {
     }
   };
 
+  const handleSaveCompanyEvaluation = (evaluation) => {
+    try {
+      setCompletedInternships(internships => 
+        internships.map(internship => 
+          internship.id === selectedInternship.id
+            ? { ...internship, companyEvaluation: evaluation }
+            : internship
+        )
+      );
+      
+      setSelectedInternship(prev => ({ ...prev, companyEvaluation: evaluation }));
+      setShowCompanyEvaluation(false);
+      
+      if (evaluation === null) {
+        addNotification({
+          title: "Evaluation Deleted",
+          message: "Your company evaluation has been deleted successfully.",
+          type: "success",
+        });
+      } else {
+        addNotification({
+          title: "Success",
+          message: "Your company evaluation has been saved successfully.",
+          type: "success",
+        });
+      }
+    } catch (error) {
+      console.error('Error saving company evaluation:', error);
+      addNotification({
+        title: "Error",
+        message: "Failed to save your company evaluation. Please try again.",
+        type: "error",
+      });
+    }
+  };
+
   const handleDeleteReport = () => {
     if (window.confirm('Are you sure you want to delete this report? This action cannot be undone.')) {
       try {
@@ -615,34 +885,7 @@ const ReportManagement = () => {
     }
   };
 
-  const handleDeleteCourses = () => {
-    if (window.confirm('Are you sure you want to delete these course selections? This action cannot be undone.')) {
-      try {
-        setCompletedInternships(internships => 
-          internships.map(internship => 
-            internship.id === selectedInternship.id
-              ? { ...internship, helpfulCourses: null }
-              : internship
-          )
-        );
-        
-        setSelectedInternship(prev => ({ ...prev, helpfulCourses: null }));
-        
-        addNotification({
-          title: "Course Selections Deleted",
-          message: "Your course selections have been deleted successfully.",
-          type: "success",
-        });
-      } catch (error) {
-        console.error('Error deleting courses:', error);
-        addNotification({
-          title: "Error",
-          message: "Failed to delete your course selections. Please try again.",
-          type: "error",
-        });
-      }
-    }
-  };
+  // handleDeleteCourses function removed - we want users to be able to select courses but not delete them
 
   const getStatusLabel = (status) => {
     switch (status) {
@@ -727,8 +970,9 @@ const ReportManagement = () => {
               <p><strong>Company:</strong> {internship.company.name}</p>
               <p><strong>Duration:</strong> {internship.duration} months</p>
               <p><strong>Dates:</strong> {internship.startDate} to {internship.endDate}</p>
-              <p><strong>Report:</strong> {internship.report ? 'Submitted' : 'Not submitted'}</p>
+              <p><strong>Report:</strong> {internship.report ? (internship.report.isFinalized ? 'Finalized' : 'Draft') : 'Not submitted'}</p>
               <p><strong>Courses:</strong> {internship.helpfulCourses ? 'Selected' : 'Not selected'}</p>
+              <p><strong>Evaluation:</strong> {internship.companyEvaluation ? 'Submitted' : 'Not submitted'}</p>
             </div>
             
             <div className="internship-actions">
@@ -781,10 +1025,23 @@ const ReportManagement = () => {
                 </svg>
               </div>
               <div className="text">
-                <h3>{selectedInternship.helpfulCourses ? 'View/Edit Courses' : 'Select Courses'}</h3>
-                <p>{selectedInternship.helpfulCourses 
-                  ? 'View or edit courses that helped during this internship' 
-                  : 'Select courses that helped during this internship'}</p>
+                <h3>Select Helpful Courses</h3>
+                <p>Select courses that helped during this internship</p>
+              </div>
+            </div>
+            
+            {/* Company Evaluation Action Button */}
+            <div className="action-button" onClick={handleShowCompanyEvaluation}>
+              <div className="icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path>
+                </svg>
+              </div>
+              <div className="text">
+                <h3>{selectedInternship.companyEvaluation ? 'View/Edit Evaluation' : 'Evaluate Company'}</h3>
+                <p>{selectedInternship.companyEvaluation 
+                  ? 'View or edit your company evaluation' 
+                  : 'Provide feedback about this company'}</p>
               </div>
             </div>
             
@@ -803,20 +1060,7 @@ const ReportManagement = () => {
               </div>
             )}
             
-            {selectedInternship.helpfulCourses && (
-              <div className="action-button" onClick={handleDeleteCourses}>
-                <div className="icon">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <polyline points="3 6 5 6 21 6"></polyline>
-                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
-                  </svg>
-                </div>
-                <div className="text">
-                  <h3>Delete Courses</h3>
-                  <p>Delete your course selections for this internship</p>
-                </div>
-              </div>
-            )}
+            {/* Delete Courses button removed */}
             
             {selectedInternship.report && 
              (selectedInternship.report.status === 'flagged' || selectedInternship.report.status === 'rejected') && (
@@ -832,6 +1076,8 @@ const ReportManagement = () => {
                 </div>
               </div>
             )}
+
+            {/* Duplicate company evaluation button removed */}
           </div>
         </ActionSelectionModal>
       </ModalOverlay>
@@ -846,31 +1092,72 @@ const ReportManagement = () => {
       
       {showActionSelection && renderActionSelectionModal()}
       
-      {showReportForm && (
-        <InternshipReport 
-          internship={selectedInternship} 
-          onClose={() => setShowReportForm(false)} 
-          onSave={handleSaveReport}
-          existingReport={selectedInternship.report}
-        />
+      {showReportForm && selectedInternship && selectedInternship.company && (
+        <ModalOverlay 
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            if (e.target === e.currentTarget) {
+              setShowReportForm(false);
+            }
+          }}
+        >
+          <ModalContent onClick={(e) => e.stopPropagation()}>
+            <InternshipReport 
+              internship={selectedInternship} 
+              onClose={() => setShowReportForm(false)} 
+              onSave={(report) => {
+                handleSaveReport(report);
+                if (report && report.isFinalized) {
+                  setShowReportForm(false);
+                }
+              }}
+              existingReport={selectedInternship.report || null}
+            />
+          </ModalContent>
+        </ModalOverlay>
       )}
       
-      {showCoursesForm && (
-        <MajorCoursesSelection 
-          internship={selectedInternship} 
-          onClose={() => setShowCoursesForm(false)} 
-          onSave={handleSaveCourses}
-          existingCourses={selectedInternship.helpfulCourses}
-        />
-      )}
+{showCoursesForm && selectedInternship && (
+  <MajorCoursesSelection 
+    studentMajor={selectedInternship.major || "Computer Science and Engineering"}
+    internship={selectedInternship} 
+    onClose={() => setShowCoursesForm(false)} 
+    onSave={(courses) => {
+      handleSaveCourses(courses);
+    }}
+    selectedCourses={selectedInternship.helpfulCourses || []}
+  />
+)}
       
       {showAppealForm && selectedInternship && selectedInternship.report && (
-        <AppealForm 
-          report={selectedInternship.report}
-          onClose={() => setShowAppealForm(false)} 
-          onSubmit={handleSubmitAppeal}
-          existingAppeal={selectedInternship.report.appealMessage}
-        />
+        <ModalOverlay onClick={() => setShowAppealForm(false)}>
+          <ModalContent onClick={(e) => e.stopPropagation()}>
+            <AppealForm 
+              report={selectedInternship.report}
+              onClose={() => setShowAppealForm(false)} 
+              onSubmit={(appealMessage) => {
+                handleSubmitAppeal(appealMessage);
+              }}
+              existingAppeal={selectedInternship.report.appealMessage}
+            />
+          </ModalContent>
+        </ModalOverlay>
+      )}
+
+      {showCompanyEvaluation && selectedInternship && (
+        <ModalOverlay onClick={() => setShowCompanyEvaluation(false)}>
+          <ModalContent onClick={(e) => e.stopPropagation()}>
+            <CompanyEvaluation 
+              internship={selectedInternship}
+              onClose={() => setShowCompanyEvaluation(false)}
+              onSave={(evaluation) => {
+                handleSaveCompanyEvaluation(evaluation);
+              }}
+              existingEvaluation={selectedInternship.companyEvaluation}
+            />
+          </ModalContent>
+        </ModalOverlay>
       )}
     </ReportManagementContainer>
   );

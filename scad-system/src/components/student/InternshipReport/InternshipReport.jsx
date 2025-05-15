@@ -283,7 +283,8 @@ const InternshipReport = ({ internship, onClose, onSave, existingReport }) => {
     skillsGained: [],
     futureApplications: '',
     advisorFeedback: '',
-    attachments: []
+    attachments: [],
+    isFinalized: false
   });
   
   const [errors, setErrors] = useState({});
@@ -302,11 +303,21 @@ const InternshipReport = ({ internship, onClose, onSave, existingReport }) => {
     if (existingReport) {
       setReport(existingReport);
     } else if (internship) {
-      // Initialize title with internship info
-      setReport(prev => ({
-        ...prev,
-        title: `Internship Report: ${internship.position} at ${internship.company.name}`
-      }));
+      // Ensure internship has all required properties before initializing
+      if (internship.position && internship.company && internship.company.name) {
+        // Initialize title with internship info
+        setReport(prev => ({
+          ...prev,
+          title: `Internship Report: ${internship.position} at ${internship.company.name}`
+        }));
+      } else {
+        console.error('Internship data is incomplete:', internship);
+        // Set a default title if company data is missing
+        setReport(prev => ({
+          ...prev,
+          title: `Internship Report: ${internship.position || 'My Internship'}`
+        }));
+      }
     }
   }, [existingReport, internship]);
   
@@ -330,7 +341,13 @@ const InternshipReport = ({ internship, onClose, onSave, existingReport }) => {
   const addSkill = () => {
     if (skillInput.trim() === '') return;
     
-    if (!report.skillsGained.includes(skillInput.trim())) {
+    // Ensure report.skillsGained is an array
+    if (!Array.isArray(report.skillsGained)) {
+      setReport(prev => ({
+        ...prev,
+        skillsGained: [skillInput.trim()]
+      }));
+    } else if (!report.skillsGained.includes(skillInput.trim())) {
       setReport(prev => ({
         ...prev,
         skillsGained: [...prev.skillsGained, skillInput.trim()]
@@ -341,6 +358,11 @@ const InternshipReport = ({ internship, onClose, onSave, existingReport }) => {
   };
   
   const removeSkill = (skill) => {
+    if (!Array.isArray(report.skillsGained)) {
+      console.error('Cannot remove skill: skillsGained is not an array', report);
+      return;
+    }
+    
     setReport(prev => ({
       ...prev,
       skillsGained: prev.skillsGained.filter(s => s !== skill)
@@ -348,6 +370,14 @@ const InternshipReport = ({ internship, onClose, onSave, existingReport }) => {
   };
   
   const addSuggestedSkill = (skill) => {
+    if (!Array.isArray(report.skillsGained)) {
+      setReport(prev => ({
+        ...prev,
+        skillsGained: [skill]
+      }));
+      return;
+    }
+    
     if (!report.skillsGained.includes(skill)) {
       setReport(prev => ({
         ...prev,
@@ -386,14 +416,23 @@ const InternshipReport = ({ internship, onClose, onSave, existingReport }) => {
     });
     
     if (validFiles.length > 0) {
-      setReport(prev => ({
-        ...prev,
-        attachments: [...prev.attachments, ...validFiles]
-      }));
+      setReport(prev => {
+        // Ensure attachments is initialized as an array
+        const currentAttachments = Array.isArray(prev.attachments) ? prev.attachments : [];
+        return {
+          ...prev,
+          attachments: [...currentAttachments, ...validFiles]
+        };
+      });
     }
   };
   
   const removeAttachment = (index) => {
+    if (!Array.isArray(report.attachments)) {
+      console.error('Cannot remove attachment: attachments is not an array', report);
+      return;
+    }
+    
     setReport(prev => ({
       ...prev,
       attachments: prev.attachments.filter((_, i) => i !== index)
@@ -403,31 +442,31 @@ const InternshipReport = ({ internship, onClose, onSave, existingReport }) => {
   const validateForm = () => {
     const newErrors = {};
     
-    if (!report.title.trim()) {
+    if (!report.title || !report.title.trim()) {
       newErrors.title = 'Report title is required';
     }
     
-    if (!report.summary.trim() || report.summary.length < 100) {
+    if (!report.summary || !report.summary.trim() || report.summary.length < 100) {
       newErrors.summary = 'Summary should be at least 100 characters';
     }
     
-    if (!report.learningOutcomes.trim()) {
+    if (!report.learningOutcomes || !report.learningOutcomes.trim()) {
       newErrors.learningOutcomes = 'Learning outcomes are required';
     }
     
-    if (!report.challenges.trim()) {
+    if (!report.challenges || !report.challenges.trim()) {
       newErrors.challenges = 'Challenges section is required';
     }
     
-    if (!report.solutions.trim()) {
+    if (!report.solutions || !report.solutions.trim()) {
       newErrors.solutions = 'Solutions section is required';
     }
     
-    if (report.skillsGained.length === 0) {
+    if (!Array.isArray(report.skillsGained) || report.skillsGained.length === 0) {
       newErrors.skillsGained = 'At least one skill is required';
     }
     
-    if (!report.futureApplications.trim()) {
+    if (!report.futureApplications || !report.futureApplications.trim()) {
       newErrors.futureApplications = 'Future applications section is required';
     }
     
@@ -453,30 +492,94 @@ const InternshipReport = ({ internship, onClose, onSave, existingReport }) => {
     setTimeout(() => {
       setIsSubmitting(false);
       
-      // Create a copy of the report with file info instead of file objects
-      // In a real app, you'd upload the files and get URLs or IDs
-      const reportForSaving = {
-        ...report,
-        attachments: report.attachments.map(file => ({
-          name: file.name,
-          size: file.size,
-          type: file.type,
-          lastModified: file.lastModified,
-          // In a real app, this would be replaced with a URL or file ID
-          url: URL.createObjectURL(file)
-        }))
-      };
-      
-      onSave(reportForSaving);
-      
-      addNotification({
-        title: "Report Saved",
-        message: existingReport 
-          ? "Your report has been updated successfully." 
-          : "Your report has been submitted successfully and is pending review.",
-        type: "success"
-      });
+      try {
+        // Create a copy of the report with file info instead of file objects
+        // In a real app, you'd upload the files and get URLs or IDs
+        const reportForSaving = {
+          ...report,
+          attachments: Array.isArray(report.attachments) 
+            ? report.attachments.map(file => ({
+                name: file.name,
+                size: file.size,
+                type: file.type,
+                lastModified: file.lastModified,
+                // In a real app, this would be replaced with a URL or file ID
+                url: URL.createObjectURL(file)
+              }))
+            : []
+        };
+        
+        onSave(reportForSaving);
+        
+        // Only close the form if it's a draft, not when finalizing
+        if (!report.isFinalized) {
+          addNotification({
+            title: "Report Saved",
+            message: existingReport 
+              ? "Your report draft has been updated successfully." 
+              : "Your report draft has been saved successfully.",
+            type: "success"
+          });
+        }
+      } catch (error) {
+        console.error('Error preparing report data:', error);
+        addNotification({
+          title: "Error",
+          message: "An error occurred while processing your report. Please try again.",
+          type: "error"
+        });
+      }
     }, 1500);
+  };
+  
+  const handleFinalize = () => {
+    if (!validateForm()) {
+      addNotification({
+        title: "Validation Error",
+        message: "Please fix the errors in the form before finalizing the report.",
+        type: "error"
+      });
+      return;
+    }
+    
+    // Show confirmation dialog
+    if (window.confirm('Are you sure you want to finalize this report? Once finalized, you cannot make further changes.')) {
+      setReport(prev => ({ ...prev, isFinalized: true }));
+      
+      setTimeout(() => {
+        try {
+          // Create a copy of the report with file info instead of file objects
+          const reportForSaving = {
+            ...report,
+            isFinalized: true,
+            attachments: Array.isArray(report.attachments) 
+              ? report.attachments.map(file => ({
+                  name: file.name,
+                  size: file.size,
+                  type: file.type,
+                  lastModified: file.lastModified,
+                  url: URL.createObjectURL(file)
+                }))
+              : []
+          };
+          
+          onSave(reportForSaving);
+          
+          addNotification({
+            title: "Report Finalized",
+            message: "Your report has been finalized and submitted for review.",
+            type: "success"
+          });
+        } catch (error) {
+          console.error('Error finalizing report:', error);
+          addNotification({
+            title: "Error",
+            message: "An error occurred while finalizing your report. Please try again.",
+            type: "error"
+          });
+        }
+      }, 500);
+    }
   };
   
   return (
@@ -493,12 +596,13 @@ const InternshipReport = ({ internship, onClose, onSave, existingReport }) => {
           <h3>Internship Details</h3>
           <div className="info-grid">
             <div>
-              <p><strong>Company:</strong> {internship.company.name}</p>
-              <p><strong>Position:</strong> {internship.position}</p>
+              <p><strong>Company:</strong> {internship?.company?.name || 'Not specified'}</p>
+              <p><strong>Position:</strong> {internship?.position || 'Not specified'}</p>
             </div>
             <div>
-              <p><strong>Duration:</strong> {internship.duration} months</p>
-              <p><strong>Dates:</strong> {internship.startDate} to {internship.endDate}</p>
+              <p><strong>Duration:</strong> {internship?.duration ? `${internship.duration} months` : 'Not specified'}</p>
+              <p><strong>Dates:</strong> {internship?.startDate && internship?.endDate ? 
+                `${internship.startDate} to ${internship.endDate}` : 'Not specified'}</p>
             </div>
           </div>
         </InternshipInfo>
@@ -582,7 +686,7 @@ const InternshipReport = ({ internship, onClose, onSave, existingReport }) => {
             <SkillsContainer>
               <Label>Skills Gained</Label>
               <SkillsList>
-                {report.skillsGained.map((skill, index) => (
+                {Array.isArray(report.skillsGained) && report.skillsGained.map((skill, index) => (
                   <SkillTag key={index}>
                     {skill}
                     <button
@@ -622,7 +726,7 @@ const InternshipReport = ({ internship, onClose, onSave, existingReport }) => {
                 <p>Suggested skills:</p>
                 <div className="suggested-list">
                   {suggestedSkills
-                    .filter(skill => !report.skillsGained.includes(skill))
+                    .filter(skill => !Array.isArray(report.skillsGained) || !report.skillsGained.includes(skill))
                     .slice(0, 10)
                     .map((skill, index) => (
                       <SuggestedSkillButton
@@ -689,7 +793,7 @@ const InternshipReport = ({ internship, onClose, onSave, existingReport }) => {
                 </small>
               </div>
               
-              {report.attachments.length > 0 && (
+              {Array.isArray(report.attachments) && report.attachments.length > 0 && (
                 <AttachmentsList>
                   {report.attachments.map((file, index) => (
                     <AttachmentItem key={index}>
@@ -723,12 +827,26 @@ const InternshipReport = ({ internship, onClose, onSave, existingReport }) => {
             <SecondaryButton type="button" onClick={onClose}>
               Cancel
             </SecondaryButton>
-            <Button 
-              type="submit" 
-              disabled={isSubmitting}
-            >
-              {isSubmitting ? 'Saving...' : (existingReport ? 'Update Report' : 'Submit Report')}
-            </Button>
+            
+            {!existingReport?.isFinalized ? (
+              <>
+                <Button type="submit" disabled={isSubmitting}>
+                  {isSubmitting ? 'Saving...' : 'Save as Draft'}
+                </Button>
+                <Button 
+                  type="button" 
+                  onClick={handleFinalize}
+                  disabled={isSubmitting}
+                  style={{ backgroundColor: 'rgba(16, 185, 129, 0.8)' }}
+                >
+                  Finalize & Submit
+                </Button>
+              </>
+            ) : (
+              <Button type="button" onClick={onClose}>
+                Close
+              </Button>
+            )}
           </FormActions>
         </ReportForm>
       </div>

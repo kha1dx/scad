@@ -70,6 +70,21 @@ const LoadingContainer = styled.div`
     animation: spin 1s linear infinite;
   }
   
+  @keyframes pulse {
+    0% {
+      transform: scale(0.95);
+      box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.7);
+    }
+    70% {
+      transform: scale(1);
+      box-shadow: 0 0 0 4px rgba(255, 255, 255, 0);
+    }
+    100% {
+      transform: scale(0.95);
+      box-shadow: 0 0 0 0 rgba(255, 255, 255, 0);
+    }
+  }
+  
   @keyframes spin {
     to { transform: rotate(360deg); }
   }
@@ -163,6 +178,36 @@ const RemoveButton = styled(DangerButton)`
   margin-left: 0.5rem;
 `;
 
+// Filter components
+const FilterContainer = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-bottom: 1.5rem;
+  padding: 0.5rem;
+  background: rgba(15, 23, 42, 0.3);
+  border-radius: 8px;
+  border: 1px solid rgba(99, 102, 241, 0.1);
+`;
+
+const FilterButton = styled(Button)`
+  padding: 0.5rem 1rem;
+  background: ${props => props.active ? 'rgba(99, 102, 241, 0.7)' : 'rgba(15, 23, 42, 0.5)'};
+  color: ${props => props.active ? 'rgba(255, 255, 255, 0.95)' : 'rgba(255, 255, 255, 0.7)'};
+  border: 1px solid ${props => props.active ? 'rgba(99, 102, 241, 0.6)' : 'rgba(99, 102, 241, 0.2)'};
+  border-radius: 6px;
+  transition: all 0.3s ease;
+  font-size: 0.85rem;
+  font-weight: ${props => props.active ? '500' : 'normal'};
+  box-shadow: ${props => props.active ? '0 2px 8px rgba(99, 102, 241, 0.2)' : 'none'};
+  
+  &:hover {
+    background: rgba(99, 102, 241, 0.6);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(99, 102, 241, 0.15);
+  }
+`;
+
 const CongratulatoryPrompt = styled.div`
   position: fixed;
   top: 50%;
@@ -203,6 +248,9 @@ const StudentProfile = ({ defaultTab = 'experience', isProStudent = false }) => 
   const [showProPrompt, setShowProPrompt] = useState(false);
   const [editedProfile, setEditedProfile] = useState(null);
   
+  // Add filter state for experience
+  const [filterStatus, setFilterStatus] = useState('all'); // 'all', 'current', 'completed'
+  
   // New state for form data
   const [formData, setFormData] = useState({
     name: '',
@@ -226,7 +274,8 @@ const StudentProfile = ({ defaultTab = 'experience', isProStudent = false }) => 
     startDate: '',
     endDate: '',
     description: '',
-    isInternship: false
+    isInternship: false,
+    status: 'completed'
   });
   
   const [newActivity, setNewActivity] = useState({
@@ -266,9 +315,10 @@ const StudentProfile = ({ defaultTab = 'experience', isProStudent = false }) => 
               company: 'Tech Solutions Inc.',
               position: 'Software Developer Intern',
               startDate: '2023-06-01',
-              endDate: '2023-08-31',
-              description: 'Developed and maintained web applications using React and Node.js.',
-              isInternship: true
+              endDate: null, // Current internship with no end date
+              description: 'Developing and maintaining web applications using React and Node.js.',
+              isInternship: true,
+              status: 'current'
             },
             {
               id: 2,
@@ -277,7 +327,8 @@ const StudentProfile = ({ defaultTab = 'experience', isProStudent = false }) => 
               startDate: '2023-09-01',
               endDate: '2023-11-30',
               description: 'Created responsive UI components and implemented user authentication.',
-              isInternship: true
+              isInternship: true,
+              status: 'completed'
             }
           ],
           activities: [
@@ -316,9 +367,10 @@ const StudentProfile = ({ defaultTab = 'experience', isProStudent = false }) => 
               company: 'Tech Solutions Inc.',
               position: 'Software Developer Intern',
               startDate: '2023-06-01',
-              endDate: '2023-06-30',
+              endDate: null, // Current internship with no end date
               description: 'Assisted in developing and testing web applications using React.',
-              isInternship: true
+              isInternship: true,
+              status: 'current'
             },
             {
               id: 2,
@@ -327,7 +379,8 @@ const StudentProfile = ({ defaultTab = 'experience', isProStudent = false }) => 
               startDate: '2023-07-01',
               endDate: '2023-07-31',
               description: 'Helped create responsive UI components and implemented basic user interactions.',
-              isInternship: true
+              isInternship: true,
+              status: 'completed'
             }
           ],
           activities: [
@@ -382,16 +435,16 @@ const StudentProfile = ({ defaultTab = 'experience', isProStudent = false }) => 
   
   // Function to calculate if a student qualifies for pro status
   const calculateProStatus = (experiences) => {
-    // Filter for internships
-    const internships = experiences.filter(exp => exp.isInternship);
-    console.log('Filtered internships:', internships);
+    // Filter for internships that are completed (not current)
+    const internships = experiences.filter(exp => exp.isInternship && exp.endDate && exp.status !== 'current');
+    console.log('Filtered completed internships:', internships);
     
     // Calculate total internship duration in months
     let totalInternshipMonths = 0;
     
     internships.forEach(internship => {
       const startDate = new Date(internship.startDate);
-      const endDate = internship.endDate ? new Date(internship.endDate) : new Date();
+      const endDate = new Date(internship.endDate);
       
       // Calculate months between dates
       const months = (endDate.getFullYear() - startDate.getFullYear()) * 12 + 
@@ -420,6 +473,7 @@ const StudentProfile = ({ defaultTab = 'experience', isProStudent = false }) => 
     setProfile(formData);
     
     // Check if the student qualifies for pro status after saving
+    // Only check if they don't already have pro status
     if (!isPro) {
       console.log('Checking pro status on save...');
       const hasProStatus = calculateProStatus(formData.experience);
@@ -464,9 +518,25 @@ const StudentProfile = ({ defaultTab = 'experience', isProStudent = false }) => 
   const addExperience = () => {
     if (!newExperience.company || !newExperience.position) return;
     
+    // Create a copy of the experience to modify
+    const updatedNewExperience = {
+      ...newExperience
+    };
+    
+    // If status is set to current, ensure endDate is null 
+    if (updatedNewExperience.status === 'current') {
+      updatedNewExperience.endDate = null;
+    } else {
+      // Make sure there's a valid end date for completed experiences
+      if (!updatedNewExperience.endDate || updatedNewExperience.endDate === '') {
+        updatedNewExperience.status = 'current';
+        updatedNewExperience.endDate = null;
+      }
+    }
+    
     const newItem = {
       id: Date.now(),
-      ...newExperience
+      ...updatedNewExperience
     };
     
     const updatedExperience = [...formData.experience, newItem];
@@ -474,7 +544,8 @@ const StudentProfile = ({ defaultTab = 'experience', isProStudent = false }) => 
     console.log('Updated experiences:', updatedExperience);
     
     // Check if this new experience makes the student eligible for pro status
-    if (!isPro && newExperience.isInternship) {
+    // Only completed internships count toward Pro badge
+    if (!isPro && newExperience.isInternship && newExperience.status === 'completed' && newExperience.endDate) {
       console.log('Checking pro status eligibility...');
       const hasProStatus = calculateProStatus(updatedExperience);
       console.log('Has pro status:', hasProStatus);
@@ -499,7 +570,8 @@ const StudentProfile = ({ defaultTab = 'experience', isProStudent = false }) => 
       startDate: '',
       endDate: '',
       description: '',
-      isInternship: false
+      isInternship: false,
+      status: 'completed'
     });
   };
   
@@ -628,8 +700,13 @@ const StudentProfile = ({ defaultTab = 'experience', isProStudent = false }) => 
   };
   
   const calculateDuration = (startDate, endDate) => {
+    // For current internships (no end date), don't calculate duration
+    if (!endDate) {
+      return "Current";
+    }
+    
     const start = new Date(startDate);
-    const end = endDate ? new Date(endDate) : new Date();
+    const end = new Date(endDate);
     
     // Calculate duration in months, rounding up to ensure 1 month is shown for any month-long internship
     const months = Math.ceil(
@@ -646,6 +723,11 @@ const StudentProfile = ({ defaultTab = 'experience', isProStudent = false }) => 
   
   const formatDateRange = (startDate, endDate) => {
     return `${formatDate(startDate)} - ${formatDate(endDate)}`;
+  };
+  
+  // Function to determine if an experience is current
+  const isCurrentExperience = (experience) => {
+    return !experience.endDate || experience.status === 'current';
   };
 
   const handleTabChange = (tab) => {
@@ -780,6 +862,38 @@ const StudentProfile = ({ defaultTab = 'experience', isProStudent = false }) => 
         {!isTabChanging && (
           <>
             <StyledTabPanel active={activeTab === 'experience'}>
+              {/* Filter buttons */}
+              <div>
+                <h4 style={{ 
+                  marginBottom: '0.5rem', 
+                  color: 'rgba(255, 255, 255, 0.8)',
+                  fontSize: '0.9rem',
+                  fontWeight: '500'
+                }}>
+                  Filter Internships
+                </h4>
+                <FilterContainer>
+                  <FilterButton 
+                    active={filterStatus === 'all'} 
+                    onClick={() => setFilterStatus('all')}
+                  >
+                    All Internships
+                  </FilterButton>
+                  <FilterButton 
+                    active={filterStatus === 'current'} 
+                    onClick={() => setFilterStatus('current')}
+                  >
+                    Current Intern
+                  </FilterButton>
+                  <FilterButton 
+                    active={filterStatus === 'completed'} 
+                    onClick={() => setFilterStatus('completed')}
+                  >
+                    Internship Complete
+                  </FilterButton>
+                </FilterContainer>
+              </div>
+
               {isEditing ? (
                 <>
                   <StyledProfileSection>
@@ -841,24 +955,158 @@ const StudentProfile = ({ defaultTab = 'experience', isProStudent = false }) => 
                         placeholder="Describe your responsibilities and achievements"
                       />
                     </FormGroup>
-                    <FormGroup>
-                      <Label>
-                        <input
-                          type="checkbox"
-                          id="isInternship"
-                          name="isInternship"
-                          checked={newExperience.isInternship}
-                          onChange={handleNewExperienceChange}
-                          style={{ marginRight: '0.5rem' }}
-                        />
-                        This is an internship
-                      </Label>
-                    </FormGroup>
-                    <AddButton onClick={addExperience}>Add Experience</AddButton>
+                    <FormRow>
+                      <FormGroup style={{ display: 'flex', gap: '1rem' }}>
+                        <div
+                          style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            padding: '0.6rem 1rem',
+                            background: newExperience.isInternship ? 'rgba(99, 102, 241, 0.2)' : 'rgba(15, 23, 42, 0.5)',
+                            borderRadius: '6px',
+                            cursor: 'pointer',
+                            transition: 'all 0.2s ease',
+                            border: `1px solid ${newExperience.isInternship ? 'rgba(99, 102, 241, 0.6)' : 'rgba(99, 102, 241, 0.2)'}`,
+                          }}
+                          onClick={() => {
+                            const newIsInternship = !newExperience.isInternship;
+                            setNewExperience({
+                              ...newExperience,
+                              isInternship: newIsInternship
+                            });
+                          }}
+                        >
+                          <input
+                            type="checkbox"
+                            id="isInternship"
+                            name="isInternship"
+                            checked={newExperience.isInternship}
+                            onChange={(e) => {
+                              setNewExperience({
+                                ...newExperience,
+                                isInternship: e.target.checked
+                              });
+                            }}
+                            style={{ 
+                              marginRight: '0.5rem',
+                              width: '16px',
+                              height: '16px',
+                              accentColor: '#6366f1'
+                            }}
+                            onClick={(e) => e.stopPropagation()} // Prevent double toggling
+                          />
+                          <Label 
+                            htmlFor="isInternship" 
+                            style={{ 
+                              margin: 0, 
+                              cursor: 'pointer',
+                              fontWeight: newExperience.isInternship ? '500' : 'normal',
+                              color: newExperience.isInternship ? 'rgba(255, 255, 255, 0.9)' : 'rgba(255, 255, 255, 0.7)'
+                            }}
+                            onClick={(e) => {
+                              e.stopPropagation(); // Prevent double toggling
+                              const newIsInternship = !newExperience.isInternship;
+                              setNewExperience({
+                                ...newExperience,
+                                isInternship: newIsInternship
+                              });
+                            }}
+                          >
+                            This is an internship
+                          </Label>
+                        </div>
+                      
+                        {newExperience.isInternship && (
+                          <div
+                            style={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              padding: '0.6rem 1rem',
+                              background: newExperience.status === 'current' ? 'rgba(99, 102, 241, 0.2)' : 'rgba(15, 23, 42, 0.5)',
+                              borderRadius: '6px',
+                              cursor: 'pointer',
+                              transition: 'all 0.2s ease',
+                              border: `1px solid ${newExperience.status === 'current' ? 'rgba(99, 102, 241, 0.6)' : 'rgba(99, 102, 241, 0.2)'}`,
+                            }}
+                            onClick={() => {
+                              const newStatus = newExperience.status === 'current' ? 'completed' : 'current';
+                              setNewExperience({
+                                ...newExperience,
+                                endDate: newStatus === 'current' ? '' : 'yyyy-MM-dd',
+                                status: newStatus
+                              });
+                            }}
+                          >
+                            <input
+                              type="checkbox"
+                              id="isCurrent"
+                              name="isCurrent"
+                              checked={newExperience.status === 'current'}
+                              onChange={(e) => {
+                                setNewExperience({
+                                  ...newExperience,
+                                  endDate: e.target.checked ? '' : 'yyyy-MM-dd',
+                                  status: e.target.checked ? 'current' : 'completed'
+                                });
+                              }}
+                              style={{ 
+                                marginRight: '0.5rem',
+                                width: '16px',
+                                height: '16px',
+                                accentColor: '#6366f1'
+                              }}
+                              onClick={(e) => e.stopPropagation()} // Prevent double toggling
+                            />
+                            <Label 
+                              htmlFor="isCurrent" 
+                              style={{ 
+                                margin: 0, 
+                                cursor: 'pointer',
+                                fontWeight: newExperience.status === 'current' ? '500' : 'normal',
+                                color: newExperience.status === 'current' ? 'rgba(255, 255, 255, 0.9)' : 'rgba(255, 255, 255, 0.7)'
+                              }}
+                              onClick={(e) => {
+                                e.stopPropagation(); // Prevent double toggling
+                                const newStatus = newExperience.status === 'current' ? 'completed' : 'current';
+                                setNewExperience({
+                                  ...newExperience,
+                                  endDate: newStatus === 'current' ? '' : 'yyyy-MM-dd',
+                                  status: newStatus
+                                });
+                              }}
+                            >
+                              This is a current internship
+                            </Label>
+                          </div>
+                        )}
+                      </FormGroup>
+                    </FormRow>
+                    <AddButton 
+                      onClick={addExperience}
+                      style={{
+                        background: 'rgba(99, 102, 241, 0.7)',
+                        color: 'white',
+                        border: '1px solid rgba(99, 102, 241, 0.3)',
+                        borderRadius: '6px',
+                        padding: '0.6rem 1.2rem',
+                        transition: 'all 0.3s ease',
+                        marginTop: '1.5rem',
+                        fontWeight: '500'
+                      }}
+                    >
+                      Add Experience
+                    </AddButton>
                   </StyledProfileSection>
                   
                   <h3>Your Experience</h3>
-                  {formData.experience.map(exp => (
+                  {formData.experience
+                    .filter(exp => {
+                      if (filterStatus === 'all') return true;
+                      if (filterStatus === 'current') return isCurrentExperience(exp);
+                      if (filterStatus === 'completed') return !isCurrentExperience(exp);
+                      return true;
+                    })
+                    .map(exp => (
                     <ItemContainer key={exp.id}>
                       <ItemHeader>
                         <ItemTitle>
@@ -866,7 +1114,7 @@ const StudentProfile = ({ defaultTab = 'experience', isProStudent = false }) => 
                           {exp.isInternship && <span style={{ fontSize: '0.8rem', marginLeft: '0.5rem', color: 'rgba(99, 102, 241, 0.9)' }}>(Internship)</span>}
                         </ItemTitle>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-                          {exp.isInternship && (
+                          {exp.isInternship && !isCurrentExperience(exp) && (
                             <span style={{ 
                               fontSize: '0.8rem', 
                               color: 'rgba(255, 255, 255, 0.7)',
@@ -875,6 +1123,28 @@ const StudentProfile = ({ defaultTab = 'experience', isProStudent = false }) => 
                               borderRadius: '4px'
                             }}>
                               {calculateDuration(exp.startDate, exp.endDate)}
+                            </span>
+                          )}
+                          {isCurrentExperience(exp) && (
+                            <span style={{ 
+                              fontSize: '0.8rem', 
+                              color: 'white',
+                              background: 'rgba(99, 102, 241, 0.7)',
+                              padding: '0.25rem 0.5rem',
+                              borderRadius: '4px',
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: '0.25rem'
+                            }}>
+                              <span style={{ 
+                                display: 'inline-block', 
+                                width: '6px', 
+                                height: '6px', 
+                                background: 'rgba(255, 255, 255, 0.9)', 
+                                borderRadius: '50%',
+                                animation: 'pulse 1.5s infinite'
+                              }}></span>
+                              Current
                             </span>
                           )}
                           <RemoveButton onClick={() => removeExperience(exp.id)}>Remove</RemoveButton>
@@ -886,24 +1156,55 @@ const StudentProfile = ({ defaultTab = 'experience', isProStudent = false }) => 
                   ))}
                 </>
               ) : (
-                profile.experience.map(exp => (
+                profile.experience
+                  .filter(exp => {
+                    if (filterStatus === 'all') return true;
+                    if (filterStatus === 'current') return isCurrentExperience(exp);
+                    if (filterStatus === 'completed') return !isCurrentExperience(exp);
+                    return true;
+                  })
+                  .map(exp => (
                   <StyledProfileSection key={exp.id}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '0.5rem' }}>
                       <h3>
                         {exp.position}
                         {exp.isInternship && <span style={{ fontSize: '0.8rem', marginLeft: '0.5rem', color: 'rgba(99, 102, 241, 0.9)' }}>(Internship)</span>}
                       </h3>
-                      {exp.isInternship && (
-                        <span style={{ 
-                          fontSize: '0.8rem', 
-                          color: 'rgba(255, 255, 255, 0.7)',
-                          background: 'rgba(99, 102, 241, 0.2)',
-                          padding: '0.25rem 0.5rem',
-                          borderRadius: '4px'
-                        }}>
-                          {calculateDuration(exp.startDate, exp.endDate)}
-                        </span>
-                      )}
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                        {exp.isInternship && !isCurrentExperience(exp) && (
+                          <span style={{ 
+                            fontSize: '0.8rem', 
+                            color: 'rgba(255, 255, 255, 0.7)',
+                            background: 'rgba(99, 102, 241, 0.2)',
+                            padding: '0.25rem 0.5rem',
+                            borderRadius: '4px'
+                          }}>
+                            {calculateDuration(exp.startDate, exp.endDate)}
+                          </span>
+                        )}
+                        {isCurrentExperience(exp) && (
+                          <span style={{ 
+                            fontSize: '0.8rem', 
+                            color: 'white',
+                            background: 'rgba(99, 102, 241, 0.7)',
+                            padding: '0.25rem 0.5rem',
+                            borderRadius: '4px',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '0.25rem'
+                          }}>
+                            <span style={{ 
+                              display: 'inline-block', 
+                              width: '6px', 
+                              height: '6px', 
+                              background: 'rgba(255, 255, 255, 0.9)', 
+                              borderRadius: '50%',
+                              animation: 'pulse 1.5s infinite'
+                            }}></span>
+                            Current
+                          </span>
+                        )}
+                      </div>
                     </div>
                     <p>{exp.company} • {formatDateRange(exp.startDate, exp.endDate)}</p>
                     <p>{exp.description}</p>
@@ -1095,4 +1396,4 @@ const StudentProfile = ({ defaultTab = 'experience', isProStudent = false }) => 
   );
 };
 
-export default StudentProfile; 
+export default StudentProfile;

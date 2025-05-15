@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import styled from "styled-components";
-import { useNotifications } from '../../../contexts/notification';
+import { useNotifications } from "../../../contexts/notification";
 import OnlineStatusIndicator from "./OnlineStatusIndicator";
 import { handleEndCallProStudent } from "./handleEndCall";
 import {
@@ -129,7 +129,8 @@ const UserVideo = styled.div`
 
   /* Remove the special screen sharing positioning */
 
-  img, video {
+  img,
+  video {
     width: 100%;
     height: 100%;
     object-fit: cover;
@@ -283,41 +284,50 @@ const VideoCallInterface = ({ participant, onEndCall }) => {
       setCallNotification(null);
     }, 3000);
   }, []);
-
   const handleEndCall = useCallback(() => {
-    handleEndCallProStudent(streamRef, onEndCall, participant, addNotification);
+    console.log("Manual handleEndCall triggered");
+    handleEndCallProStudent(
+      streamRef,
+      onEndCall,
+      participant,
+      addNotification,
+      false
+    );
   }, [onEndCall, participant, addNotification]);
 
   const handleParticipantLeft = useCallback(() => {
     // Show in-call notification
-    showCallNotification(`${participant?.name || 'User'} left the call`);
-    
+    showCallNotification(`${participant?.name || "User"} left the call`);
+
     // Add system notification
     addNotification({
-      title: 'Participant Left',
-      message: `${participant?.name || 'User'} has left the call`,
-      type: 'info',
-      forRole: 'proStudent'
+      title: "Participant Left",
+      message: `${participant?.name || "User"} has left the call`,
+      type: "info",
+      forRole: "proStudent",
     });
   }, [participant, addNotification, showCallNotification]);
 
   useEffect(() => {
     // Handle clicks outside the video call interface
     const handleClickOutside = (event) => {
-      if (containerRef.current && !containerRef.current.contains(event.target)) {
+      if (
+        containerRef.current &&
+        !containerRef.current.contains(event.target)
+      ) {
         handleEndCall();
       }
     };
-    
+
     // Add event listener only to the specific elements that should close the call
-    const dashboardNav = document.querySelector('nav');
+    const dashboardNav = document.querySelector("nav");
     if (dashboardNav) {
-      dashboardNav.addEventListener('click', handleClickOutside);
+      dashboardNav.addEventListener("click", handleClickOutside);
     }
-    
+
     return () => {
       if (dashboardNav) {
-        dashboardNav.removeEventListener('click', handleClickOutside);
+        dashboardNav.removeEventListener("click", handleClickOutside);
       }
     };
   }, [handleEndCall]);
@@ -326,16 +336,17 @@ const VideoCallInterface = ({ participant, onEndCall }) => {
   useEffect(() => {
     if (isVideoEnabled) {
       // Request access to the webcam
-      navigator.mediaDevices.getUserMedia({ video: true, audio: isAudioEnabled })
-        .then(stream => {
+      navigator.mediaDevices
+        .getUserMedia({ video: true, audio: isAudioEnabled })
+        .then((stream) => {
           streamRef.current = stream;
-          
+
           // Display the video stream if videoRef is available
           if (videoRef.current) {
             videoRef.current.srcObject = stream;
           }
         })
-        .catch(error => {
+        .catch((error) => {
           console.error("Error accessing camera:", error);
           showCallNotification("Could not access camera");
           setIsVideoEnabled(false);
@@ -344,20 +355,20 @@ const VideoCallInterface = ({ participant, onEndCall }) => {
       // Stop the stream if it exists
       if (streamRef.current) {
         const tracks = streamRef.current.getTracks();
-        tracks.forEach(track => track.stop());
+        tracks.forEach((track) => track.stop());
         streamRef.current = null;
-        
+
         if (videoRef.current) {
           videoRef.current.srcObject = null;
         }
       }
     }
-    
+
     // Cleanup function
     return () => {
       if (streamRef.current) {
         const tracks = streamRef.current.getTracks();
-        tracks.forEach(track => track.stop());
+        tracks.forEach((track) => track.stop());
         streamRef.current = null;
       }
     };
@@ -365,57 +376,58 @@ const VideoCallInterface = ({ participant, onEndCall }) => {
 
   // Show notification when user joins the call
   useEffect(() => {
-    showCallNotification(`${participant?.name || 'User'} joined the call`);
+    showCallNotification(`${participant?.name || "User"} joined the call`);
   }, [participant, showCallNotification]);
-  
+
   // Simulate the other participant leaving after some time
   useEffect(() => {
     if (!participant) return;
-    
+
     // Random time between 1-3 minutes for demo purpose
     const randomTime = Math.floor(Math.random() * (180000 - 60000) + 60000);
-    
+
     const timer = setTimeout(() => {
       handleParticipantLeft();
     }, randomTime);
-    
+
     return () => clearTimeout(timer);
   }, [participant, handleParticipantLeft]);
-  
 
   const toggleVideo = () => {
-    setIsVideoEnabled(prev => !prev);
-    showCallNotification(`Camera ${!isVideoEnabled ? 'enabled' : 'disabled'}`);
+    setIsVideoEnabled((prev) => !prev);
+    showCallNotification(`Camera ${!isVideoEnabled ? "enabled" : "disabled"}`);
   };
 
   const toggleAudio = () => {
-    setIsAudioEnabled(prev => !prev);
-    
+    setIsAudioEnabled((prev) => !prev);
+
     // If we have an active stream, toggle the audio tracks
     if (streamRef.current) {
-      streamRef.current.getAudioTracks().forEach(track => {
+      streamRef.current.getAudioTracks().forEach((track) => {
         track.enabled = !isAudioEnabled;
       });
     }
-    
-    showCallNotification(`Microphone ${!isAudioEnabled ? 'unmuted' : 'muted'}`);
+
+    showCallNotification(`Microphone ${!isAudioEnabled ? "unmuted" : "muted"}`);
   };
 
   const toggleScreenShare = () => {
-    setIsScreenSharing(prev => !prev);
-    showCallNotification(`Screen sharing ${!isScreenSharing ? 'started' : 'stopped'}`);
+    setIsScreenSharing((prev) => !prev);
+    showCallNotification(
+      `Screen sharing ${!isScreenSharing ? "started" : "stopped"}`
+    );
   };
 
   return (
-    <VideoCallContainer ref={containerRef} isScreenSharing={isScreenSharing}>      
+    <VideoCallContainer ref={containerRef} isScreenSharing={isScreenSharing}>
       <CallHeader>
-        <h3>Call with {participant?.name || 'User'}</h3>
+        <h3>Call with {participant?.name || "User"}</h3>
         <OnlineStatusIndicator isOnline={true} />
         <CloseButton onClick={handleEndCall}>
           <FaUser />
         </CloseButton>
       </CallHeader>
-      
+
       <CallContent>
         {isScreenSharing ? (
           <>
@@ -423,12 +435,15 @@ const VideoCallInterface = ({ participant, onEndCall }) => {
               <FaDesktop />
               <span>Screen sharing is active</span>
             </ScreenShareContainer>
-            
+
             <ParticipantVideo isScreenSharing={true}>
               {participant ? (
-                <img 
-                  src={participant.avatar || "https://images.unsplash.com/photo-1494790108377-be9c29b29330?ixlib=rb-1.2.1&auto=format&fit=crop&w=634&q=80"} 
-                  alt={participant.name} 
+                <img
+                  src={
+                    participant.avatar ||
+                    "https://images.unsplash.com/photo-1494790108377-be9c29b29330?ixlib=rb-1.2.1&auto=format&fit=crop&w=634&q=80"
+                  }
+                  alt={participant.name}
                 />
               ) : (
                 <div className="video-off">
@@ -441,9 +456,12 @@ const VideoCallInterface = ({ participant, onEndCall }) => {
         ) : (
           <ParticipantVideo>
             {participant ? (
-              <img 
-                src={participant.avatar || "https://images.unsplash.com/photo-1494790108377-be9c29b29330?ixlib=rb-1.2.1&auto=format&fit=crop&w=634&q=80"} 
-                alt={participant.name} 
+              <img
+                src={
+                  participant.avatar ||
+                  "https://images.unsplash.com/photo-1494790108377-be9c29b29330?ixlib=rb-1.2.1&auto=format&fit=crop&w=634&q=80"
+                }
+                alt={participant.name}
               />
             ) : (
               <div className="video-off">
@@ -455,12 +473,12 @@ const VideoCallInterface = ({ participant, onEndCall }) => {
         )}
         <UserVideo>
           {isVideoEnabled ? (
-            <video 
+            <video
               ref={videoRef}
               autoPlay
               playsInline
               muted
-              style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+              style={{ width: "100%", height: "100%", objectFit: "cover" }}
             />
           ) : (
             <div className="video-off">
@@ -469,43 +487,29 @@ const VideoCallInterface = ({ participant, onEndCall }) => {
             </div>
           )}
         </UserVideo>
-        
+
         {callNotification && (
-          <CallNotification>
-            {callNotification}
-          </CallNotification>
+          <CallNotification>{callNotification}</CallNotification>
         )}
       </CallContent>
-      
+
       <CallControls>
-        <ControlButton 
-          onClick={toggleVideo}
-          active={isVideoEnabled}
-        >
+        <ControlButton onClick={toggleVideo} active={isVideoEnabled}>
           {isVideoEnabled ? <FaVideo /> : <FaVideoSlash />}
-          <span>{isVideoEnabled ? 'Disable Video' : 'Enable Video'}</span>
+          <span>{isVideoEnabled ? "Disable Video" : "Enable Video"}</span>
         </ControlButton>
-        
-        <ControlButton 
-          onClick={toggleAudio}
-          active={isAudioEnabled}
-        >
+
+        <ControlButton onClick={toggleAudio} active={isAudioEnabled}>
           {isAudioEnabled ? <FaMicrophone /> : <FaMicrophoneSlash />}
-          <span>{isAudioEnabled ? 'Mute' : 'Unmute'}</span>
+          <span>{isAudioEnabled ? "Mute" : "Unmute"}</span>
         </ControlButton>
-        
-        <ControlButton 
-          onClick={toggleScreenShare}
-          active={isScreenSharing}
-        >
+
+        <ControlButton onClick={toggleScreenShare} active={isScreenSharing}>
           <FaDesktop />
-          <span>{isScreenSharing ? 'Stop Sharing' : 'Share Screen'}</span>
+          <span>{isScreenSharing ? "Stop Sharing" : "Share Screen"}</span>
         </ControlButton>
-        
-        <ControlButton 
-          onClick={handleEndCall}
-          danger
-        >
+
+        <ControlButton onClick={handleEndCall} danger>
           <FaPhoneSlash />
           <span>End Call</span>
         </ControlButton>

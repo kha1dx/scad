@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import styled from "styled-components";
-import { useNotifications } from '../../../contexts/notification';
+import { useNotifications } from "../../../contexts/notification";
 import OnlineStatusIndicator from "./OnlineStatusIndicator";
 import GrayPopupNotification from "../../common/NotificationSystem/GrayPopupNotification";
+import { handleEndCallScadOffice } from "./handleEndCall";
 import {
   FaVideo,
   FaVideoSlash,
@@ -282,23 +283,16 @@ const VideoCallInterface = ({ participant, onEndCall }) => {
     setTimeout(() => {
       setCallNotification(null);
     }, 3000);
-  }, []);  const handleEndCall = useCallback(() => {
-    // Stop all media tracks when ending the call    
-    if (streamRef.current) {
-      const tracks = streamRef.current.getTracks();
-      tracks.forEach((track) => track.stop());
-      streamRef.current = null;
-    }
-
-    if (onEndCall) onEndCall();
-    
-    // Use the new gray notification for call endings
-    addNotification({
-      component: GrayPopupNotification,
-      props: {
-        message: `Call with ${participant?.name || "User"} ended`,
-      }
-    });
+  }, []);
+  const handleEndCall = useCallback(() => {
+    console.log("Manual handleEndCall triggered");
+    handleEndCallScadOffice(
+      streamRef,
+      onEndCall,
+      participant,
+      addNotification,
+      false
+    );
   }, [onEndCall, participant, addNotification]);
 
   const handleParticipantLeft = useCallback(() => {

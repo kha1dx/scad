@@ -1,13 +1,13 @@
 import React, { useState, useEffect } from "react";
 import styled from "styled-components";
-import { useNotifications } from '../../../contexts/notification';
+import { useNotifications } from "../../../contexts/notification";
 import { FaCheck } from "react-icons/fa";
 import {
   VideoCallInterface,
   VideoCallNotification,
   AppointmentNotification,
   OnlineStatusIndicator,
-  IncomingRequestNotification
+  IncomingRequestNotification,
 } from "./index";
 import GreenPopupNotification from "../../common/NotificationSystem/GreenPopupNotification";
 import RedPopupNotification from "../../common/NotificationSystem/RedPopupNotification";
@@ -312,10 +312,13 @@ const VideoCallSystemDemo = () => {
   const [acceptedIncomingRequest, setAcceptedIncomingRequest] = useState(null); // Stores the accepted incoming request
   const [incomingRequestCount, setIncomingRequestCount] = useState(0); // Track number of incoming requests
   const [comingFromDashboard, setComingFromDashboard] = useState(true); // Track if component just mounted from dashboard
-    // Popup notification states
-  const [showRequestAcceptedPopup, setShowRequestAcceptedPopup] = useState(false);
-  const [showIncomingAcceptedPopup, setShowIncomingAcceptedPopup] = useState(false);
-  const [showRequestRejectedPopup, setShowRequestRejectedPopup] = useState(false);
+  // Popup notification states
+  const [showRequestAcceptedPopup, setShowRequestAcceptedPopup] =
+    useState(false);
+  const [showIncomingAcceptedPopup, setShowIncomingAcceptedPopup] =
+    useState(false);
+  const [showRequestRejectedPopup, setShowRequestRejectedPopup] =
+    useState(false);
   const [popupMessage, setPopupMessage] = useState("");
 
   // Mock users data - Career counselors and SCAD office staff
@@ -345,7 +348,7 @@ const VideoCallSystemDemo = () => {
         "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-1.2.1&auto=format&fit=crop&w=634&q=80",
     },
   ];
-  
+
   // Mock appointment data
   const mockAppointment = {
     id: 1,
@@ -356,10 +359,13 @@ const VideoCallSystemDemo = () => {
     status: "accepted",
     date: "2025-05-16T15:30:00",
     topic: "Career Guidance Session",
-  }; 
-    // Automatically trigger appointment notification and incoming call when component mounts
-  useEffect(() => {    // Flag to ensure this only runs once per component mount
-    const hasRun = sessionStorage.getItem("proStudentAppointmentNotificationShown");
+  };
+  // Automatically trigger appointment notification and incoming call when component mounts
+  useEffect(() => {
+    // Flag to ensure this only runs once per component mount
+    const hasRun = sessionStorage.getItem(
+      "proStudentAppointmentNotificationShown"
+    );
 
     if (!hasRun) {
       // Mark notification as shown
@@ -388,23 +394,23 @@ const VideoCallSystemDemo = () => {
     // Only run this effect once when the component is mounted
     if (comingFromDashboard) {
       setComingFromDashboard(false); // Reset the flag
-        // Set a short timeout to simulate a bit of server delay
+      // Set a short timeout to simulate a bit of server delay
       const requestTimer = setTimeout(() => {
         // Add an incoming request and increment count
         if (users.length > 0) {
           setIncomingRequest(users[0]);
           setIncomingRequestCount(1);
-          
+
           // Add notification about incoming request
           addNotification({
             title: "New Appointment Request",
             message: `${users[0].name} is requesting an appointment`,
             type: "info",
-            forRole: "proStudent"
+            forRole: "proStudent",
           });
         }
       }, 1000); // 1 second delay
-      
+
       return () => {
         clearTimeout(requestTimer);
       };
@@ -413,18 +419,23 @@ const VideoCallSystemDemo = () => {
 
   // Effect to trigger incoming appointment request when user clicks on the "incoming" tab
   useEffect(() => {
-    if (activeTab === "incoming" && !incomingRequest && !acceptedIncomingRequest) {
+    if (
+      activeTab === "incoming" &&
+      !incomingRequest &&
+      !acceptedIncomingRequest
+    ) {
       // Set a short timeout to simulate a bit of server delay
-      const requestTimer = setTimeout(() => {        // Set an incoming request
+      const requestTimer = setTimeout(() => {
+        // Set an incoming request
         if (users.length > 0) {
           setIncomingRequest(users[0]);
-          
+
           // Add notification about incoming request
           addNotification({
             title: "New Appointment Request",
             message: `${users[0].name} is requesting an appointment`,
             type: "info",
-            forRole: "proStudent"
+            forRole: "proStudent",
           });
         }
       }, 1000); // 1 second delay
@@ -434,10 +445,10 @@ const VideoCallSystemDemo = () => {
       };
     }
   }, [activeTab, incomingRequest, acceptedIncomingRequest, users]);
-    // Simulate an incoming call - for compatibility with existing code
+  // Simulate an incoming call - for compatibility with existing code
   const simulateIncomingCall = (user) => {
     setIncomingCall(user);
-    
+
     // Auto-dismiss incoming call after 8 seconds if not accepted/rejected
     setTimeout(() => {
       setIncomingCall((currentCall) => {
@@ -448,7 +459,7 @@ const VideoCallSystemDemo = () => {
             title: "Missed Call",
             message: `You missed a call from ${user.name}`,
             type: "info",
-            forRole: "proStudent"
+            forRole: "proStudent",
           });
           return null;
         }
@@ -456,11 +467,12 @@ const VideoCallSystemDemo = () => {
       });
     }, 8000);
   };
-    // Function to simulate random incoming calls for testing purposes
+  // Function to simulate random incoming calls for testing purposes
   const simulateRandomIncomingCall = () => {
-    const onlineUsers = users.filter(user => user.status === 'online');
+    const onlineUsers = users.filter((user) => user.status === "online");
     if (onlineUsers.length > 0) {
-      const randomUser = onlineUsers[Math.floor(Math.random() * onlineUsers.length)];
+      const randomUser =
+        onlineUsers[Math.floor(Math.random() * onlineUsers.length)];
       simulateIncomingCall(randomUser);
     } else {
       // Show notification if no online users
@@ -468,22 +480,22 @@ const VideoCallSystemDemo = () => {
         title: "No Online Users",
         message: "Cannot simulate incoming call as no users are online",
         type: "info",
-        forRole: "proStudent"
+        forRole: "proStudent",
       });
     }
   };
-  
+
   // Add a keyboard shortcut to trigger test calls
   useEffect(() => {
     const handleKeyDown = (e) => {
-      if (e.ctrlKey && e.shiftKey && e.key === 'C') {
+      if (e.ctrlKey && e.shiftKey && e.key === "C") {
         simulateRandomIncomingCall();
       }
     };
 
-    window.addEventListener('keydown', handleKeyDown);
+    window.addEventListener("keydown", handleKeyDown);
     return () => {
-      window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener("keydown", handleKeyDown);
     };
   }, [users]);
 
@@ -493,7 +505,7 @@ const VideoCallSystemDemo = () => {
       // This will run when component unmounts
       sessionStorage.removeItem("proStudentAppointmentNotificationShown");
     };
-  }, []);  // Function to handle requesting an appointment
+  }, []); // Function to handle requesting an appointment
   const requestAppointment = (user) => {
     // Store the user ID being requested
     setRequestingUserId(user.id);
@@ -516,7 +528,7 @@ const VideoCallSystemDemo = () => {
           title: "Appointment Request Rejected",
           message: `Your appointment request with ${user.name} was rejected`,
           type: "info",
-          forRole: "proStudent"
+          forRole: "proStudent",
         });
       } else {
         // Other users will accept as before
@@ -533,11 +545,11 @@ const VideoCallSystemDemo = () => {
           title: "Appointment Request Accepted",
           message: `Your appointment request with ${user.name} was accepted`,
           type: "success",
-          forRole: "proStudent"
+          forRole: "proStudent",
         });
       }
     }, 3000);
-  };  // Function to handle incoming appointment request
+  }; // Function to handle incoming appointment request
   const simulateIncomingRequest = () => {
     // Choose a random online user
     const onlineUsers = users.filter((user) => user.status === "online");
@@ -547,7 +559,7 @@ const VideoCallSystemDemo = () => {
       setIncomingRequest(randomUser);
     }
   };
-    // Function to accept an incoming appointment request
+  // Function to accept an incoming appointment request
   const acceptAppointmentRequest = () => {
     // Store the accepted request
     setAcceptedIncomingRequest(incomingRequest);
@@ -568,10 +580,10 @@ const VideoCallSystemDemo = () => {
       title: "Appointment Request Accepted",
       message: `You accepted an appointment request from ${incomingRequest.name}`,
       type: "success",
-      forRole: "proStudent"
+      forRole: "proStudent",
     });
-  }; 
-  
+  };
+
   // Function to reject an incoming appointment request
   const rejectAppointmentRequest = () => {
     // Store the rejected request information for popup notification
@@ -593,17 +605,17 @@ const VideoCallSystemDemo = () => {
       title: "Appointment Request Rejected",
       message: `You rejected the appointment request from ${rejectedUser.name}`,
       type: "info",
-      forRole: "proStudent"
+      forRole: "proStudent",
     });
-  }; 
-  
+  };
+
   // Function to handle starting a call
   const startCall = (user) => {
     setCurrentParticipant(user);
     setActiveCall(true);
     setAcceptedUserId(null); // Clear accepted state when starting call
     setAcceptedIncomingRequest(null); // Clear accepted incoming request
-    
+
     // Clear any popup notifications
     setShowRequestAcceptedPopup(false);
     setShowIncomingAcceptedPopup(false);
@@ -613,23 +625,23 @@ const VideoCallSystemDemo = () => {
       title: "Call Started",
       message: `You started a call with ${user.name}`,
       type: "info",
-      forRole: "proStudent"
+      forRole: "proStudent",
     });
   };
   // Function to handle ending a call
   const endCall = () => {
     setActiveCall(false);
     setCurrentParticipant(null);
-    
+
     // Show gray notification when user manually ends call
     addNotification({
       component: GrayPopupNotification,
       props: {
-        message: "You ended the call"
-      }
+        message: "You ended the call",
+      },
     });
   };
-  
+
   // Function to handle accepting an incoming call
   const acceptCall = (caller) => {
     setCurrentParticipant(caller);
@@ -643,8 +655,9 @@ const VideoCallSystemDemo = () => {
     setIsExitingCall(true);
     setTimeout(() => {
       setIncomingCall(null);
-      setIsExitingCall(false);    }, 300); // Match the exit animation duration
-  };  // Add a demo button to reset state (for testing only)
+      setIsExitingCall(false);
+    }, 300); // Match the exit animation duration
+  }; // Add a demo button to reset state (for testing only)
   const resetAppointmentState = () => {
     setAcceptedUserId(null);
     setRequestingUserId(null);
@@ -660,37 +673,43 @@ const VideoCallSystemDemo = () => {
     setShowRequestRejectedPopup(false);
     setIncomingRequestCount(0);
     setComingFromDashboard(true);
-    
+
     addNotification({
       title: "System Reset",
       message: "All appointment and call states have been reset",
       type: "info",
-      forRole: "proStudent"
+      forRole: "proStudent",
     });
   };
-
   // Add this useEffect to automatically end calls after 25 seconds
   useEffect(() => {
     // Set up timer to automatically end calls after 25 seconds
     let callEndTimer;
     if (activeCall && currentParticipant) {
       callEndTimer = setTimeout(() => {
+        console.log("Automatically ending call after 25 seconds");
         // End the call
         setActiveCall(false);
-        
-        // Show gray notification that the participant ended the call
-        addNotification({
-          component: GrayPopupNotification,
-          props: {
-            message: `${currentParticipant.name} ended the call`
-          }
-        });
-        
-        // Reset participant
-        setCurrentParticipant(null);
+
+        // Import and use the handleEndCallProStudent function
+        const { handleEndCallProStudent } = require("./handleEndCall");
+        const streamRef = { current: null }; // Dummy streamRef since we don't have a real stream
+        const onEndCall = () => {
+          console.log("Call ended callback triggered");
+          setCurrentParticipant(null);
+        };
+
+        // Pass the automatic flag and ensure enough time to see the notification
+        handleEndCallProStudent(
+          streamRef,
+          onEndCall,
+          currentParticipant,
+          addNotification,
+          true
+        );
       }, 25000);
     }
-    
+
     // Cleanup timer when component unmounts or call ends
     return () => {
       if (callEndTimer) clearTimeout(callEndTimer);
@@ -698,12 +717,10 @@ const VideoCallSystemDemo = () => {
   }, [activeCall, currentParticipant, addNotification]);
 
   return (
-    <div>      
-      <DemoTitle>
-        Video Appointment System
-      </DemoTitle>
-
-      {/* Tab navigation */}      <TabContainer>
+    <div>
+      <DemoTitle>Video Appointment System</DemoTitle>
+      {/* Tab navigation */}{" "}
+      <TabContainer>
         <Tab
           active={activeTab === "request"}
           onClick={() => setActiveTab("request")}
@@ -717,7 +734,6 @@ const VideoCallSystemDemo = () => {
           Incoming Appointments
         </Tab>
       </TabContainer>
-
       {/* Request Tab */}
       {activeTab === "request" && (
         <DemoContainer>
@@ -729,22 +745,36 @@ const VideoCallSystemDemo = () => {
               <div className="user-info">
                 <h4>{user.name}</h4>
                 <p>{user.role}</p>
-              </div>              <div className="status">
+              </div>{" "}
+              <div className="status">
                 <OnlineStatusIndicator isOnline={user.status === "online"} />
-              </div>              {acceptedUserId === user.id ? (
-                <DemoButton onClick={() => startCall(user)} disabled={activeCall}>
+              </div>{" "}
+              {acceptedUserId === user.id ? (
+                <DemoButton
+                  onClick={() => startCall(user)}
+                  disabled={activeCall}
+                >
                   Start Call
                 </DemoButton>
               ) : (
                 <DemoButton
                   onClick={() => requestAppointment(user)}
-                  disabled={user.status === "offline" || requestingUserId !== null}
+                  disabled={
+                    user.status === "offline" || requestingUserId !== null
+                  }
                   style={{
-                    background: user.status === "offline" || requestingUserId !== null
-                      ? "rgba(148, 163, 184, 0.4)" 
-                      : "rgba(79, 70, 229, 0.75)",
-                    cursor: user.status === "offline" || requestingUserId !== null ? "not-allowed" : "pointer",
-                    opacity: user.status === "offline" || requestingUserId !== null ? 0.7 : 1
+                    background:
+                      user.status === "offline" || requestingUserId !== null
+                        ? "rgba(148, 163, 184, 0.4)"
+                        : "rgba(79, 70, 229, 0.75)",
+                    cursor:
+                      user.status === "offline" || requestingUserId !== null
+                        ? "not-allowed"
+                        : "pointer",
+                    opacity:
+                      user.status === "offline" || requestingUserId !== null
+                        ? 0.7
+                        : 1,
                   }}
                 >
                   {requestingUserId === user.id ? (
@@ -758,7 +788,7 @@ const VideoCallSystemDemo = () => {
           ))}
         </DemoContainer>
       )}
-        {/* Incoming Requests Tab */}
+      {/* Incoming Requests Tab */}
       {activeTab === "incoming" && (
         <DemoContainer>
           <h4>Incoming Appointment Requests</h4>
@@ -829,14 +859,13 @@ const VideoCallSystemDemo = () => {
           )}
         </DemoContainer>
       )}
-      
       {/* Video Call Interface */}
       {activeCall && currentParticipant && (
         <VideoCallInterface
           participant={currentParticipant}
           onEndCall={endCall}
-        />      )}
-      
+        />
+      )}
       {/* Green popup notifications */}
       {showRequestAcceptedPopup && (
         <GreenPopupNotification
@@ -862,7 +891,6 @@ const VideoCallSystemDemo = () => {
           onClose={() => setShowRequestRejectedPopup(false)}
         />
       )}
-      
       {/* Incoming Call Notification */}
       {incomingCall && (
         <VideoCallNotification
@@ -871,7 +899,8 @@ const VideoCallSystemDemo = () => {
           onReject={rejectCall}
           isExiting={isExitingCall}
         />
-      )}      {/* Appointment Notification */}
+      )}{" "}
+      {/* Appointment Notification */}
       {showAppointmentNotification && (
         <AppointmentNotification
           appointment={mockAppointment}

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import styled from "styled-components";
 import { useNotifications } from "../../../contexts/notification";
+import { useScadOfficeNotifications } from "../../../utils/notificationUtils";
 import { FaCheck } from "react-icons/fa";
 import {
   VideoCallInterface,
@@ -283,6 +284,7 @@ const WaitingMessage = styled.div`
 
 const VideoCallSystemDemo = () => {
   const { addNotification } = useNotifications();
+  const { notifyAppointmentAccepted } = useScadOfficeNotifications();
   const [activeCall, setActiveCall] = useState(false);
   const [incomingCall, setIncomingCall] = useState(null);
   const [isExitingCall, setIsExitingCall] = useState(false);
@@ -329,14 +331,16 @@ const VideoCallSystemDemo = () => {
       avatar:
         "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?ixlib=rb-1.2.1&auto=format&fit=crop&w=634&q=80",
     },
-  ];
-  // Mock appointment data
+  ]; // Mock appointment data
   const mockAppointment = {
     id: 1,
     user: {
       name: "Sarah Johnson",
       role: "Student",
     },
+    studentName: "Sarah Johnson",
+    studentId: 1,
+    scadOfficeId: 1,
     status: "accepted",
     date: "2025-05-15T14:00:00",
     topic: "Career Guidance Session",
@@ -347,11 +351,12 @@ const VideoCallSystemDemo = () => {
 
     if (!hasRun) {
       // Mark notification as shown
-      sessionStorage.setItem("appointmentNotificationShown", "true");
-
-      // Show appointment notification after 10 seconds
+      sessionStorage.setItem("appointmentNotificationShown", "true"); // Show appointment notification after 10 seconds
       const appointmentTimer = setTimeout(() => {
         setShowAppointmentNotification(true);
+
+        // Also trigger the system notification
+        notifyAppointmentAccepted(mockAppointment);
       }, 10000);
 
       // Simulate incoming call after 20 seconds
@@ -442,12 +447,23 @@ const VideoCallSystemDemo = () => {
     setPopupMessage(
       `You accepted an appointment request from ${incomingRequest.name}`
     );
-    setShowIncomingAcceptedPopup(true);
-
-    // Clear the incoming request
+    setShowIncomingAcceptedPopup(true); // Clear the incoming request
     setIncomingRequest(null);
 
-    // Also add to the notification system
+    // Create a mock appointment object for the student
+    const appointmentData = {
+      id: Date.now(),
+      studentName: incomingRequest.name,
+      studentId: incomingRequest.id,
+      scadOfficeId: 1, // This is the SCAD Office user ID
+      date: new Date().toISOString(),
+      status: "accepted",
+    };
+
+    // Notify through the notification system
+    notifyAppointmentAccepted(appointmentData);
+
+    // Also add a visual notification
     addNotification({
       title: "Appointment Request Accepted",
       message: `You accepted an appointment request from ${incomingRequest.name}`,
@@ -494,13 +510,13 @@ const VideoCallSystemDemo = () => {
   const endCall = () => {
     setActiveCall(false);
     setCurrentParticipant(null);
-    
+
     // Show gray notification when user manually ends call
     addNotification({
       component: GrayPopupNotification,
       props: {
-        message: "You ended the call"
-      }
+        message: "You ended the call",
+      },
     });
   };
   // Function to handle accepting an incoming call
@@ -536,30 +552,35 @@ const VideoCallSystemDemo = () => {
       setIncomingCall(null);
       setIsExitingCall(false);
     }, 300);
-  };
-
-  // Add this useEffect to automatically end calls after 25 seconds
+  }; // Add this useEffect to automatically end calls after 25 seconds
   useEffect(() => {
     // Set up timer to automatically end calls after 25 seconds
     let callEndTimer;
     if (activeCall && currentParticipant) {
       callEndTimer = setTimeout(() => {
+        console.log("Automatically ending call after 25 seconds");
         // End the call
         setActiveCall(false);
-        
-        // Show gray notification that the participant ended the call
-        addNotification({
-          component: GrayPopupNotification,
-          props: {
-            message: `${currentParticipant.name} ended the call`
-          }
-        });
-        
-        // Reset participant
-        setCurrentParticipant(null);
+
+        // Import and use the handleEndCallScadOffice function
+        const { handleEndCallScadOffice } = require("./handleEndCall");
+        const streamRef = { current: null }; // Dummy streamRef since we don't have a real stream
+        const onEndCall = () => {
+          console.log("Call ended callback triggered");
+          setCurrentParticipant(null);
+        };
+
+        // Pass the automatic flag and ensure enough time to see the notification
+        handleEndCallScadOffice(
+          streamRef,
+          onEndCall,
+          currentParticipant,
+          addNotification,
+          true
+        );
       }, 25000);
     }
-    
+
     // Cleanup timer when component unmounts or call ends
     return () => {
       if (callEndTimer) clearTimeout(callEndTimer);

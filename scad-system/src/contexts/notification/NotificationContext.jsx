@@ -1,5 +1,5 @@
-import React, { createContext, useState, useContext, useEffect } from 'react';
-import { useAuth } from '../AuthContext';
+import React, { createContext, useState, useContext, useEffect } from "react";
+import { useAuth } from "../AuthContext";
 
 // Create context
 export const NotificationContext = createContext();
@@ -37,145 +37,175 @@ export const NotificationProvider = ({ children }) => {
    */
   const loadRelevantNotifications = (role) => {
     let demoNotifications = [];
-    
-    switch(role) {
-      case 'company':
+
+    switch (role) {
+      case "company":
         demoNotifications = [
           {
             id: 1,
-            title: 'New Application Received via email',
-            message: 'Sarah Johnson applied for the UI/UX Design Intern position.',
+            title: "New Application Received via email",
+            message:
+              "Sarah Johnson applied for the UI/UX Design Intern position.",
             read: false,
-            timestamp: new Date(new Date().getTime() - 30 * 60000).toISOString(),
-            type: 'application',
-            forRole: 'company',
-            data: { applicationId: 'app123' }
+            timestamp: new Date(
+              new Date().getTime() - 30 * 60000
+            ).toISOString(),
+            type: "application",
+            forRole: "company",
+            data: { applicationId: "app123" },
           },
           {
             id: 2,
-            title: 'Application Status Updated via email',
-            message: 'Your job posting for Backend Developer has been approved by SCAD Office.',
+            title: "Application Status Updated via email",
+            message:
+              "Your job posting for Backend Developer has been approved by SCAD Office.",
             read: true,
-            timestamp: new Date(new Date().getTime() - 120 * 60000).toISOString(),
-            type: 'status',
-            forRole: 'company',
-            data: { jobPostId: 'job456' }
-          }
+            timestamp: new Date(
+              new Date().getTime() - 120 * 60000
+            ).toISOString(),
+            type: "status",
+            forRole: "company",
+            data: { jobPostId: "job456" },
+          },
         ];
         break;
-        
-      case 'scadOffice':
+
+      case "scadOffice":
         demoNotifications = [
           {
             id: 3,
-            title: 'Appointment Accepted',
-            message: 'Student Ahmed has accepted your appointment scheduled for May 15, 2025.',
+            title: "Appointment Accepted",
+            message:
+              "Student Ahmed has accepted your appointment scheduled for May 15, 2025.",
             read: false,
-            timestamp: new Date(new Date().getTime() - 45 * 60000).toISOString(),
-            type: 'appointment',
-            forRole: 'scadOffice',
-            data: { appointmentId: 'apt789' }
+            timestamp: new Date(
+              new Date().getTime() - 45 * 60000
+            ).toISOString(),
+            type: "appointment",
+            forRole: "scadOffice",
+            data: { appointmentId: "apt789" },
           },
           {
             id: 4,
-            title: 'New Company Registration',
-            message: 'TechCorp has registered and is awaiting approval.',
+            title: "New Company Registration",
+            message: "TechCorp has registered and is awaiting approval.",
             read: true,
-            timestamp: new Date(new Date().getTime() - 8 * 60 * 60000).toISOString(),
-            type: 'registration',
-            forRole: 'scadOffice',
-            data: { companyId: 'comp234' }
-          }
+            timestamp: new Date(
+              new Date().getTime() - 8 * 60 * 60000
+            ).toISOString(),
+            type: "registration",
+            forRole: "scadOffice",
+            data: { companyId: "comp234" },
+          },
         ];
         break;
-        
-      case 'proStudent':
+
+      case "proStudent":
         demoNotifications = [
           {
             id: 5,
-            title: 'New Internship Cycle',
-            message: 'Summer 2025 internship cycle has begun ends in June. Start applying now!',
+            title: "New Internship Cycle",
+            message:
+              "Summer 2025 internship cycle has begun ends in June. Start applying now!",
             read: false,
-            timestamp: new Date(new Date().getTime() - 12 * 60 * 60000).toISOString(),
-            type: 'cycle',
-            forRole: 'proStudent',
-            data: { cycleId: 'cyc345' }
+            timestamp: new Date(
+              new Date().getTime() - 12 * 60 * 60000
+            ).toISOString(),
+            type: "cycle",
+            forRole: "proStudent",
+            data: { cycleId: "cyc345" },
           },
           {
             id: 6,
-            title: 'Report Status Updated',
-            message: 'Your internship report has been approved by your academic supervisor.',
+            title: "Report Status Updated",
+            message:
+              "Your internship report has been approved by your academic supervisor.",
             read: false,
-            timestamp: new Date(new Date().getTime() - 3 * 60 * 60000).toISOString(),
-            type: 'report',
-            forRole: 'proStudent',
-            data: { reportId: 'rep567' }
+            timestamp: new Date(
+              new Date().getTime() - 3 * 60 * 60000
+            ).toISOString(),
+            type: "report",
+            forRole: "proStudent",
+            data: { reportId: "rep567" },
           },
           {
             id: 7,
-            title: 'Upcoming Workshop',
+            title: "Upcoming Workshop",
             message: 'Reminder: "Resume Building Workshop" starts in 2 days.',
             read: true,
-            timestamp: new Date(new Date().getTime() - 24 * 60 * 60000).toISOString(),
-            type: 'workshop',
-            forRole: 'proStudent',
-            data: { workshopId: 'wks678' }
+            timestamp: new Date(
+              new Date().getTime() - 24 * 60 * 60000
+            ).toISOString(),
+            type: "workshop",
+            forRole: "proStudent",
+            data: { workshopId: "wks678" },
           },
           {
             id: 8,
-            title: 'New Workshop Message',
-            message: 'Linda posted: "Will we receive certificates after completion?"',
+            title: "New Workshop Message",
+            message:
+              'Linda posted: "Will we receive certificates after completion?"',
             read: false,
-            timestamp: new Date(new Date().getTime() - 2 * 60 * 60000).toISOString(),
-            type: 'message',
-            forRole: 'proStudent',
-            data: { workshopId: 'wks678', messageId: 'msg123' }
+            timestamp: new Date(
+              new Date().getTime() - 2 * 60 * 60000
+            ).toISOString(),
+            type: "message",
+            forRole: "proStudent",
+            data: { workshopId: "wks678", messageId: "msg123" },
           },
           {
             id: 9,
-            title: 'Appointment Confirmed',
-            message: 'SCAD Officer has accepted your appointment request for May 18, 2025.',
+            title: "Appointment Confirmed",
+            message:
+              "SCAD Officer has accepted your appointment request for May 18, 2025.",
             read: true,
-            timestamp: new Date(new Date().getTime() - 50 * 60000).toISOString(),
-            type: 'appointment',
-            forRole: 'proStudent',
-            data: { appointmentId: 'apt890' }
-          }
+            timestamp: new Date(
+              new Date().getTime() - 50 * 60000
+            ).toISOString(),
+            type: "appointment",
+            forRole: "proStudent",
+            data: { appointmentId: "apt890" },
+          },
         ];
         break;
-        
-      case 'student':
+
+      case "student":
         demoNotifications = [
           {
             id: 10,
-            title: 'New Internship Cycle',
-            message: 'Summer 2025 internship cycle has begun ends in June. Start applying now!',
+            title: "New Internship Cycle",
+            message:
+              "Summer 2025 internship cycle has begun ends in June. Start applying now!",
             read: false,
-            timestamp: new Date(new Date().getTime() - 12 * 60 * 60000).toISOString(),
-            type: 'cycle',
-            forRole: 'student',
-            data: { cycleId: 'cyc345' }
+            timestamp: new Date(
+              new Date().getTime() - 12 * 60 * 60000
+            ).toISOString(),
+            type: "cycle",
+            forRole: "student",
+            data: { cycleId: "cyc345" },
           },
           {
             id: 11,
-            title: 'Report Status Updated',
-            message: 'Your internship report has been approved by your academic supervisor.',
+            title: "Report Status Updated",
+            message:
+              "Your internship report has been approved by your academic supervisor.",
             read: true,
-            timestamp: new Date(new Date().getTime() - 5 * 60 * 60000).toISOString(),
-            type: 'report',
-            forRole: 'student',
-            data: { reportId: 'rep901' }
-          }
+            timestamp: new Date(
+              new Date().getTime() - 5 * 60 * 60000
+            ).toISOString(),
+            type: "report",
+            forRole: "student",
+            data: { reportId: "rep901" },
+          },
         ];
         break;
-        
+
       default:
         demoNotifications = [];
     }
-    
+
     setNotifications(demoNotifications);
   };
-
   /**
    * Add a new notification with role checking
    */
@@ -183,35 +213,38 @@ export const NotificationProvider = ({ children }) => {
     // Check if it's a component-based notification
     if (notification.component) {
       // Show component notification directly
+      console.log("Adding component notification:", notification);
       const NotificationComponent = notification.component;
       setPopupNotification({
         id: Date.now(),
         component: NotificationComponent,
-        props: notification.props || {}
+        props: notification.props || {},
       });
       return null;
     }
-    
+
     // Validate if the notification is meant for the current user's role
     if (user && notification.forRole && notification.forRole !== user.role) {
-      console.warn(`Notification not added: Target role ${notification.forRole} doesn't match current user role ${user.role}`);
+      console.warn(
+        `Notification not added: Target role ${notification.forRole} doesn't match current user role ${user.role}`
+      );
       return null;
     }
-    
+
     const newNotification = {
       id: Date.now(),
       read: false,
       timestamp: new Date().toISOString(),
-      ...notification
+      ...notification,
     };
-    
-    setNotifications(prev => [newNotification, ...prev]);
-    
+
+    setNotifications((prev) => [newNotification, ...prev]);
+
     // Send an email if required
     if (sendEmail && user?.email) {
       sendEmailNotification(user.email, newNotification);
     }
-    
+
     return newNotification.id;
   };
 
@@ -229,7 +262,7 @@ export const NotificationProvider = ({ children }) => {
   const addCompanyNotification = (notification) => {
     return addNotification({
       ...notification,
-      forRole: 'company'
+      forRole: "company",
     });
   };
 
@@ -239,7 +272,7 @@ export const NotificationProvider = ({ children }) => {
   const addScadOfficeNotification = (notification) => {
     return addNotification({
       ...notification,
-      forRole: 'scadOffice'
+      forRole: "scadOffice",
     });
   };
 
@@ -249,7 +282,7 @@ export const NotificationProvider = ({ children }) => {
   const addProStudentNotification = (notification) => {
     return addNotification({
       ...notification,
-      forRole: 'proStudent'
+      forRole: "proStudent",
     });
   };
 
@@ -259,7 +292,7 @@ export const NotificationProvider = ({ children }) => {
   const addStudentNotification = (notification) => {
     return addNotification({
       ...notification,
-      forRole: 'student'
+      forRole: "student",
     });
   };
 
@@ -269,10 +302,12 @@ export const NotificationProvider = ({ children }) => {
   const notifyApplicationStatusChange = (application, status) => {
     if (application.studentId) {
       addStudentNotification({
-        title: 'Application Status Updated',
-        message: `Your application for ${application.position} has been ${status.toLowerCase()}.`,
-        type: 'status',
-        data: { applicationId: application.id }
+        title: "Application Status Updated",
+        message: `Your application for ${
+          application.position
+        } has been ${status.toLowerCase()}.`,
+        type: "status",
+        data: { applicationId: application.id },
       });
     }
   };
@@ -283,10 +318,10 @@ export const NotificationProvider = ({ children }) => {
   const notifyNewApplication = (application) => {
     if (application.companyId) {
       addCompanyNotification({
-        title: 'New Application Received',
+        title: "New Application Received",
         message: `${application.studentName} applied for the ${application.position} position.`,
-        type: 'application',
-        data: { applicationId: application.id }
+        type: "application",
+        data: { applicationId: application.id },
       });
     }
   };
@@ -297,10 +332,10 @@ export const NotificationProvider = ({ children }) => {
   const notifyAppointmentAccepted = (appointment) => {
     if (appointment.scadOfficeId) {
       addScadOfficeNotification({
-        title: 'Appointment Accepted',
+        title: "Appointment Accepted",
         message: `Student ${appointment.studentName} has accepted your appointment scheduled for ${appointment.date}.`,
-        type: 'appointment',
-        data: { appointmentId: appointment.id }
+        type: "appointment",
+        data: { appointmentId: appointment.id },
       });
     }
   };
@@ -309,27 +344,27 @@ export const NotificationProvider = ({ children }) => {
    * Notify about internship cycle
    */
   const notifyInternshipCycle = (cycle, isUpcoming = false) => {
-    const title = isUpcoming 
-      ? 'Upcoming Internship Cycle' 
-      : 'New Internship Cycle';
-    
+    const title = isUpcoming
+      ? "Upcoming Internship Cycle"
+      : "New Internship Cycle";
+
     const message = isUpcoming
       ? `The ${cycle.name} internship cycle starts in ${cycle.daysUntilStart} days.`
       : `The ${cycle.name} internship cycle has begun and ends on ${cycle.endDate}. Start applying now!`;
-    
+
     // Notify both student types
     addStudentNotification({
       title,
       message,
-      type: 'cycle',
-      data: { cycleId: cycle.id }
+      type: "cycle",
+      data: { cycleId: cycle.id },
     });
-    
+
     addProStudentNotification({
       title,
       message,
-      type: 'cycle',
-      data: { cycleId: cycle.id }
+      type: "cycle",
+      data: { cycleId: cycle.id },
     });
   };
 
@@ -339,29 +374,31 @@ export const NotificationProvider = ({ children }) => {
   const notifyReportStatus = (report) => {
     const status = report.status.toLowerCase();
     const title = `Report Status Updated`;
-    let message = '';
-    
-    if (status === 'approved') {
+    let message = "";
+
+    if (status === "approved") {
       message = `Your internship report has been approved by your academic supervisor.`;
-    } else if (status === 'rejected') {
-      message = `Your internship report has been rejected. ${report.feedback || ''}`;
-    } else if (status === 'pending') {
+    } else if (status === "rejected") {
+      message = `Your internship report has been rejected. ${
+        report.feedback || ""
+      }`;
+    } else if (status === "pending") {
       message = `Your internship report is now under review by your academic supervisor.`;
     }
-    
-    if (report.studentType === 'proStudent') {
+
+    if (report.studentType === "proStudent") {
       addProStudentNotification({
         title,
         message,
-        type: 'report',
-        data: { reportId: report.id }
+        type: "report",
+        data: { reportId: report.id },
       });
     } else {
       addStudentNotification({
         title,
         message,
-        type: 'report',
-        data: { reportId: report.id }
+        type: "report",
+        data: { reportId: report.id },
       });
     }
   };
@@ -371,10 +408,10 @@ export const NotificationProvider = ({ children }) => {
    */
   const notifyUpcomingWorkshop = (workshop) => {
     addProStudentNotification({
-      title: 'Upcoming Workshop',
+      title: "Upcoming Workshop",
       message: `Reminder: "${workshop.title}" starts in ${workshop.daysUntilStart} days.`,
-      type: 'workshop',
-      data: { workshopId: workshop.id }
+      type: "workshop",
+      data: { workshopId: workshop.id },
     });
   };
 
@@ -383,10 +420,10 @@ export const NotificationProvider = ({ children }) => {
    */
   const notifyWorkshopMessage = (message, workshop) => {
     addProStudentNotification({
-      title: 'New Workshop Message',
+      title: "New Workshop Message",
       message: `${message.author} posted: "${message.content}"`,
-      type: 'message',
-      data: { workshopId: workshop.id, messageId: message.id }
+      type: "message",
+      data: { workshopId: workshop.id, messageId: message.id },
     });
   };
 
@@ -396,10 +433,10 @@ export const NotificationProvider = ({ children }) => {
   const notifyStudentAppointmentAccepted = (appointment) => {
     if (appointment.studentId) {
       addStudentNotification({
-        title: 'Appointment Confirmed',
+        title: "Appointment Confirmed",
         message: `SCAD Officer has accepted your appointment request for ${appointment.date}.`,
-        type: 'appointment',
-        data: { appointmentId: appointment.id }
+        type: "appointment",
+        data: { appointmentId: appointment.id },
       });
     }
   };
@@ -408,10 +445,10 @@ export const NotificationProvider = ({ children }) => {
    * Mark a notification as read
    */
   const markAsRead = (notificationId) => {
-    setNotifications(prev => 
-      prev.map(notification => 
-        notification.id === notificationId 
-          ? { ...notification, read: true } 
+    setNotifications((prev) =>
+      prev.map((notification) =>
+        notification.id === notificationId
+          ? { ...notification, read: true }
           : notification
       )
     );
@@ -421,8 +458,8 @@ export const NotificationProvider = ({ children }) => {
    * Mark all notifications as read
    */
   const markAllAsRead = () => {
-    setNotifications(prev => 
-      prev.map(notification => ({ ...notification, read: true }))
+    setNotifications((prev) =>
+      prev.map((notification) => ({ ...notification, read: true }))
     );
   };
 
@@ -430,8 +467,8 @@ export const NotificationProvider = ({ children }) => {
    * Delete a notification
    */
   const deleteNotification = (notificationId) => {
-    setNotifications(prev => 
-      prev.filter(notification => notification.id !== notificationId)
+    setNotifications((prev) =>
+      prev.filter((notification) => notification.id !== notificationId)
     );
   };
 
@@ -439,9 +476,9 @@ export const NotificationProvider = ({ children }) => {
    * Delete all notifications related to a workshop
    */
   const deleteWorkshopNotifications = (workshopId) => {
-    setNotifications(prev => 
-      prev.filter(notification => 
-        !(notification.data?.workshopId === workshopId)
+    setNotifications((prev) =>
+      prev.filter(
+        (notification) => !(notification.data?.workshopId === workshopId)
       )
     );
   };
@@ -450,7 +487,7 @@ export const NotificationProvider = ({ children }) => {
    * Get the count of unread notifications
    */
   const getUnreadCount = () => {
-    return notifications.filter(notification => !notification.read).length;
+    return notifications.filter((notification) => !notification.read).length;
   };
 
   // Context value
@@ -475,22 +512,22 @@ export const NotificationProvider = ({ children }) => {
     markAllAsRead,
     deleteNotification,
     deleteWorkshopNotifications,
-    getUnreadCount
+    getUnreadCount,
   };
-
   return (
     <NotificationContext.Provider value={value}>
       {children}
       {popupNotification && (
-        <div className="notification-popup">
-          {React.createElement(
-            popupNotification.component,
-            popupNotification.props
-          )}
+        <div className="notification-popup" style={{ zIndex: 9999 }}>
+          {React.createElement(popupNotification.component, {
+            ...popupNotification.props,
+            onClose: clearPopupNotification,
+            key: `popup-${popupNotification.id}`,
+          })}
         </div>
       )}
     </NotificationContext.Provider>
   );
 };
 
-export default NotificationProvider; 
+export default NotificationProvider;

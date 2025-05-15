@@ -1,7 +1,25 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 const Header = () => {
   const [expanded, setExpanded] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      const isScrolled = window.scrollY > 10;
+      if (isScrolled !== scrolled) {
+        setScrolled(isScrolled);
+      }
+    };
+
+    // Initial check
+    handleScroll();
+    
+    window.addEventListener('scroll', handleScroll);
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+    };
+  }, [scrolled]);
 
   const toggleMenu = () => {
     setExpanded(!expanded);
@@ -13,20 +31,25 @@ const Header = () => {
   ) => {
     e.preventDefault();
     const section = document.getElementById(sectionId);
+    const headerHeight = document.querySelector('header')?.offsetHeight || 80;
+    
     if (section) {
+      const targetPosition = section.getBoundingClientRect().top + window.pageYOffset - headerHeight;
       window.scrollTo({
-        top: section.offsetTop - 100, // Offset for header height
+        top: targetPosition,
         behavior: "smooth",
       });
       setExpanded(false); // Close mobile menu when navigating
     }
   };
   return (
-    <header className="py-4 bg-black sm:py-6">
+    <header className={`py-4 sm:py-6 fixed top-0 left-0 right-0 w-full z-50 transition-all duration-300 ${
+      scrolled ? "bg-black/95 shadow-md backdrop-blur-sm" : "bg-black/80"
+    }`}>
       <div className="px-4 mx-auto max-w-7xl sm:px-6 lg:px-8">
         <div className="flex items-center justify-between">
           <div className="shrink-0">
-            <a href="#" title="InterConnect" className="flex items-center">
+            <a href="/" title="InterConnect" className="flex items-center">
               <div className="flex items-center">
                 <svg
                   className="w-10 h-10 text-blue-500"
@@ -172,8 +195,8 @@ const Header = () => {
         </div>
 
         {expanded && (
-          <nav className="mobile-menu">
-            <div className="flex flex-col pt-8 pb-4 space-y-6">
+          <nav className="mobile-menu absolute top-full left-0 right-0 bg-black/95 backdrop-blur-sm mt-0 border-t border-gray-800">
+            <div className="flex flex-col pt-8 pb-4 space-y-6 px-4 mx-auto max-w-7xl sm:px-6 lg:px-8">
               <a
                 href="#how-it-works"
                 title="How it Works"
@@ -213,7 +236,7 @@ const Header = () => {
               <div className="relative inline-flex items-center justify-center group">
                 <div className="absolute transition-all duration-200 rounded-full -inset-px bg-gradient-to-r from-cyan-500 to-purple-500 group-hover:shadow-lg group-hover:shadow-cyan-500/50"></div>
                 <a
-                  href="#"
+                  href="/login"
                   title="Login as Student"
                   className="relative inline-flex items-center justify-center w-full px-6 py-2 text-base font-normal text-white bg-black border border-transparent rounded-full"
                   role="button"

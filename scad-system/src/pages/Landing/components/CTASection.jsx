@@ -110,6 +110,7 @@ const CTASection = ({ onLoginClick, onCompanyRegisterClick }) => {
             <motion.button
               whileHover={{ scale: 1.05, backgroundColor: "#8B5CF6" }}
               className="px-8 py-4 bg-purple-600 rounded-full font-medium text-lg hover:shadow-lg transition-all text-white"
+                          
             >
               Register as a Company
             </motion.button>

@@ -84,7 +84,7 @@ const HeroSection = () => {
 
   return (
     <div className="" ref={sectionRef} data-section="hero">
-      <section className="relative py-16 overflow-hidden bg-black sm:py-20 lg:py-24 xl:py-28">
+      <section className="relative py-16 overflow-hidden bg-black sm:py-20 lg:py-24 xl:py-28 mt-16 sm:mt-20">
         <div className="px-4 mx-auto relative sm:px-6 lg:px-8 max-w-7xl">
           <div className="grid items-center grid-cols-1 gap-y-12 lg:grid-cols-2 gap-x-16">
             <div ref={textRef}>

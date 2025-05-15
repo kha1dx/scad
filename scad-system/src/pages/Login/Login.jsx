@@ -5,6 +5,8 @@ import styled from 'styled-components';
 import { Button } from '../../styles/components';
 import { gsap } from 'gsap';
 
+
+
 // Styled components for the login page
 const LoginContainer = styled.div`
   
@@ -246,6 +248,7 @@ const Login = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [rememberMe, setRememberMe] = useState(false);
+
   
   // Refs for animation
   const sectionRef = useRef(null);
@@ -311,12 +314,30 @@ const Login = () => {
 
   const handleLogin = (e) => {
     e.preventDefault();
-    login(email, password);
+    
+    // Determine user role based on email domain
+    let role = 'student'; // Default role
+    
+    if (email.includes('@student')) {
+      role = 'student';
+    } else if (email.includes('@prostudent')) {
+      role = 'proStudent';
+    } else if (email.includes('@company')) {
+      role = 'company';
+    } else if (email.includes('@scadoffice')) {
+      role = 'scadOffice';
+    } else if (email.includes('@facultymember')) {
+      role = 'faculty';
+    }
+    
+    // Call the login function with the determined role
+    login(email, role);
   };
 
   const handleGoogleSignIn = () => {
-    console.log('Google sign-in clicked');
+  window.location.href = 'https://apps.guc.edu.eg';
   };
+  
 
   return (
     <LoginContainer>

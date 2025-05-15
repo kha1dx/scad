@@ -35,7 +35,7 @@ const NotificationContainer = styled.div`
   left: 50%;
   transform: translateX(-50%);
   background-color: #607d8b; /* Neutral gray color */
-  color: white;
+  color: #ffffff;
   padding: 15px 20px;
   border-radius: 8px;
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
@@ -61,6 +61,10 @@ const IconContainer = styled.div`
   height: 28px;
   border-radius: 50%;
   flex-shrink: 0;
+
+  svg {
+    color: #ffffff;
+  }
 `;
 
 const NotificationContent = styled.div`
@@ -72,11 +76,14 @@ const NotificationTitle = styled.div`
   font-weight: 600;
   margin-bottom: 4px;
   font-size: 15px;
+  color: rgba(255, 255, 255, 1);
 `;
 
 const NotificationMessage = styled.div`
   font-weight: 400;
   font-size: 14px;
+  color: rgba(255, 255, 255, 0.95);
+  line-height: 1.4;
 `;
 
 const CloseButton = styled.button`
@@ -106,8 +113,10 @@ const GrayPopupNotification = ({
   onClose,
 }) => {
   const [exiting, setExiting] = useState(false);
+  console.log("GrayPopupNotification rendering with message:", message);
 
   const handleClose = useCallback(() => {
+    console.log("GrayPopupNotification closing");
     setExiting(true);
 
     // Allow animation to complete before removing

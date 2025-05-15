@@ -299,7 +299,32 @@ const StudentProfile = ({ studentId, onBack }) => {
   const [showInternshipDetails, setShowInternshipDetails] = useState(false);
   const [showReportDetails, setShowReportDetails] = useState(false);
   const [selectedInternship, setSelectedInternship] = useState(null);
-
+  
+  // State for internship filter
+  const [filterStatus, setFilterStatus] = useState('all'); // 'all', 'current', 'completed'
+  
+  // Styled components for the filter
+  const FilterContainer = styled.div`
+    margin: 1rem 0 2rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  `;
+  
+  const FilterButton = styled(Button)`
+    padding: 0.4rem 0.8rem;
+    background: ${props => props.active ? 'rgba(99, 102, 241, 0.7)' : 'rgba(15, 23, 42, 0.5)'};
+    color: white;
+    border: 1px solid rgba(99, 102, 241, 0.3);
+    border-radius: 6px;
+    transition: all 0.3s ease;
+    
+    &:hover {
+      background: rgba(99, 102, 241, 0.6);
+      transform: translateY(-2px);
+    }
+  `;
+  
   // Dummy data for student profile
   // In a real application, this would be fetched based on the studentId
   const student = {
@@ -323,7 +348,8 @@ const StudentProfile = ({ studentId, onBack }) => {
       companyLogo: 'https://images.unsplash.com/photo-1560179707-f14e90ef3623?ixlib=rb-1.2.1&auto=format&fit=crop&w=300&q=80',
       position: 'Frontend Developer Intern',
       startDate: '2025-01-15',
-      endDate: '2025-04-15',
+      endDate: null, // Ongoing internship with no end date
+      status: 'current',
       supervisor: 'Mohamed Ahmed',
       supervisorEmail: 'mohamed.ahmed@techsolutions.com',
       supervisorPhone: '+20 123 987 6543',
@@ -395,6 +421,18 @@ const StudentProfile = ({ studentId, onBack }) => {
         return <StatusBadge>Unknown</StatusBadge>;
     }
   };
+  
+  // Function to format internship duration
+  const formatDuration = (startDate, endDate) => {
+    const start = new Date(startDate).toLocaleDateString();
+    
+    if (!endDate) {
+      return `${start} - Present`;
+    }
+    
+    const end = new Date(endDate).toLocaleDateString();
+    return `${start} - ${end}`;
+  };
 
   // Function to handle viewing internship details
   const handleViewInternshipDetails = () => {
@@ -451,6 +489,31 @@ const StudentProfile = ({ studentId, onBack }) => {
         </CardBody>
       </Card>
       
+      {/* Internship Filter */}
+      <Section>
+        <SectionHeader>Internship History</SectionHeader>
+        <FilterContainer>
+          <FilterButton 
+            active={filterStatus === 'all'} 
+            onClick={() => setFilterStatus('all')}
+          >
+            All Internships
+          </FilterButton>
+          <FilterButton 
+            active={filterStatus === 'current'} 
+            onClick={() => setFilterStatus('current')}
+          >
+            Current Intern
+          </FilterButton>
+          <FilterButton 
+            active={filterStatus === 'completed'} 
+            onClick={() => setFilterStatus('completed')}
+          >
+            Internship Complete
+          </FilterButton>
+        </FilterContainer>
+      </Section>
+      
       <Section>
         <SectionHeader>Academic Information</SectionHeader>
         <Grid columns={2} mobileColumns={1}>
@@ -501,7 +564,8 @@ const StudentProfile = ({ studentId, onBack }) => {
         </Grid>
       </Section>
       
-      {student.currentInternship && (
+      {/* Display current internship if it exists and filter matches */}
+      {student.currentInternship && (filterStatus === 'all' || filterStatus === 'current') && (
         <Section>
           <SectionHeader>Current Internship</SectionHeader>
           <Card>
@@ -520,8 +584,7 @@ const StudentProfile = ({ studentId, onBack }) => {
                   <InfoItem>
                     <InfoLabel>Duration</InfoLabel>
                     <InfoValue>
-                      {new Date(student.currentInternship.startDate).toLocaleDateString()} - 
-                      {new Date(student.currentInternship.endDate).toLocaleDateString()}
+                      {formatDuration(student.currentInternship.startDate, student.currentInternship.endDate)}
                     </InfoValue>
                   </InfoItem>
                 </GridItem>
@@ -540,7 +603,8 @@ const StudentProfile = ({ studentId, onBack }) => {
         </Section>
       )}
       
-      {student.previousInternships && student.previousInternships.length > 0 && (
+      {/* Display previous internships if they exist and filter matches */}
+      {student.previousInternships && student.previousInternships.length > 0 && (filterStatus === 'all' || filterStatus === 'completed') && (
         <Section>
           <SectionHeader>Previous Internships</SectionHeader>
           {student.previousInternships.map((internship, index) => (
@@ -555,8 +619,7 @@ const StudentProfile = ({ studentId, onBack }) => {
                       <h3 style={{ margin: '0 0 0.5rem 0' }}>{internship.position}</h3>
                       <p style={{ margin: '0 0 0.5rem 0' }}>{internship.company}</p>
                       <p style={{ margin: '0', color: '#666' }}>
-                        {new Date(internship.startDate).toLocaleDateString()} - 
-                        {new Date(internship.endDate).toLocaleDateString()}
+                        {formatDuration(internship.startDate, internship.endDate)}
                       </p>
                     </div>
                   </Flex>
@@ -595,7 +658,11 @@ const StudentProfile = ({ studentId, onBack }) => {
                 </InfoItem>
                 <InfoItem>
                   <InfoLabel>End Date</InfoLabel>
-                  <InfoValue>{new Date(selectedInternship.endDate).toLocaleDateString()}</InfoValue>
+                  <InfoValue>
+                    {selectedInternship.endDate ? 
+                      new Date(selectedInternship.endDate).toLocaleDateString() : 
+                      'Present (Ongoing)'}
+                  </InfoValue>
                 </InfoItem>
               </GridItem>
               <GridItem>

@@ -9,18 +9,33 @@ import { UIProvider } from './contexts/UIContext';
 import { appRoutes, getRouteElement } from './routes';
 import ThemeProvider from './styles/ThemeProvider';
 import Login from './pages/Login/Login';
+import LandingPage from './pages/Landing/LandingPage';
+import CompanyRegister from './pages/CompanyRegister/CompanyRegister';
 
 // Create a component that will handle the routes after auth is available
 const AppRoutes = () => {
   const { user } = useAuth();
   const location = useLocation();
-  const isLoginPage = location.pathname === '/login' || location.pathname === '/';
+  const isLandingPage = location.pathname === '/';
+  const isLoginPage = location.pathname === '/login';
+  const isCompanyRegisterPage = location.pathname === '/company-register';
   
-  if (isLoginPage) {
+  if (isLandingPage) {
+    return (
+      <Routes>
+        <Route path="/" element={<LandingPage />} />
+        <Route path="/login" element={user ? <Navigate to="/dashboard" /> : <Login />} />
+        <Route path="/company-register" element={<CompanyRegister />} />
+      </Routes>
+    );
+  }
+  
+  if (isLoginPage || isCompanyRegisterPage) {
     return (
       <Routes>
         <Route path="/login" element={user ? <Navigate to="/dashboard" /> : <Login />} />
-        <Route path="/" element={<Navigate to="/login" />} />
+        <Route path="/company-register" element={<CompanyRegister />} />
+        <Route path="/" element={<LandingPage />} />
       </Routes>
     );
   }

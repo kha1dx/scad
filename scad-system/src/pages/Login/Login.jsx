@@ -8,7 +8,7 @@ import { gsap } from 'gsap';
 // Styled components for the login page
 const LoginContainer = styled.div`
   
-  background: transparent;
+  background: black;
   flex-direction: row;
   display: flex;
   min-height: 100vh;

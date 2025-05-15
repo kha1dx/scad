@@ -135,7 +135,7 @@ const WorkshopHub = () => {
     // Default completed workshops if none in storage
     return [
       {
-        id: 'WS-2025-001',
+        id: 'WS-2024-001', // Changed ID to avoid conflict with live workshop
         title: 'Modern Web Development with React',
         date: '2025-04-15',
         presenter: 'Dr. Sarah Chen',
@@ -157,15 +157,53 @@ const WorkshopHub = () => {
     ];
   });
   const { addNotification, deleteWorkshopNotifications } = useNotifications();
-  const filteredWorkshops = diverseWorkshops.filter(workshop => {
+  
+  // Create a combined workshops list that includes both diverseWorkshops and any additional completed workshops
+  const allWorkshops = [...diverseWorkshops];
+  
+  // Add completed workshops that aren't in the diverseWorkshops array
+  completedWorkshops.forEach(completedWorkshop => {
+    if (!diverseWorkshops.some(w => w.id === completedWorkshop.id)) {
+      // Create a workshop object from the completed workshop data
+      allWorkshops.push({
+        id: completedWorkshop.id,
+        title: completedWorkshop.title,
+        date: completedWorkshop.date,
+        presenter: completedWorkshop.presenter,
+        status: 'completed',
+        type: 'completed', // Set type for filtering
+        // Add basic placeholder data for the card
+        description: 'This workshop has been completed.',
+        thumbnailUrl: '',
+        price: 0
+      });
+    }
+  });
+  
+  const filteredWorkshops = allWorkshops.filter(workshop => {
     if (filter === 'registered') {
       return registeredWorkshops.includes(workshop.id);
     }
     if (filter === 'completed') {
+      // Show workshops that are in the completed list
       return completedWorkshops.some(cw => cw.id === workshop.id);
     }
     if (filter === 'all') return true;
     return workshop.type === filter;
+  }).map(workshop => {
+    // For completed workshops, merge the workshop data with the completion data
+    // This ensures we keep all the original workshop details while marking it completed
+    const completedData = completedWorkshops.find(cw => cw.id === workshop.id);
+    if (completedData) {
+      return {
+        ...workshop,
+        status: 'completed',
+        certificate: completedData.certificate,
+        rating: completedData.rating,
+        feedback: completedData.feedback
+      };
+    }
+    return workshop;
   });
 
   const handleRegister = async (workshop) => {
@@ -230,22 +268,22 @@ const WorkshopHub = () => {
     });
   };
 
+  /**
+   * Handle rating submission for completed workshops
+   * Note: As per requirements, the rating and feedback are NOT saved.
+   * The UI will show the submitted rating temporarily, but data will not persist.
+   */
   const handleRate = async (workshopId, { rating, feedback }) => {
-    const updatedCompletedWorkshops = completedWorkshops.map(workshop => {
-      if (workshop.id === workshopId) {
-        return { ...workshop, rating, feedback };
-      }
-      return workshop;
-    });
-    
-    setCompletedWorkshops(updatedCompletedWorkshops);
-    localStorage.setItem('completed-workshops', JSON.stringify(updatedCompletedWorkshops));
+    // Don't save the feedback and rating data
+    // Just show a notification to simulate submission
     
     addNotification({
       title: 'Rating Submitted',
-      message: 'Thank you for your feedback!',
+      message: 'Thank you for your feedback! (This data is not saved as requested)',
       type: 'success'
     });
+    
+    // No localStorage updates or state changes
   };
 
   // Conditionally render either the panels or the main content
@@ -329,10 +367,15 @@ const WorkshopHub = () => {
             const completedData = completedWorkshops.find(w => w.id === workshop.id);
             
             if (filter === 'completed' && completedData) {
+              {/* Use the workshop data plus the completedData */}
               return (
                 <CompletedWorkshopCard
                   key={workshop.id}
-                  workshop={workshop}
+                  workshop={{
+                    ...workshop,
+                    // If we have a completed workshop with no details, add the completedData properties
+                    ...(workshop.type === 'completed' ? completedData : {})
+                  }}
                   completedData={completedData}
                   onViewCertificate={() => window.alert('Certificate viewer coming soon!')}
                   onRate={handleRate}

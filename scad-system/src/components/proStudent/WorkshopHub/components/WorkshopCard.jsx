@@ -243,6 +243,11 @@ const WorkshopCard = ({ workshop = {}, onClick, onViewDetails, isRegistered, isC
 
   const getWorkshopStatus = () => {
     if (!workshop) return 'unknown';
+    
+    // Check if the workshop is completed based on status property
+    if (workshop.status === 'completed') return 'completed';
+    
+    // Otherwise, determine status by type
     if (workshop.type === 'live') return 'live';
     if (isRegistered) return 'registered';
     return workshop.type || 'unknown';
@@ -343,12 +348,12 @@ const WorkshopCard = ({ workshop = {}, onClick, onViewDetails, isRegistered, isC
           </span>
         </Info>
         
-        {!isRegistered && !isCompleted && (
-          <Description>{workshop.description || 'Workshop details will be provided soon.'}</Description>
-        )}
+        {/* Always show description, even for completed workshops */}
+        <Description>{workshop.description || 'Workshop details will be provided soon.'}</Description>
         
         <div style={{ marginTop: 'auto' }}>
-          {workshop.price !== undefined && !isCompleted && (
+          {/* Always show price, even for completed workshops */}
+          {workshop.price !== undefined && (
             <PriceTag isFree={workshop.price === 0}>
               <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <line x1="12" y1="1" x2="12" y2="23"></line>
@@ -358,7 +363,8 @@ const WorkshopCard = ({ workshop = {}, onClick, onViewDetails, isRegistered, isC
             </PriceTag>
           )}
           
-          {!isRegistered && !isCompleted && workshop.maxAttendees && (
+          {/* Show capacity for all workshops with maxAttendees defined */}
+          {workshop.maxAttendees && (
             <>
               <CapacityBar>
                 <CapacityFill 

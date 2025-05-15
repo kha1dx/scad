@@ -7,7 +7,7 @@ import { fadeInAnimation, pulseAnimation } from '../../../../styles/components/c
 const VideoContainer = styled.div`
   position: relative;
   width: 100%;
-  max-height: ${props => props.isLive ? '70vh' : '50vh'};
+  max-height: ${props => props.isLive ? '70vh' : '65vh'}; /* Increased height for pre-recorded videos */
   background: ${({ theme: propTheme }) => (propTheme || theme).colors.textPrimary};
   border-radius: ${({ theme: propTheme }) => (propTheme || theme).borderRadius.lg};
   overflow: hidden;
@@ -20,15 +20,20 @@ const VideoContainer = styled.div`
   }
   
   @media (max-width: ${({ theme: propTheme }) => (propTheme || theme).breakpoints.md}) {
-    max-height: ${({ isLive, theme: propTheme }) => isLive ? '50vh' : '40vh'};
+    max-height: ${({ isLive, theme: propTheme }) => isLive ? '50vh' : '55vh'}; /* Increased height on medium screens */
+  }
+  
+  @media (max-width: ${({ theme: propTheme }) => (propTheme || theme).breakpoints.sm}) {
+    max-height: ${({ isLive, theme: propTheme }) => isLive ? '50vh' : '50vh'};
   }
 `;
 
 const Video = styled.video`
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: ${props => props.isLive ? 'contain' : 'cover'}; /* Use cover for pre-recorded videos */
   background: #000;
+  min-height: ${props => props.isLive ? 'auto' : '400px'}; /* Minimum height for pre-recorded videos */
 `;
 
 const Controls = styled.div`
@@ -245,6 +250,7 @@ const VideoPlayer = React.forwardRef(({ src, isLive, poster, onTimeUpdate, ...pr
         poster={poster}
         onTimeUpdate={handleTimeUpdate}
         playsInline
+        isLive={isLive}
       />
       {isLive && <LiveIndicator>In Progress</LiveIndicator>}
       <Controls>

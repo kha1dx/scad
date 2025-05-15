@@ -32,6 +32,7 @@ import MajorsList from '../../../components/proStudent/MajorsList/MajorsList';
 import Internships from '../../../pages/Internships/Internships';
 import ReportManagement from '../../../components/student/ReportManagement/ReportManagement';
 import ApplicationsList from '../../../components/student/ApplicationsList/ApplicationsList';
+import InternshipGuidelinesVideo from '../../../components/student/InternshipGuidelines/InternshipGuidelinesVideo';
 
 // Import mock data
 import companiesData from '../../../data/mock/companies';
@@ -588,6 +589,13 @@ const StudentDashboard = () => {
             <SectionDivider />
 
             <DashboardGrid>
+              <GridColumn>
+                <DashboardCard>
+                  <h3>Internship Guidelines</h3>
+                  <InternshipGuidelinesVideo defaultMajor="Computer Science" studentType="regular" />
+                </DashboardCard>
+              </GridColumn>
+              
               <GridColumn>
                 <DashboardCard>
                   <h3>Suggested Companies</h3>

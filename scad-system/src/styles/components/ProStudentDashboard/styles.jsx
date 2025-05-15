@@ -1,7 +1,7 @@
-import styled, { keyframes } from 'styled-components';
-import { glassDeep, glassHover } from '../common/glassmorphism';
-import { Card, CardWithHeader } from '../common/cards';
-import { Button as BaseButton } from '../common/buttons';
+import styled, { keyframes } from "styled-components";
+import { glassDeep, glassHover } from "../common/glassmorphism";
+import { Card, CardWithHeader } from "../common/cards";
+import { Button as BaseButton } from "../common/buttons";
 
 // Space-themed animations
 const titleGlow = keyframes`
@@ -21,7 +21,7 @@ export const DashboardContainer = styled.div`
   max-width: 1200px;
   margin: 0 auto;
   padding: 2rem;
-  font-family: 'Segoe UI', 'Roboto', 'Helvetica Neue', sans-serif;
+  font-family: "Segoe UI", "Roboto", "Helvetica Neue", sans-serif;
 `;
 
 export const SpaceBackground = styled.div`
@@ -31,29 +31,92 @@ export const SpaceBackground = styled.div`
   right: 0;
   bottom: 0;
   z-index: -1;
-  background-image: 
-    radial-gradient(1px 1px at 5% 5%, rgba(255, 255, 255, 0.6) 1px, transparent 0),
-    radial-gradient(1px 1px at 25% 20%, rgba(255, 255, 255, 0.6) 1px, transparent 0),
-    radial-gradient(1px 1px at 50% 5%, rgba(255, 255, 255, 0.6) 1px, transparent 0),
-    radial-gradient(1px 1px at 75% 25%, rgba(255, 255, 255, 0.6) 1px, transparent 0),
-    radial-gradient(1px 1px at 95% 15%, rgba(255, 255, 255, 0.6) 1px, transparent 0),
-    radial-gradient(1px 1px at 10% 40%, rgba(255, 255, 255, 0.6) 1px, transparent 0),
-    radial-gradient(1px 1px at 30% 65%, rgba(255, 255, 255, 0.6) 1px, transparent 0),
-    radial-gradient(1px 1px at 55% 45%, rgba(255, 255, 255, 0.6) 1px, transparent 0),
-    radial-gradient(1px 1px at 80% 70%, rgba(255, 255, 255, 0.6) 1px, transparent 0),
-    radial-gradient(1px 1px at 90% 55%, rgba(255, 255, 255, 0.6) 1px, transparent 0),
-    radial-gradient(1px 1px at 15% 80%, rgba(255, 255, 255, 0.6) 1px, transparent 0),
-    radial-gradient(1px 1px at 35% 95%, rgba(255, 255, 255, 0.6) 1px, transparent 0),
-    radial-gradient(1px 1px at 60% 85%, rgba(255, 255, 255, 0.6) 1px, transparent 0),
-    radial-gradient(1px 1px at 85% 90%, rgba(255, 255, 255, 0.6) 1px, transparent 0),
-    radial-gradient(1px 1px at 95% 80%, rgba(255, 255, 255, 0.6) 1px, transparent 0);
+  background-image: radial-gradient(
+      1px 1px at 5% 5%,
+      rgba(255, 255, 255, 0.6) 1px,
+      transparent 0
+    ),
+    radial-gradient(
+      1px 1px at 25% 20%,
+      rgba(255, 255, 255, 0.6) 1px,
+      transparent 0
+    ),
+    radial-gradient(
+      1px 1px at 50% 5%,
+      rgba(255, 255, 255, 0.6) 1px,
+      transparent 0
+    ),
+    radial-gradient(
+      1px 1px at 75% 25%,
+      rgba(255, 255, 255, 0.6) 1px,
+      transparent 0
+    ),
+    radial-gradient(
+      1px 1px at 95% 15%,
+      rgba(255, 255, 255, 0.6) 1px,
+      transparent 0
+    ),
+    radial-gradient(
+      1px 1px at 10% 40%,
+      rgba(255, 255, 255, 0.6) 1px,
+      transparent 0
+    ),
+    radial-gradient(
+      1px 1px at 30% 65%,
+      rgba(255, 255, 255, 0.6) 1px,
+      transparent 0
+    ),
+    radial-gradient(
+      1px 1px at 55% 45%,
+      rgba(255, 255, 255, 0.6) 1px,
+      transparent 0
+    ),
+    radial-gradient(
+      1px 1px at 80% 70%,
+      rgba(255, 255, 255, 0.6) 1px,
+      transparent 0
+    ),
+    radial-gradient(
+      1px 1px at 90% 55%,
+      rgba(255, 255, 255, 0.6) 1px,
+      transparent 0
+    ),
+    radial-gradient(
+      1px 1px at 15% 80%,
+      rgba(255, 255, 255, 0.6) 1px,
+      transparent 0
+    ),
+    radial-gradient(
+      1px 1px at 35% 95%,
+      rgba(255, 255, 255, 0.6) 1px,
+      transparent 0
+    ),
+    radial-gradient(
+      1px 1px at 60% 85%,
+      rgba(255, 255, 255, 0.6) 1px,
+      transparent 0
+    ),
+    radial-gradient(
+      1px 1px at 85% 90%,
+      rgba(255, 255, 255, 0.6) 1px,
+      transparent 0
+    ),
+    radial-gradient(
+      1px 1px at 95% 80%,
+      rgba(255, 255, 255, 0.6) 1px,
+      transparent 0
+    );
   opacity: 0.3;
 `;
 
 export const WelcomeSection = styled.div`
   margin-bottom: 2rem;
   padding: 2rem;
-  background: linear-gradient(135deg, rgba(41, 121, 255, 0.2) 0%, rgba(77, 171, 247, 0.3) 100%);
+  background: linear-gradient(
+    135deg,
+    rgba(41, 121, 255, 0.2) 0%,
+    rgba(77, 171, 247, 0.3) 100%
+  );
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border-radius: 16px;
@@ -62,34 +125,50 @@ export const WelcomeSection = styled.div`
   overflow: hidden;
   box-shadow: 0 8px 32px rgba(31, 38, 135, 0.15);
   border: 1px solid rgba(255, 255, 255, 0.18);
-  
+
   &::before {
-    content: '';
+    content: "";
     position: absolute;
     top: 0;
     left: 0;
     right: 0;
     bottom: 0;
-    background: 
-      radial-gradient(circle at 10% 20%, rgba(28, 175, 252, 0.1) 0%, transparent 50%),
-      radial-gradient(circle at 80% 30%, rgba(117, 91, 255, 0.15) 0%, transparent 50%),
-      radial-gradient(circle at 30% 70%, rgba(252, 99, 251, 0.1) 0%, transparent 40%);
+    background: radial-gradient(
+        circle at 10% 20%,
+        rgba(28, 175, 252, 0.1) 0%,
+        transparent 50%
+      ),
+      radial-gradient(
+        circle at 80% 30%,
+        rgba(117, 91, 255, 0.15) 0%,
+        transparent 50%
+      ),
+      radial-gradient(
+        circle at 30% 70%,
+        rgba(252, 99, 251, 0.1) 0%,
+        transparent 40%
+      );
     z-index: -1;
   }
-  
+
   &::after {
-    content: '';
+    content: "";
     position: absolute;
     top: -50%;
     right: -50%;
     width: 100%;
     height: 200%;
-    background: linear-gradient(45deg, transparent 65%, rgba(255, 255, 255, 0.08) 75%, transparent 85%);
+    background: linear-gradient(
+      45deg,
+      transparent 65%,
+      rgba(255, 255, 255, 0.08) 75%,
+      transparent 85%
+    );
     animation: lightSweep 8s infinite linear;
     z-index: 1;
     pointer-events: none;
   }
-  
+
   @keyframes lightSweep {
     0% {
       transform: rotate(0deg) translateX(0%);
@@ -119,9 +198,9 @@ export const WelcomeText = styled.p`
   line-height: 1.6;
   position: relative;
   z-index: 2;
-  
+
   &::after {
-    content: '';
+    content: "";
     position: absolute;
     bottom: -10px;
     left: 0;
@@ -154,19 +233,19 @@ export const DashboardCard = styled(Card)`
   backdrop-filter: blur(10px);
   border: 1px solid rgba(255, 255, 255, 0.2);
   transition: all 0.3s ease;
-  
+
   &:hover {
     transform: translateY(-5px);
     box-shadow: 0 8px 32px rgba(31, 38, 135, 0.2);
   }
-  
+
   h3 {
     color: rgba(255, 255, 255, 0.95);
     margin-bottom: 1rem;
     font-size: 1.25rem;
     font-weight: 500;
   }
-  
+
   p {
     color: rgba(255, 255, 255, 0.8);
     margin-bottom: 1rem;
@@ -179,13 +258,16 @@ export const NotificationBar = styled.div`
   right: 20px;
   padding: 1rem 2rem;
   border-radius: 8px;
-  background: ${props => props.type === 'error' ? 'rgba(239, 68, 68, 0.9)' : 'rgba(34, 197, 94, 0.9)'};
+  background: ${(props) =>
+    props.type === "error"
+      ? "rgba(239, 68, 68, 0.9)"
+      : "rgba(34, 197, 94, 0.9)"};
   color: white;
   font-weight: 500;
   z-index: 1000;
   animation: slideIn 0.3s ease-out;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-  
+
   @keyframes slideIn {
     from {
       transform: translateX(100%);
@@ -210,7 +292,7 @@ export const WorkshopItem = styled.div`
   border-radius: 8px;
   border: 1px solid rgba(255, 255, 255, 0.1);
   transition: all 0.3s ease;
-  
+
   &:hover {
     background: rgba(255, 255, 255, 0.1);
     transform: translateX(5px);
@@ -250,7 +332,7 @@ export const ViewAllButton = styled(BaseButton)`
   background: rgba(99, 102, 241, 0.2);
   color: rgba(255, 255, 255, 0.9);
   border: 1px solid rgba(99, 102, 241, 0.3);
-  
+
   &:hover {
     background: rgba(99, 102, 241, 0.3);
     transform: translateY(-2px);
@@ -271,7 +353,7 @@ export const CounselorItem = styled.div`
   border-radius: 8px;
   border: 1px solid rgba(255, 255, 255, 0.1);
   transition: all 0.3s ease;
-  
+
   &:hover {
     background: rgba(255, 255, 255, 0.1);
     transform: translateX(5px);
@@ -316,7 +398,7 @@ export const ScheduleButton = styled(BaseButton)`
   border: 1px solid rgba(99, 102, 241, 0.3);
   padding: 0.5rem 1rem;
   font-size: 0.9rem;
-  
+
   &:hover {
     background: rgba(99, 102, 241, 0.3);
     transform: translateY(-2px);
@@ -324,13 +406,13 @@ export const ScheduleButton = styled(BaseButton)`
 `;
 
 export const AppointmentRequestForm = styled.div`
-  display: ${props => props.isVisible ? 'block' : 'none'};
+  display: ${(props) => (props.isVisible ? "block" : "none")};
   margin-bottom: 1.5rem;
   padding: 1.5rem;
   background: rgba(255, 255, 255, 0.05);
   border-radius: 8px;
   border: 1px solid rgba(255, 255, 255, 0.1);
-  
+
   h4 {
     color: rgba(255, 255, 255, 0.9);
     margin: 0 0 1rem 0;
@@ -339,13 +421,13 @@ export const AppointmentRequestForm = styled.div`
 
 export const FormInputGroup = styled.div`
   margin-bottom: 1rem;
-  
+
   label {
     display: block;
     color: rgba(255, 255, 255, 0.8);
     margin-bottom: 0.5rem;
   }
-  
+
   input {
     width: 100%;
     padding: 0.75rem;
@@ -353,7 +435,7 @@ export const FormInputGroup = styled.div`
     border: 1px solid rgba(255, 255, 255, 0.2);
     border-radius: 4px;
     color: white;
-    
+
     &:focus {
       outline: none;
       border-color: rgba(99, 102, 241, 0.5);
@@ -386,7 +468,7 @@ export const AppointmentItem = styled.div`
   border-radius: 8px;
   border: 1px solid rgba(255, 255, 255, 0.1);
   transition: all 0.3s ease;
-  
+
   &:hover {
     background: rgba(255, 255, 255, 0.1);
     transform: translateX(5px);
@@ -410,16 +492,18 @@ export const AppointmentStatus = styled.div`
   padding: 0.25rem 0.5rem;
   border-radius: 4px;
   font-size: 0.8rem;
-  background: ${props => 
-    props.status === 'accepted' ? 'rgba(34, 197, 94, 0.2)' :
-    props.status === 'rejected' ? 'rgba(239, 68, 68, 0.2)' :
-    'rgba(234, 179, 8, 0.2)'
-  };
-  color: ${props => 
-    props.status === 'accepted' ? '#4ade80' :
-    props.status === 'rejected' ? '#f87171' :
-    '#eab308'
-  };
+  background: ${(props) =>
+    props.status === "accepted"
+      ? "rgba(34, 197, 94, 0.2)"
+      : props.status === "rejected"
+      ? "rgba(239, 68, 68, 0.2)"
+      : "rgba(234, 179, 8, 0.2)"};
+  color: ${(props) =>
+    props.status === "accepted"
+      ? "#4ade80"
+      : props.status === "rejected"
+      ? "#f87171"
+      : "#eab308"};
 `;
 
 // Workshop Components
@@ -433,7 +517,7 @@ export const Notification = styled.div`
   position: fixed;
   top: 20px;
   right: 20px;
-  background-color: #4CAF50;
+  background-color: #4caf50;
   color: white;
   padding: 15px 25px;
   border-radius: 5px;
@@ -518,7 +602,7 @@ export const ControlButton = styled(BaseButton)`
 
 export const EndCallButton = styled(ControlButton)`
   background-color: #dc3545;
-  
+
   &:hover {
     background-color: #c82333;
   }
@@ -571,7 +655,7 @@ export const CompanyViewItem = styled.div`
   border-radius: 8px;
   border: 1px solid rgba(99, 102, 241, 0.2);
   transition: all 0.3s ease;
-  
+
   &:hover {
     transform: translateY(-2px);
     border-color: rgba(99, 102, 241, 0.4);
@@ -604,7 +688,7 @@ export const EmptyState = styled.div`
   text-align: center;
   padding: 30px 20px;
   color: #666;
-  
+
   p {
     margin-bottom: 15px;
   }
@@ -630,7 +714,7 @@ export const ModalContent = styled.div`
   border-radius: 10px;
   padding: 0;
   width: 90%;
-  max-width: ${props => props.small ? '400px' : '600px'};
+  max-width: ${(props) => (props.small ? "400px" : "600px")};
   max-height: 90vh;
   overflow-y: auto;
   box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
@@ -640,7 +724,7 @@ export const ModalHeader = styled.div`
   padding: 15px 20px;
   border-bottom: 1px solid #eee;
   position: relative;
-  
+
   h3 {
     margin: 0;
     font-size: 18px;
@@ -649,7 +733,7 @@ export const ModalHeader = styled.div`
 
 export const ModalBody = styled.div`
   padding: 20px;
-  
+
   p {
     margin: 10px 0;
   }
@@ -672,7 +756,7 @@ export const CloseButton = styled.button`
   font-size: 22px;
   cursor: pointer;
   color: #666;
-  
+
   &:hover {
     color: #333;
   }
@@ -700,7 +784,7 @@ export const SmallVideoFeed = styled.div`
   border-radius: 8px;
   overflow: hidden;
   border: 2px solid rgba(255, 255, 255, 0.2);
-  
+
   img {
     width: 100%;
     height: 100%;
@@ -737,7 +821,9 @@ export const CallWarning = styled.div`
 
 // Button with additional features
 export const Button = styled(BaseButton)`
-  ${props => props.danger && `
+  ${(props) =>
+    props.danger &&
+    `
     background-color: rgba(244, 67, 54, 0.9);
     
     &:hover {
@@ -745,7 +831,9 @@ export const Button = styled(BaseButton)`
     }
   `}
 
-  ${props => props.secondary && `
+  ${(props) =>
+    props.secondary &&
+    `
     background-color: rgba(15, 23, 42, 0.6);
     
     &:hover {
@@ -763,8 +851,12 @@ export const ConfirmationMessagesContainer = styled.div`
 
 export const ConfirmationMessage = styled.div`
   padding: 10px 15px;
-  background-color: ${props => props.type === 'accepted' ? 'rgba(76, 175, 80, 0.1)' : 'rgba(244, 67, 54, 0.1)'};
-  border-left: 3px solid ${props => props.type === 'accepted' ? '#4caf50' : '#f44336'};
+  background-color: ${(props) =>
+    props.type === "accepted"
+      ? "rgba(76, 175, 80, 0.1)"
+      : "rgba(244, 67, 54, 0.1)"};
+  border-left: 3px solid
+    ${(props) => (props.type === "accepted" ? "#4caf50" : "#f44336")};
   border-radius: 4px;
   font-size: 14px;
   position: relative;
@@ -804,7 +896,7 @@ export const VideoButton = styled(BaseButton)`
   color: rgba(255, 255, 255, 0.9);
   border: 1px solid rgba(99, 102, 241, 0.3);
   padding: 0.75rem 1.5rem;
-  
+
   &:hover {
     background: rgba(99, 102, 241, 0.3);
     transform: translateY(-2px);
@@ -818,7 +910,7 @@ export const CompanyCard = styled.div`
   border: 1px solid rgba(255, 255, 255, 0.1);
   transition: all 0.3s ease;
   margin-bottom: 1rem;
-  
+
   &:hover {
     background: rgba(255, 255, 255, 0.1);
     transform: translateY(-2px);
@@ -860,15 +952,19 @@ export const CompanyTag = styled.span`
 `;
 
 export const ApplyButton = styled(BaseButton)`
-  background: rgba(99, 102, 241, 0.2);
-  color: rgba(255, 255, 255, 0.9);
+  background: rgba(79, 70, 229, 0.7);
+  color: white;
   border: 1px solid rgba(99, 102, 241, 0.3);
-  padding: 0.5rem 1rem;
-  font-size: 0.9rem;
+  padding: 0.75rem 1.5rem;
+  font-weight: 600;
   margin-top: 0.5rem;
-  
-  &:hover {
-    background: rgba(99, 102, 241, 0.3);
-    transform: translateY(-2px);
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
+  text-align: center;
+
+  &:hover:not(:disabled) {
+    background: rgba(79, 70, 229, 0.9);
+    transform: translateY(-3px);
   }
 `;

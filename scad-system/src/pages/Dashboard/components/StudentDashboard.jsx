@@ -23,8 +23,9 @@ import {
   ApplyButton
 } from '../../../styles/components/ProStudentDashboard/styles';
 import styled, { keyframes } from 'styled-components';
-import { Button, PageTitle } from '../../../styles/components';
+import { Button } from '../../../styles/components';
 import { PageHeader } from '../../../styles/components';
+import { GlowingPageTitle } from '../../../styles/components/CompaniesList';
 
 // Import the components
 import StudentProfile from '../../../components/proStudent/StudentProfile';
@@ -640,12 +641,12 @@ const StudentDashboard = () => {
     <DashboardContainer>
       <SpaceBackground />
       <PageHeader>
-        <PageTitle>
+        <GlowingPageTitle>
           <NavLogo>
             <FaUserGraduate />
             Student Dashboard
           </NavLogo>
-        </PageTitle>
+        </GlowingPageTitle>
       </PageHeader>
       
       <NavContainer>

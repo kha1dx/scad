@@ -232,16 +232,20 @@ const RatingContainer = styled.div`
   color: #FFC107;
 `;
 
-const WorkshopCard = ({ workshop, onClick, onViewDetails, isRegistered, isCompleted }) => {
+const WorkshopCard = ({ workshop = {}, onClick, onViewDetails, isRegistered, isCompleted }) => {
+  // Ensure workshop is properly initialized with default values
+  if (!workshop) workshop = {};
+  
   const handleViewDetails = (e) => {
     e.stopPropagation();
     onViewDetails(workshop);
   };
 
   const getWorkshopStatus = () => {
+    if (!workshop) return 'unknown';
     if (workshop.type === 'live') return 'live';
     if (isRegistered) return 'registered';
-    return workshop.type;
+    return workshop.type || 'unknown';
   };
 
   const getActionButton = () => {
@@ -270,7 +274,7 @@ const WorkshopCard = ({ workshop, onClick, onViewDetails, isRegistered, isComple
         show: true,
         label: 'Register',
         action: 'register',
-        disabled: workshop.currentAttendees >= workshop.maxAttendees
+        disabled: (workshop.currentAttendees || 0) >= (workshop.maxAttendees || 0)
       };
     }
 
@@ -295,8 +299,8 @@ const WorkshopCard = ({ workshop, onClick, onViewDetails, isRegistered, isComple
     <Card onClick={() => onClick(workshop)}>
       <CardImage>
         <img 
-          src={workshop.thumbnailUrl} 
-          alt={workshop.title}
+          src={workshop.thumbnailUrl || 'https://via.placeholder.com/300x200?text=Workshop'} 
+          alt={workshop.title || 'Workshop'}
         />
         <StatusBadge status={status}>
           {workshop.type === 'live' ? 'Live' :
@@ -315,10 +319,10 @@ const WorkshopCard = ({ workshop, onClick, onViewDetails, isRegistered, isComple
               <line x1="8" y1="2" x2="8" y2="6"></line>
               <line x1="3" y1="10" x2="21" y2="10"></line>
             </svg>
-            {new Date(workshop.date).toLocaleDateString('en-US', {
+            {workshop.date ? new Date(workshop.date).toLocaleDateString('en-US', {
               month: 'short',
               day: 'numeric'
-            })}
+            }) : 'Date TBA'}
           </span>
           <span>•</span>
           <span>
@@ -326,7 +330,7 @@ const WorkshopCard = ({ workshop, onClick, onViewDetails, isRegistered, isComple
               <circle cx="12" cy="12" r="10"></circle>
               <polyline points="12 6 12 12 16 14"></polyline>
             </svg>
-            {workshop.time}
+            {workshop.time || 'Time TBA'}
           </span>
         </Info>
         <Info>
@@ -335,12 +339,12 @@ const WorkshopCard = ({ workshop, onClick, onViewDetails, isRegistered, isComple
               <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
               <circle cx="12" cy="7" r="4"></circle>
             </svg>
-            {workshop.presenter}
+            {workshop.presenter || 'TBA'}
           </span>
         </Info>
         
         {!isRegistered && !isCompleted && (
-          <Description>{workshop.description}</Description>
+          <Description>{workshop.description || 'Workshop details will be provided soon.'}</Description>
         )}
         
         <div style={{ marginTop: 'auto' }}>
@@ -354,23 +358,23 @@ const WorkshopCard = ({ workshop, onClick, onViewDetails, isRegistered, isComple
             </PriceTag>
           )}
           
-          {!isRegistered && !isCompleted && (
+          {!isRegistered && !isCompleted && workshop.maxAttendees && (
             <>
               <CapacityBar>
                 <CapacityFill 
-                  current={workshop.currentAttendees}
-                  max={workshop.maxAttendees}
-                  isFull={workshop.currentAttendees >= workshop.maxAttendees}
+                  current={workshop.currentAttendees || 0}
+                  max={workshop.maxAttendees || 1}
+                  isFull={(workshop.currentAttendees || 0) >= (workshop.maxAttendees || 1)}
                 />
               </CapacityBar>
-              <CapacityText isFull={workshop.currentAttendees >= workshop.maxAttendees}>
-                {workshop.currentAttendees >= workshop.maxAttendees ? 'Workshop Full' : 
-                 `${workshop.currentAttendees} / ${workshop.maxAttendees} registered`}
+              <CapacityText isFull={(workshop.currentAttendees || 0) >= (workshop.maxAttendees || 1)}>
+                {(workshop.currentAttendees || 0) >= (workshop.maxAttendees || 1) ? 'Workshop Full' : 
+                 `${workshop.currentAttendees || 0} / ${workshop.maxAttendees || 0} registered`}
               </CapacityText>
             </>
           )}
           
-          {(isCompleted || workshop.rating > 0) && (
+          {(isCompleted || (workshop.rating && workshop.rating > 0)) && (
             <RatingContainer>
               <span>{'★'.repeat(Math.round(workshop.rating || 0))}</span>
               {!isCompleted && (

@@ -1,4 +1,47 @@
 import React, { useState, useEffect } from 'react';
+import { Card, CardHeader, CardFooter, InteractiveCard } from '../../../styles/components/common/cards';
+import { Button, SecondaryButton } from '../../../styles/components/common/buttons';
+import styled from 'styled-components';
+import { PageHeader, PageTitle } from '../../../styles/components';
+
+const Container = styled.div`
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+`;
+
+const AssessmentGrid = styled.div`
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 2rem;
+`;
+
+const SkillTag = styled.span`
+  background: ${({ theme }) => theme.colors.secondaryLight || '#e3f2fd'};
+  color: ${({ theme }) => theme.colors.primary || '#2196F3'};
+  padding: 0.25rem 0.75rem;
+  border-radius: 15px;
+  font-size: 0.875rem;
+  font-weight: 500;
+`;
+
+const QuestionOption = styled.label`
+  display: flex;
+  align-items: center;
+  padding: 1rem;
+  border: ${({ selected, theme }) => selected ? `2px solid ${theme.colors.primary || '#2196F3'}` : '1px solid #ddd'};
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+  background: ${({ selected }) => selected ? 'rgba(33,150,243,0.08)' : 'transparent'};
+`;
+
+const ScoreText = styled.div`
+  font-size: 2rem;
+  color: ${({ score, theme }) => score >= 80 ? (theme.colors.success || '#4CAF50') : (theme.colors.primary || '#2196F3')};
+  margin: 1.5rem 0;
+  text-align: center;
+`;
 
 const mockQuestions = {
   cs: [
@@ -289,117 +332,99 @@ const AssessmentCenter = () => {
     }));
   };
 
-  const renderQuestion = (question) => {
-    return (
-      <div className="card" style={{ padding: "2rem", marginBottom: "1rem" }}>
-        <h3 style={{ marginBottom: "1.5rem" }}>{question.question}</h3>
-        <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
-          {question.options.map((option, index) => (
-            <label
-              key={index}
-              style={{
-                display: "flex",
-                alignItems: "center",
-                padding: "1rem",
-                border: userAnswers[question.id] === index ? "2px solid #2196F3" : "1px solid #ddd",
-                borderRadius: "8px",
-                cursor: "pointer",
-                transition: "all 0.2s"
-              }}
-            >
-              <input
-                type="radio"
-                name={`question-${question.id}`}
-                checked={userAnswers[question.id] === index}
-                onChange={() => handleAnswerSelect(question.id, index)}
-                style={{ marginRight: "1rem" }}
-              />
-              {option}
-            </label>
-          ))}
-        </div>
+  const renderQuestion = (question) => (
+    <Card style={{ marginBottom: '1rem' }}>
+      <h3 style={{ marginBottom: '1.5rem' }}>{question.question}</h3>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+        {question.options.map((option, index) => (
+          <QuestionOption
+            key={index}
+            selected={userAnswers[question.id] === index}
+          >
+            <input
+              type="radio"
+              name={`question-${question.id}`}
+              checked={userAnswers[question.id] === index}
+              onChange={() => handleAnswerSelect(question.id, index)}
+              style={{ marginRight: '1rem' }}
+            />
+            {option}
+          </QuestionOption>
+        ))}
       </div>
-    );
-  };
+    </Card>
+  );
 
   if (showResults) {
     return (
-      <div className="container">
-        <div className="card" style={{ padding: "2rem", maxWidth: "800px", margin: "2rem auto" }}>
-          <h2 style={{ marginBottom: "1.5rem", textAlign: "center" }}>Assessment Complete!</h2>
-          <div style={{ 
-            fontSize: "2rem",
-            color: currentScore.score >= 80 ? "#4CAF50" : "#2196F3",
-            margin: "1.5rem 0",
-            textAlign: "center"
-          }}>
+      <Container>
+        <Card style={{ maxWidth: '800px', margin: '2rem auto' }}>
+          <h2 style={{ marginBottom: '1.5rem', textAlign: 'center' }}>Assessment Complete!</h2>
+          <ScoreText score={currentScore.score}>
             Score: {currentScore.correctCount}/{currentScore.totalQuestions} ({currentScore.score}%)
-          </div>
-          <div style={{ marginBottom: "2rem", textAlign: "center" }}>
+          </ScoreText>
+          <div style={{ marginBottom: '2rem', textAlign: 'center' }}>
             {currentScore.score >= 80 ? (
-              <p style={{ color: "#4CAF50" }}>Excellent work! You've demonstrated strong understanding of the material.</p>
+              <p style={{ color: '#4CAF50' }}>Excellent work! You've demonstrated strong understanding of the material.</p>
             ) : currentScore.score >= 60 ? (
-              <p style={{ color: "#2196F3" }}>Good effort! Review the topics you missed to improve your understanding.</p>
+              <p style={{ color: '#2196F3' }}>Good effort! Review the topics you missed to improve your understanding.</p>
             ) : (
-              <p style={{ color: "#f44336" }}>Keep practicing! Focus on the areas where you need improvement.</p>
+              <p style={{ color: '#f44336' }}>Keep practicing! Focus on the areas where you need improvement.</p>
             )}
           </div>
 
-          <div style={{ marginBottom: "2rem" }}>
-            <button
-              className="btn-primary"
+          <div style={{ marginBottom: '2rem' }}>
+            <Button
               onClick={() => setShowAnswers(!showAnswers)}
-              style={{ width: "100%", marginBottom: "1rem" }}
+              style={{ width: '100%', marginBottom: '1rem' }}
             >
-              {showAnswers ? "Hide Answers" : "Review Answers"}
-            </button>
+              {showAnswers ? 'Hide Answers' : 'Review Answers'}
+            </Button>
 
             {showAnswers && (
-              <div style={{ marginTop: "2rem" }}>
+              <div style={{ marginTop: '2rem' }}>
                 {selectedAssessment.questions.map((question, idx) => (
-                  <div key={idx} className="card" style={{ 
-                    padding: "1.5rem", 
-                    marginBottom: "1rem",
-                    border: userAnswers[question.id] === question.correctAnswer ? 
-                      "2px solid #4CAF50" : "2px solid #f44336"
+                  <Card key={idx} style={{
+                    padding: '1.5rem',
+                    marginBottom: '1rem',
+                    border: userAnswers[question.id] === question.correctAnswer ? '2px solid #4CAF50' : '2px solid #f44336'
                   }}>
-                    <h4 style={{ marginBottom: "1rem" }}>{question.question}</h4>
-                    <div style={{ marginBottom: "1rem" }}>
-                      <p style={{ color: "#666" }}>Your answer: {question.options[userAnswers[question.id]]}</p>
-                      <p style={{ color: "#4CAF50" }}>Correct answer: {question.options[question.correctAnswer]}</p>
+                    <h4 style={{ marginBottom: '1rem' }}>{question.question}</h4>
+                    <div style={{ marginBottom: '1rem' }}>
+                      <p style={{ color: '#666' }}>Your answer: {question.options[userAnswers[question.id]]}</p>
+                      <p style={{ color: '#4CAF50' }}>Correct answer: {question.options[question.correctAnswer]}</p>
                     </div>
-                    <p style={{ 
-                      fontSize: "0.9rem", 
-                      color: "#666",
-                      fontStyle: "italic",
-                      marginTop: "0.5rem" 
+                    <p style={{
+                      fontSize: '0.9rem',
+                      color: '#666',
+                      fontStyle: 'italic',
+                      marginTop: '0.5rem'
                     }}>
                       {question.explanation}
                     </p>
-                  </div>
+                  </Card>
                 ))}
               </div>
             )}
           </div>
-          
-          <div style={{ marginTop: "2rem", textAlign: "center" }}>
-            <label style={{ 
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              marginBottom: "1rem"
+
+          <div style={{ marginTop: '2rem', textAlign: 'center' }}>
+            <label style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              marginBottom: '1rem'
             }}>
               <input
                 type="checkbox"
                 checked={isScorePublic}
                 onChange={() => setIsScorePublic(!isScorePublic)}
-                style={{ marginRight: "0.5rem" }}
+                style={{ marginRight: '0.5rem' }}
               />
               Make this score visible on my profile
             </label>
-            
-            <button
-              className="btn-secondary"
+
+            <SecondaryButton
               onClick={() => {
                 setShowResults(false);
                 setSelectedAssessment(null);
@@ -407,149 +432,118 @@ const AssessmentCenter = () => {
               }}
             >
               Back to Assessments
-            </button>
+            </SecondaryButton>
           </div>
-        </div>
-      </div>
+        </Card>
+      </Container>
     );
   }
 
   if (selectedAssessment) {
     const currentQ = selectedAssessment.questions[currentQuestion];
     return (
-      <div className="container">
-        <div style={{ maxWidth: "800px", margin: "0 auto", padding: "2rem" }}>
-          <div style={{ 
-            display: "flex", 
-            justifyContent: "space-between", 
-            alignItems: "center",
-            marginBottom: "2rem"
-          }}>
+      <Container>
+        <Card style={{ maxWidth: '800px', margin: '0 auto' }}>
+          <CardHeader>
             <h2>{selectedAssessment.title}</h2>
             <div>Question {currentQuestion + 1} of {selectedAssessment.questions.length}</div>
-          </div>
+          </CardHeader>
 
           {renderQuestion(currentQ)}
 
-          <div style={{ 
-            display: "flex", 
-            justifyContent: "space-between", 
-            marginTop: "2rem"
-          }}>
-            <button
-              className="btn-secondary"
+          <CardFooter>
+            <SecondaryButton
               onClick={() => setCurrentQuestion(prev => Math.max(0, prev - 1))}
               disabled={currentQuestion === 0}
             >
               Previous
-            </button>
-            
+            </SecondaryButton>
+
             {currentQuestion === selectedAssessment.questions.length - 1 ? (
-              <button
-                className="btn-primary"
+              <Button
                 onClick={submitAssessment}
                 disabled={Object.keys(userAnswers).length < selectedAssessment.questions.length}
               >
                 Submit Assessment
-              </button>
+              </Button>
             ) : (
-              <button
-                className="btn-primary"
+              <Button
                 onClick={() => setCurrentQuestion(prev => Math.min(selectedAssessment.questions.length - 1, prev + 1))}
               >
                 Next
-              </button>
+              </Button>
             )}
-          </div>
-        </div>
-      </div>
+          </CardFooter>
+        </Card>
+      </Container>
     );
   }
 
   return (
-    <div className="container">
-      <header style={{ marginBottom: "2rem", textAlign: "center" }}>
-        <h1>Assessment Center</h1>
-        <p>Take assessments to showcase your skills and get certified</p>
-      </header>
+    <Container>
+      <header style={{ marginBottom: '2rem', textAlign: 'center' }}>
+        <PageHeader>
+          <PageTitle>Assessment Center</PageTitle>
+        </PageHeader>
+              </header>
 
-      <div style={{ 
-        display: "grid",
-        gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))",
-        gap: "2rem",
-        padding: "1rem"
-      }}>
+      <AssessmentGrid>
         {assessments.map(assessment => (
-          <div key={assessment.id} className="card" style={{ padding: "1.5rem" }}>
-            <h3 style={{ marginBottom: "1rem" }}>{assessment.title}</h3>
-            <p style={{ marginBottom: "1rem", color: "#666" }}>{assessment.description}</p>
-            
-            <div style={{ marginBottom: "1rem" }}>
-              <div style={{ display: "flex", alignItems: "center", marginBottom: "0.5rem" }}>
-                <span style={{ marginRight: "0.5rem" }}>⏱️</span>
+          <InteractiveCard key={assessment.id} onClick={() => startAssessment(assessment)}>
+            <h3 style={{ marginBottom: '1rem' }}>{assessment.title}</h3>
+            <p style={{ marginBottom: '1rem', color: '#666' }}>{assessment.description}</p>
+
+            <div style={{ marginBottom: '1rem' }}>
+              <div style={{ display: 'flex', alignItems: 'center', marginBottom: '0.5rem' }}>
+                <span style={{ marginRight: '0.5rem' }}>⏱️</span>
                 <span>{assessment.duration}</span>
               </div>
-              <div style={{ display: "flex", alignItems: "center" }}>
-                <span style={{ marginRight: "0.5rem" }}>❓</span>
+              <div style={{ display: 'flex', alignItems: 'center' }}>
+                <span style={{ marginRight: '0.5rem' }}>❓</span>
                 <span>{assessment.totalQuestions} questions</span>
               </div>
               {storedScores[assessment.id] && (
-                <div style={{ 
-                  display: "flex", 
-                  alignItems: "center",
-                  marginTop: "0.5rem",
-                  color: storedScores[assessment.id].score >= 80 ? "#4CAF50" : "#2196F3"
+                <div style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  marginTop: '0.5rem',
+                  color: storedScores[assessment.id].score >= 80 ? '#4CAF50' : '#2196F3'
                 }}>
-                  <span style={{ marginRight: "0.5rem" }}>🏆</span>
+                  <span style={{ marginRight: '0.5rem' }}>🏆</span>
                   <span>Previous Score: {storedScores[assessment.id].score}%</span>
                 </div>
               )}
             </div>
 
-            <div style={{ 
-              display: "flex", 
-              flexWrap: "wrap", 
-              gap: "0.5rem", 
-              marginBottom: "1.5rem" 
+            <div style={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              gap: '0.5rem',
+              marginBottom: '1.5rem'
             }}>
               {assessment.skills.map((skill, index) => (
-                <span
-                  key={index}
-                  style={{
-                    backgroundColor: "#e3f2fd",
-                    color: "#2196F3",
-                    padding: "0.25rem 0.75rem",
-                    borderRadius: "15px",
-                    fontSize: "0.875rem"
-                  }}
-                >
-                  {skill}
-                </span>
+                <SkillTag key={index}>{skill}</SkillTag>
               ))}
             </div>
 
-            <button
-              className="btn-primary"
-              onClick={() => startAssessment(assessment)}
-              style={{ width: "100%" }}
-            >
-              {storedScores[assessment.id] ? "Retake Assessment" : "Start Assessment"}
-            </button>
+            <Button style={{ width: '100%' }}>
+              {storedScores[assessment.id] ? 'Retake Assessment' : 'Start Assessment'}
+            </Button>
 
             {storedScores[assessment.id] && (
-              <p style={{ 
-                fontSize: "0.875rem", 
-                color: "#666", 
-                marginTop: "0.5rem",
-                textAlign: "center"
+              <p style={{
+                fontSize: '0.875rem',
+                color: '#666',
+                marginTop: '0.5rem',
+                textAlign: 'center'
               }}>
                 Last taken: {new Date(storedScores[assessment.id].date).toLocaleDateString()}
               </p>
             )}
-          </div>
+          </InteractiveCard>
         ))}
-      </div>
-    </div>
+      </AssessmentGrid>
+    </Container>
   );
 };
 

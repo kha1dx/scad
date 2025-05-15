@@ -1,5 +1,6 @@
 import { useRef, useEffect } from "react";
 import { gsap } from "gsap";
+import { Link } from 'react-router-dom';
 
 const HeroSection = () => {
   const sectionRef = useRef(null);
@@ -100,8 +101,12 @@ const HeroSection = () => {
               </p>
 
               <div className="cta-buttons flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4 mt-8 sm:mt-12">
-                <button className="inline-flex items-center justify-center px-8 py-4 text-base font-semibold text-white transition-all duration-200 bg-gradient-to-r from-cyan-500 to-blue-500 rounded-full hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
-                  Login
+                <Link
+  to="/login"
+  className="inline-flex items-center justify-center px-8 py-4 text-base font-semibold text-white transition-all duration-200 bg-gradient-to-r from-cyan-500 to-blue-500 rounded-full hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+>
+  Login
+
                   <svg
                     className="w-5 h-5 ml-2"
                     xmlns="http://www.w3.org/2000/svg"
@@ -116,7 +121,7 @@ const HeroSection = () => {
                       d="M14 5l7 7m0 0l-7 7m7-7H3"
                     />
                   </svg>
-                </button>
+                </Link>
                 <button className="inline-flex items-center justify-center px-8 py-4 text-base font-semibold text-purple-700 transition-all duration-200 bg-white border-2 border-purple-500 rounded-full hover:bg-purple-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500">
                   Register as a Company
                   <svg

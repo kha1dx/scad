@@ -2,7 +2,8 @@ import { useRef, useEffect, useState } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { motion } from "framer-motion";
-import PropTypes from "prop-types";
+import { useNavigate } from 'react-router-dom';
+
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -10,6 +11,7 @@ const CTASection = ({ onLoginClick, onCompanyRegisterClick }) => {
   const sectionRef = useRef(null);
   const contentRef = useRef(null);
   const [windowSize, setWindowSize] = useState({ width: 0, height: 0 });
+  const navigate = useNavigate();
 
   useEffect(() => {
     // Update window size
@@ -100,6 +102,7 @@ const CTASection = ({ onLoginClick, onCompanyRegisterClick }) => {
             <motion.button
               whileHover={{ scale: 1.05, backgroundColor: "#3B82F6" }}
               className="px-8 py-4 bg-blue-600 rounded-full font-medium text-lg hover:shadow-lg transition-all text-white"
+              onClick={() => navigate('/login')}
             >
               Login
             </motion.button>

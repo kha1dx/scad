@@ -1,17 +1,41 @@
-import React, { useState, useEffect } from 'react';
-import styled, { keyframes } from 'styled-components';
-import { Button, SecondaryButton, DangerButton } from '../../../styles/components/common/buttons';
-import { pulseAnimation } from '../../../styles/components/common/animations';
-import { 
-  FormGroup, 
-  Label, 
-  Input, 
-  Textarea
-} from '../../../styles/components/common/forms';
-import { TabContainer, TabList, Tab, TabPanel } from '../../common/Tabs';
-import { ProfileSection as BaseProfileSection, ItemContainer, ItemHeader, ItemTitle, ItemSubtitle, ItemContent } from '../../common/ProfileSection';
-import ProfileNameWithBadge from '../../common/ProfileNameWithBadge';
-import { FaUser, FaEnvelope, FaPhone, FaMapMarkerAlt, FaGraduationCap, FaBriefcase, FaStar, FaEdit, FaSave, FaTimes } from "react-icons/fa";
+import React, { useState, useEffect, useRef } from "react";
+import styled, { keyframes } from "styled-components";
+import {
+  Button,
+  SecondaryButton,
+  DangerButton,
+} from "../../../styles/components/common/buttons";
+import { pulseAnimation } from "../../../styles/components/common/animations";
+import {
+  FormGroup,
+  Label,
+  Input,
+  Textarea,
+} from "../../../styles/components/common/forms";
+import { TabContainer, TabList, Tab, TabPanel } from "../../common/Tabs";
+import {
+  ProfileSection as BaseProfileSection,
+  ItemContainer,
+  ItemHeader,
+  ItemTitle,
+  ItemSubtitle,
+  ItemContent,
+} from "../../common/ProfileSection";
+import ProfileNameWithBadge from "../../common/ProfileNameWithBadge";
+import {
+  FaUser,
+  FaEnvelope,
+  FaPhone,
+  FaMapMarkerAlt,
+  FaGraduationCap,
+  FaBriefcase,
+  FaStar,
+  FaEdit,
+  FaSave,
+  FaTimes,
+  FaUpload,
+  FaFilePdf,
+} from "react-icons/fa";
 
 // Animation keyframes
 const fadeIn = keyframes`
@@ -59,9 +83,9 @@ const LoadingContainer = styled.div`
   background: rgba(15, 23, 42, 0.7);
   backdrop-filter: blur(5px);
   z-index: 1000;
-  
+
   &::after {
-    content: '';
+    content: "";
     width: 50px;
     height: 50px;
     border: 4px solid rgba(255, 255, 255, 0.1);
@@ -69,9 +93,11 @@ const LoadingContainer = styled.div`
     border-radius: 50%;
     animation: spin 1s linear infinite;
   }
-  
+
   @keyframes spin {
-    to { transform: rotate(360deg); }
+    to {
+      transform: rotate(360deg);
+    }
   }
 `;
 
@@ -79,7 +105,7 @@ const StyledProfileSection = styled(BaseProfileSection)`
   animation: ${fadeInUp} 0.5s ease-out;
   will-change: transform, opacity;
   transition: all 0.3s ease;
-  
+
   &:hover {
     background: rgba(15, 23, 42, 0.4);
     transform: translateY(-2px);
@@ -103,7 +129,11 @@ const ProfileAvatar = styled.div`
   width: 80px;
   height: 80px;
   border-radius: 50%;
-  background: linear-gradient(135deg, rgba(99, 102, 241, 0.8), rgba(79, 70, 229, 0.8));
+  background: linear-gradient(
+    135deg,
+    rgba(99, 102, 241, 0.8),
+    rgba(79, 70, 229, 0.8)
+  );
   display: flex;
   align-items: center;
   justify-content: center;
@@ -115,7 +145,7 @@ const ProfileAvatar = styled.div`
 `;
 
 const ProfileInfo = styled.div`
-  flex: 1; 
+  flex: 1;
 `;
 
 const ProfileDetails = styled.p`
@@ -139,7 +169,7 @@ const FormRow = styled.div`
   display: flex;
   gap: 1rem;
   margin-bottom: 1rem;
-  
+
   & > * {
     flex: 1;
   }
@@ -163,12 +193,59 @@ const RemoveButton = styled(DangerButton)`
   margin-left: 0.5rem;
 `;
 
+const FileUploadButton = styled(Button)`
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin: 1rem 0;
+  width: 100%;
+  padding: 0.75rem;
+  background: rgba(99, 102, 241, 0.2);
+
+  &:hover {
+    background: rgba(99, 102, 241, 0.3);
+  }
+`;
+
+const FileUploadContainer = styled.div`
+  margin: 1.5rem auto;
+  padding: 1rem;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  display: block;
+`;
+
+const FilePreview = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem;
+  background: rgba(99, 102, 241, 0.1);
+  border-radius: 8px;
+  margin-top: 1rem;
+
+  svg {
+    font-size: 1.5rem;
+    color: rgba(99, 102, 241, 0.9);
+  }
+`;
+
+const HiddenFileInput = styled.input`
+  display: none;
+`;
+
 const CongratulatoryPrompt = styled.div`
   position: fixed;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  background: linear-gradient(135deg, rgba(99, 102, 241, 0.95), rgba(79, 70, 229, 0.95));
+  background: linear-gradient(
+    135deg,
+    rgba(99, 102, 241, 0.95),
+    rgba(79, 70, 229, 0.95)
+  );
   color: white;
   padding: 2rem 3rem;
   border-radius: 12px;
@@ -181,12 +258,12 @@ const CongratulatoryPrompt = styled.div`
   min-width: 300px;
   text-align: center;
   will-change: transform, opacity;
-  
+
   h4 {
     font-size: 1.5rem;
     margin: 0 0 0.75rem 0;
   }
-  
+
   p {
     font-size: 1.1rem;
     margin: 0;
@@ -194,7 +271,10 @@ const CongratulatoryPrompt = styled.div`
   }
 `;
 
-const StudentProfile = ({ defaultTab = 'experience', isProStudent = false }) => {
+const StudentProfile = ({
+  defaultTab = "experience",
+  isProStudent = false,
+}) => {
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
   const [isEditing, setIsEditing] = useState(false);
@@ -202,44 +282,49 @@ const StudentProfile = ({ defaultTab = 'experience', isProStudent = false }) => 
   const [isPro, setIsPro] = useState(isProStudent);
   const [showProPrompt, setShowProPrompt] = useState(false);
   const [editedProfile, setEditedProfile] = useState(null);
-  
+
+  // File upload related states
+  const fileInputRef = useRef(null);
+  const [cvFile, setCvFile] = useState(null);
+  const [cvFileName, setCvFileName] = useState("");
+
   // New state for form data
   const [formData, setFormData] = useState({
-    name: '',
-    major: '',
-    semester: '',
-    email: '',
-    phone: '',
+    name: "",
+    major: "",
+    semester: "",
+    email: "",
+    phone: "",
     experience: [],
     activities: [],
     preferences: {
       jobTypes: [],
       locations: [],
-      industries: []
-    }
+      industries: [],
+    },
   });
-  
+
   // New state for new item forms
   const [newExperience, setNewExperience] = useState({
-    company: '',
-    position: '',
-    startDate: '',
-    endDate: '',
-    description: '',
-    isInternship: false
+    company: "",
+    position: "",
+    startDate: "",
+    endDate: "",
+    description: "",
+    isInternship: false,
   });
-  
+
   const [newActivity, setNewActivity] = useState({
-    name: '',
-    role: '',
-    startDate: '',
-    endDate: '',
-    description: ''
+    name: "",
+    role: "",
+    startDate: "",
+    endDate: "",
+    description: "",
   });
-  
-  const [newJobType, setNewJobType] = useState('');
-  const [newLocation, setNewLocation] = useState('');
-  const [newIndustry, setNewIndustry] = useState('');
+
+  const [newJobType, setNewJobType] = useState("");
+  const [newLocation, setNewLocation] = useState("");
+  const [newIndustry, setNewIndustry] = useState("");
 
   // Add loading state for tab changes
   const [isTabChanging, setIsTabChanging] = useState(false);
@@ -250,128 +335,138 @@ const StudentProfile = ({ defaultTab = 'experience', isProStudent = false }) => 
       setLoading(true);
       try {
         // In a real app, this would be an API call
-        await new Promise(resolve => setTimeout(resolve, 1000));
-        
+        await new Promise((resolve) => setTimeout(resolve, 1000));
+
         // Mock data based on student type
-        const mockProfile = isProStudent ? {
-          // Pro Student Profile (3+ months of internships)
-          name: 'John Doe',
-          major: 'Computer Science',
-          semester: 'Fall 2023',
-          email: 'john.doe@example.com',
-          phone: '+1 (555) 123-4567',
-          experience: [
-            {
-              id: 1,
-              company: 'Tech Solutions Inc.',
-              position: 'Software Developer Intern',
-              startDate: '2023-06-01',
-              endDate: '2023-08-31',
-              description: 'Developed and maintained web applications using React and Node.js.',
-              isInternship: true
-            },
-            {
-              id: 2,
-              company: 'Digital Innovations',
-              position: 'Frontend Development Intern',
-              startDate: '2023-09-01',
-              endDate: '2023-11-30',
-              description: 'Created responsive UI components and implemented user authentication.',
-              isInternship: true
+        const mockProfile = isProStudent
+          ? {
+              // Pro Student Profile (3+ months of internships)
+              name: "John Doe",
+              major: "Computer Science",
+              semester: "Fall 2023",
+              email: "john.doe@example.com",
+              phone: "+1 (555) 123-4567",
+              experience: [
+                {
+                  id: 1,
+                  company: "Tech Solutions Inc.",
+                  position: "Software Developer Intern",
+                  startDate: "2023-06-01",
+                  endDate: "2023-08-31",
+                  description:
+                    "Developed and maintained web applications using React and Node.js.",
+                  isInternship: true,
+                },
+                {
+                  id: 2,
+                  company: "Digital Innovations",
+                  position: "Frontend Development Intern",
+                  startDate: "2023-09-01",
+                  endDate: "2023-11-30",
+                  description:
+                    "Created responsive UI components and implemented user authentication.",
+                  isInternship: true,
+                },
+              ],
+              activities: [
+                {
+                  id: 1,
+                  name: "Hackathon 2023",
+                  role: "Team Lead",
+                  startDate: "2023-10-01",
+                  endDate: "2023-10-03",
+                  description:
+                    "Led a team of 4 to develop a mobile app for campus navigation.",
+                },
+                {
+                  id: 2,
+                  name: "Coding Club",
+                  role: "Member",
+                  startDate: "2022-09-01",
+                  endDate: "",
+                  description:
+                    "Participate in weekly coding challenges and workshops.",
+                },
+              ],
+              preferences: {
+                jobTypes: ["Internship", "Part-time"],
+                locations: ["Remote", "New York", "San Francisco"],
+                industries: ["Technology", "Finance", "Healthcare"],
+              },
             }
-          ],
-          activities: [
-            {
-              id: 1,
-              name: 'Hackathon 2023',
-              role: 'Team Lead',
-              startDate: '2023-10-01',
-              endDate: '2023-10-03',
-              description: 'Led a team of 4 to develop a mobile app for campus navigation.'
-            },
-            {
-              id: 2,
-              name: 'Coding Club',
-              role: 'Member',
-              startDate: '2022-09-01',
-              endDate: '',
-              description: 'Participate in weekly coding challenges and workshops.'
-            }
-          ],
-          preferences: {
-            jobTypes: ['Internship', 'Part-time'],
-            locations: ['Remote', 'New York', 'San Francisco'],
-            industries: ['Technology', 'Finance', 'Healthcare']
-          }
-        } : {
-          // Regular Student Profile (less than 3 months of internships)
-          name: 'John Doe',
-          major: 'Computer Science',
-          semester: 'Fall 2023',
-          email: 'john.doe@example.com',
-          phone: '+1 (555) 123-4567',
-          experience: [
-            {
-              id: 1,
-              company: 'Tech Solutions Inc.',
-              position: 'Software Developer Intern',
-              startDate: '2023-06-01',
-              endDate: '2023-06-30',
-              description: 'Assisted in developing and testing web applications using React.',
-              isInternship: true
-            },
-            {
-              id: 2,
-              company: 'Digital Innovations',
-              position: 'Frontend Development Intern',
-              startDate: '2023-07-01',
-              endDate: '2023-07-31',
-              description: 'Helped create responsive UI components and implemented basic user interactions.',
-              isInternship: true
-            }
-          ],
-          activities: [
-            {
-              id: 1,
-              name: 'Hackathon 2023',
-              role: 'Team Lead',
-              startDate: '2023-10-01',
-              endDate: '2023-10-03',
-              description: 'Led a team of 4 to develop a mobile app for campus navigation.'
-            },
-            {
-              id: 2,
-              name: 'Coding Club',
-              role: 'Member',
-              startDate: '2022-09-01',
-              endDate: '',
-              description: 'Participate in weekly coding challenges and workshops.'
-            }
-          ],
-          preferences: {
-            jobTypes: ['Internship', 'Part-time'],
-            locations: ['Remote', 'New York', 'San Francisco'],
-            industries: ['Technology', 'Finance', 'Healthcare']
-          }
-        };
-        
+          : {
+              // Regular Student Profile (less than 3 months of internships)
+              name: "John Doe",
+              major: "Computer Science",
+              semester: "Fall 2023",
+              email: "john.doe@example.com",
+              phone: "+1 (555) 123-4567",
+              experience: [
+                {
+                  id: 1,
+                  company: "Tech Solutions Inc.",
+                  position: "Software Developer Intern",
+                  startDate: "2023-06-01",
+                  endDate: "2023-06-30",
+                  description:
+                    "Assisted in developing and testing web applications using React.",
+                  isInternship: true,
+                },
+                {
+                  id: 2,
+                  company: "Digital Innovations",
+                  position: "Frontend Development Intern",
+                  startDate: "2023-07-01",
+                  endDate: "2023-07-31",
+                  description:
+                    "Helped create responsive UI components and implemented basic user interactions.",
+                  isInternship: true,
+                },
+              ],
+              activities: [
+                {
+                  id: 1,
+                  name: "Hackathon 2023",
+                  role: "Team Lead",
+                  startDate: "2023-10-01",
+                  endDate: "2023-10-03",
+                  description:
+                    "Led a team of 4 to develop a mobile app for campus navigation.",
+                },
+                {
+                  id: 2,
+                  name: "Coding Club",
+                  role: "Member",
+                  startDate: "2022-09-01",
+                  endDate: "",
+                  description:
+                    "Participate in weekly coding challenges and workshops.",
+                },
+              ],
+              preferences: {
+                jobTypes: ["Internship", "Part-time"],
+                locations: ["Remote", "New York", "San Francisco"],
+                industries: ["Technology", "Finance", "Healthcare"],
+              },
+            };
+
         setProfile(mockProfile);
         setFormData(mockProfile);
-        
-        console.log('isProStudent prop:', isProStudent);
-        
+
+        console.log("isProStudent prop:", isProStudent);
+
         // Calculate if the student qualifies for pro status based on internship duration
         if (!isProStudent) {
           const hasProStatus = calculateProStatus(mockProfile.experience);
-          console.log('Calculated pro status:', hasProStatus);
+          console.log("Calculated pro status:", hasProStatus);
           setIsPro(hasProStatus);
         } else {
           // If isProStudent is true, always set isPro to true
-          console.log('Setting isPro to true based on isProStudent prop');
+          console.log("Setting isPro to true based on isProStudent prop");
           setIsPro(true);
         }
       } catch (error) {
-        console.error('Error fetching profile:', error);
+        console.error("Error fetching profile:", error);
       } finally {
         setLoading(false);
       }
@@ -379,34 +474,40 @@ const StudentProfile = ({ defaultTab = 'experience', isProStudent = false }) => 
 
     fetchProfile();
   }, [isProStudent]);
-  
+
   // Function to calculate if a student qualifies for pro status
   const calculateProStatus = (experiences) => {
     // Filter for internships
-    const internships = experiences.filter(exp => exp.isInternship);
-    console.log('Filtered internships:', internships);
-    
+    const internships = experiences.filter((exp) => exp.isInternship);
+    console.log("Filtered internships:", internships);
+
     // Calculate total internship duration in months
     let totalInternshipMonths = 0;
-    
-    internships.forEach(internship => {
+
+    internships.forEach((internship) => {
       const startDate = new Date(internship.startDate);
-      const endDate = internship.endDate ? new Date(internship.endDate) : new Date();
-      
+      const endDate = internship.endDate
+        ? new Date(internship.endDate)
+        : new Date();
+
       // Calculate months between dates
-      const months = (endDate.getFullYear() - startDate.getFullYear()) * 12 + 
-                     (endDate.getMonth() - startDate.getMonth());
-      
+      const months =
+        (endDate.getFullYear() - startDate.getFullYear()) * 12 +
+        (endDate.getMonth() - startDate.getMonth());
+
       // Add partial months
       const daysInMonth = 30;
-      const partialMonth = (endDate.getDate() - startDate.getDate()) / daysInMonth;
+      const partialMonth =
+        (endDate.getDate() - startDate.getDate()) / daysInMonth;
       const totalMonths = months + partialMonth;
-      
-      console.log(`Internship at ${internship.company}: ${totalMonths.toFixed(2)} months`);
+
+      console.log(
+        `Internship at ${internship.company}: ${totalMonths.toFixed(2)} months`
+      );
       totalInternshipMonths += totalMonths;
     });
-    
-    console.log('Total internship months:', totalInternshipMonths);
+
+    console.log("Total internship months:", totalInternshipMonths);
     // Return true if total internship duration is 3 months or more
     return totalInternshipMonths >= 3;
   };
@@ -414,236 +515,248 @@ const StudentProfile = ({ defaultTab = 'experience', isProStudent = false }) => 
   const handleEditToggle = () => {
     setIsEditing(!isEditing);
   };
-
   const handleSave = () => {
     // In a real app, this would save changes to the backend
     setProfile(formData);
-    
+
     // Check if the student qualifies for pro status after saving
     if (!isPro) {
-      console.log('Checking pro status on save...');
+      console.log("Checking pro status on save...");
       const hasProStatus = calculateProStatus(formData.experience);
-      console.log('Has pro status on save:', hasProStatus);
-      
+      console.log("Has pro status on save:", hasProStatus);
+
       if (hasProStatus) {
-        console.log('Setting pro status to true on save');
+        console.log("Setting pro status to true on save");
         setIsPro(true);
         setShowProPrompt(true);
         // Hide the prompt after 5 seconds
         setTimeout(() => setShowProPrompt(false), 5000);
       }
     }
-    
+
     setIsEditing(false);
   };
-  
+
+  const handleFileUpload = (e) => {
+    const file = e.target.files[0];
+    if (file && file.type === "application/pdf") {
+      setCvFile(file);
+      setCvFileName(file.name);
+    } else {
+      alert("Please upload a PDF file");
+    }
+  };
+
   const handleInputChange = (e) => {
     const { name, value } = e.target;
     setFormData({
       ...formData,
-      [name]: value
+      [name]: value,
     });
   };
-  
+
   const handleNewExperienceChange = (e) => {
     const { name, value, type, checked } = e.target;
     setNewExperience({
       ...newExperience,
-      [name]: type === 'checkbox' ? checked : value
+      [name]: type === "checkbox" ? checked : value,
     });
   };
-  
+
   const handleNewActivityChange = (e) => {
     const { name, value } = e.target;
     setNewActivity({
       ...newActivity,
-      [name]: value
+      [name]: value,
     });
   };
-  
+
   const addExperience = () => {
     if (!newExperience.company || !newExperience.position) return;
-    
+
     const newItem = {
       id: Date.now(),
-      ...newExperience
+      ...newExperience,
     };
-    
+
     const updatedExperience = [...formData.experience, newItem];
-    console.log('Adding new experience:', newItem);
-    console.log('Updated experiences:', updatedExperience);
-    
+    console.log("Adding new experience:", newItem);
+    console.log("Updated experiences:", updatedExperience);
+
     // Check if this new experience makes the student eligible for pro status
     if (!isPro && newExperience.isInternship) {
-      console.log('Checking pro status eligibility...');
+      console.log("Checking pro status eligibility...");
       const hasProStatus = calculateProStatus(updatedExperience);
-      console.log('Has pro status:', hasProStatus);
-      
+      console.log("Has pro status:", hasProStatus);
+
       if (hasProStatus) {
-        console.log('Setting pro status to true');
+        console.log("Setting pro status to true");
         setIsPro(true);
         setShowProPrompt(true);
         // Hide the prompt after 5 seconds
         setTimeout(() => setShowProPrompt(false), 5000);
       }
     }
-    
+
     setFormData({
       ...formData,
-      experience: updatedExperience
+      experience: updatedExperience,
     });
-    
+
     setNewExperience({
-      company: '',
-      position: '',
-      startDate: '',
-      endDate: '',
-      description: '',
-      isInternship: false
+      company: "",
+      position: "",
+      startDate: "",
+      endDate: "",
+      description: "",
+      isInternship: false,
     });
   };
-  
+
   const addActivity = () => {
     if (!newActivity.name || !newActivity.role) return;
-    
+
     const newItem = {
       id: Date.now(),
-      ...newActivity
+      ...newActivity,
     };
-    
+
     setFormData({
       ...formData,
-      activities: [...formData.activities, newItem]
+      activities: [...formData.activities, newItem],
     });
-    
+
     setNewActivity({
-      name: '',
-      role: '',
-      startDate: '',
-      endDate: '',
-      description: ''
+      name: "",
+      role: "",
+      startDate: "",
+      endDate: "",
+      description: "",
     });
   };
-  
+
   const addJobType = () => {
     if (!newJobType) return;
-    
+
     setFormData({
       ...formData,
       preferences: {
         ...formData.preferences,
-        jobTypes: [...formData.preferences.jobTypes, newJobType]
-      }
+        jobTypes: [...formData.preferences.jobTypes, newJobType],
+      },
     });
-    
-    setNewJobType('');
+
+    setNewJobType("");
   };
-  
+
   const addLocation = () => {
     if (!newLocation) return;
-    
+
     setFormData({
       ...formData,
       preferences: {
         ...formData.preferences,
-        locations: [...formData.preferences.locations, newLocation]
-      }
+        locations: [...formData.preferences.locations, newLocation],
+      },
     });
-    
-    setNewLocation('');
+
+    setNewLocation("");
   };
-  
+
   const addIndustry = () => {
     if (!newIndustry) return;
-    
+
     setFormData({
       ...formData,
       preferences: {
         ...formData.preferences,
-        industries: [...formData.preferences.industries, newIndustry]
-      }
+        industries: [...formData.preferences.industries, newIndustry],
+      },
     });
-    
-    setNewIndustry('');
+
+    setNewIndustry("");
   };
-  
+
   const removeExperience = (id) => {
     setFormData({
       ...formData,
-      experience: formData.experience.filter(item => item.id !== id)
+      experience: formData.experience.filter((item) => item.id !== id),
     });
   };
-  
+
   const removeActivity = (id) => {
     setFormData({
       ...formData,
-      activities: formData.activities.filter(item => item.id !== id)
+      activities: formData.activities.filter((item) => item.id !== id),
     });
   };
-  
+
   const removeJobType = (index) => {
     const newJobTypes = [...formData.preferences.jobTypes];
     newJobTypes.splice(index, 1);
-    
+
     setFormData({
       ...formData,
       preferences: {
         ...formData.preferences,
-        jobTypes: newJobTypes
-      }
+        jobTypes: newJobTypes,
+      },
     });
   };
-  
+
   const removeLocation = (index) => {
     const newLocations = [...formData.preferences.locations];
     newLocations.splice(index, 1);
-    
+
     setFormData({
       ...formData,
       preferences: {
         ...formData.preferences,
-        locations: newLocations
-      }
+        locations: newLocations,
+      },
     });
   };
-  
+
   const removeIndustry = (index) => {
     const newIndustries = [...formData.preferences.industries];
     newIndustries.splice(index, 1);
-    
+
     setFormData({
       ...formData,
       preferences: {
         ...formData.preferences,
-        industries: newIndustries
-      }
+        industries: newIndustries,
+      },
     });
   };
-  
+
   const formatDate = (dateString) => {
-    if (!dateString) return 'Present';
-    
+    if (!dateString) return "Present";
+
     const date = new Date(dateString);
-    return date.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+    return date.toLocaleDateString("en-US", {
+      month: "short",
+      year: "numeric",
+    });
   };
-  
+
   const calculateDuration = (startDate, endDate) => {
     const start = new Date(startDate);
     const end = endDate ? new Date(endDate) : new Date();
-    
+
     // Calculate duration in months, rounding up to ensure 1 month is shown for any month-long internship
     const months = Math.ceil(
-      (end.getFullYear() - start.getFullYear()) * 12 + 
-      (end.getMonth() - start.getMonth()) +
-      (end.getDate() - start.getDate()) / 30
+      (end.getFullYear() - start.getFullYear()) * 12 +
+        (end.getMonth() - start.getMonth()) +
+        (end.getDate() - start.getDate()) / 30
     );
-    
+
     // Ensure minimum of 1 month is shown
     const adjustedMonths = Math.max(1, months);
-    
-    return adjustedMonths === 1 ? '1 month' : `${adjustedMonths} months`;
+
+    return adjustedMonths === 1 ? "1 month" : `${adjustedMonths} months`;
   };
-  
+
   const formatDateRange = (startDate, endDate) => {
     return `${formatDate(startDate)} - ${formatDate(endDate)}`;
   };
@@ -659,26 +772,32 @@ const StudentProfile = ({ defaultTab = 'experience', isProStudent = false }) => 
     return <LoadingContainer />;
   }
 
-  console.log('Rendering with isPro state:', isPro);
+  console.log("Rendering with isPro state:", isPro);
 
-  const tabs = ['experience', 'activities', 'preferences'];
-  const tabNames = ['Experience', 'Activities', 'Job Preferences'];
+  const tabs = ["experience", "activities", "preferences"];
+  const tabNames = ["Experience", "Activities", "Job Preferences"];
 
   return (
     <ProfileContainer>
       {showProPrompt && (
         <CongratulatoryPrompt>
           <div>
-            <h4 style={{ margin: '0 0 0.5rem 0' }}>Congratulations! 🎉</h4>
-            <p style={{ margin: 0 }}>You've earned the Pro Student badge with 3+ months of internship experience!</p>
+            <h4 style={{ margin: "0 0 0.5rem 0" }}>Congratulations! 🎉</h4>
+            <p style={{ margin: 0 }}>
+              You've earned the Pro Student badge with 3+ months of internship
+              experience!
+            </p>
           </div>
         </CongratulatoryPrompt>
       )}
-      
+
       <StyledProfileSection>
         <ProfileHeader>
           <ProfileAvatar>
-            {profile.name.split(' ').map(n => n[0]).join('')}
+            {profile.name
+              .split(" ")
+              .map((n) => n[0])
+              .join("")}
           </ProfileAvatar>
           <ProfileInfo>
             {isEditing ? (
@@ -734,9 +853,52 @@ const StudentProfile = ({ defaultTab = 'experience', isProStudent = false }) => 
                       name="phone"
                       value={formData.phone}
                       onChange={handleInputChange}
-                    />
+                    />{" "}
                   </FormGroup>
                 </FormRow>
+
+                <FileUploadContainer>
+                  <h4 style={{ marginTop: 0 }}>Resume / CV</h4>
+                  <p
+                    style={{
+                      fontSize: "0.9rem",
+                      color: "rgba(255, 255, 255, 0.7)",
+                    }}
+                  >
+                    Upload your CV or resume in PDF format. This will be shared
+                    with potential employers.
+                  </p>
+
+                  <HiddenFileInput
+                    type="file"
+                    ref={fileInputRef}
+                    accept=".pdf"
+                    onChange={handleFileUpload}
+                  />
+
+                  <FileUploadButton
+                    onClick={() => fileInputRef.current.click()}
+                  >
+                    <FaUpload /> Upload CV
+                  </FileUploadButton>
+
+                  {cvFileName && (
+                    <FilePreview>
+                      <FaFilePdf />
+                      <div>
+                        <div style={{ fontWeight: 500 }}>{cvFileName}</div>
+                        <div
+                          style={{
+                            fontSize: "0.8rem",
+                            color: "rgba(255, 255, 255, 0.7)",
+                          }}
+                        >
+                          PDF document
+                        </div>
+                      </div>
+                    </FilePreview>
+                  )}
+                </FileUploadContainer>
               </>
             ) : (
               <>
@@ -751,15 +913,21 @@ const StudentProfile = ({ defaultTab = 'experience', isProStudent = false }) => 
             )}
           </ProfileInfo>
         </ProfileHeader>
-        
+
         <ProfileActions>
           {isEditing ? (
             <>
-              <StyledButton onClick={handleSave} primary>Save Changes</StyledButton>
-              <SecondaryButton onClick={handleEditToggle}>Cancel</SecondaryButton>
+              <StyledButton onClick={handleSave} primary>
+                Save Changes
+              </StyledButton>
+              <SecondaryButton onClick={handleEditToggle}>
+                Cancel
+              </SecondaryButton>
             </>
           ) : (
-            <StyledButton onClick={handleEditToggle} primary>Edit Profile</StyledButton>
+            <StyledButton onClick={handleEditToggle} primary>
+              Edit Profile
+            </StyledButton>
           )}
         </ProfileActions>
       </StyledProfileSection>
@@ -767,8 +935,8 @@ const StudentProfile = ({ defaultTab = 'experience', isProStudent = false }) => 
       <TabContainer>
         <TabList>
           {tabNames.map((name, index) => (
-            <Tab 
-              key={tabs[index]} 
+            <Tab
+              key={tabs[index]}
               active={activeTab === tabs[index]}
               onClick={() => handleTabChange(tabs[index])}
             >
@@ -779,7 +947,7 @@ const StudentProfile = ({ defaultTab = 'experience', isProStudent = false }) => 
 
         {!isTabChanging && (
           <>
-            <StyledTabPanel active={activeTab === 'experience'}>
+            <StyledTabPanel active={activeTab === "experience"}>
               {isEditing ? (
                 <>
                   <StyledProfileSection>
@@ -849,70 +1017,119 @@ const StudentProfile = ({ defaultTab = 'experience', isProStudent = false }) => 
                           name="isInternship"
                           checked={newExperience.isInternship}
                           onChange={handleNewExperienceChange}
-                          style={{ marginRight: '0.5rem' }}
+                          style={{ marginRight: "0.5rem" }}
                         />
                         This is an internship
                       </Label>
                     </FormGroup>
-                    <AddButton onClick={addExperience}>Add Experience</AddButton>
+                    <AddButton onClick={addExperience}>
+                      Add Experience
+                    </AddButton>
                   </StyledProfileSection>
-                  
+
                   <h3>Your Experience</h3>
-                  {formData.experience.map(exp => (
+                  {formData.experience.map((exp) => (
                     <ItemContainer key={exp.id}>
                       <ItemHeader>
                         <ItemTitle>
                           {exp.position}
-                          {exp.isInternship && <span style={{ fontSize: '0.8rem', marginLeft: '0.5rem', color: 'rgba(99, 102, 241, 0.9)' }}>(Internship)</span>}
-                        </ItemTitle>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
                           {exp.isInternship && (
-                            <span style={{ 
-                              fontSize: '0.8rem', 
-                              color: 'rgba(255, 255, 255, 0.7)',
-                              background: 'rgba(99, 102, 241, 0.2)',
-                              padding: '0.25rem 0.5rem',
-                              borderRadius: '4px'
-                            }}>
+                            <span
+                              style={{
+                                fontSize: "0.8rem",
+                                marginLeft: "0.5rem",
+                                color: "rgba(99, 102, 241, 0.9)",
+                              }}
+                            >
+                              (Internship)
+                            </span>
+                          )}
+                        </ItemTitle>
+                        <div
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: "1rem",
+                          }}
+                        >
+                          {exp.isInternship && (
+                            <span
+                              style={{
+                                fontSize: "0.8rem",
+                                color: "rgba(255, 255, 255, 0.7)",
+                                background: "rgba(99, 102, 241, 0.2)",
+                                padding: "0.25rem 0.5rem",
+                                borderRadius: "4px",
+                              }}
+                            >
                               {calculateDuration(exp.startDate, exp.endDate)}
                             </span>
                           )}
-                          <RemoveButton onClick={() => removeExperience(exp.id)}>Remove</RemoveButton>
+                          <RemoveButton
+                            onClick={() => removeExperience(exp.id)}
+                          >
+                            Remove
+                          </RemoveButton>
                         </div>
                       </ItemHeader>
-                      <ItemSubtitle>{exp.company} • {formatDateRange(exp.startDate, exp.endDate)}</ItemSubtitle>
+                      <ItemSubtitle>
+                        {exp.company} •{" "}
+                        {formatDateRange(exp.startDate, exp.endDate)}
+                      </ItemSubtitle>
                       <ItemContent>{exp.description}</ItemContent>
                     </ItemContainer>
                   ))}
                 </>
               ) : (
-                profile.experience.map(exp => (
+                profile.experience.map((exp) => (
                   <StyledProfileSection key={exp.id}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '0.5rem' }}>
+                    <div
+                      style={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                        alignItems: "flex-start",
+                        marginBottom: "0.5rem",
+                      }}
+                    >
                       <h3>
                         {exp.position}
-                        {exp.isInternship && <span style={{ fontSize: '0.8rem', marginLeft: '0.5rem', color: 'rgba(99, 102, 241, 0.9)' }}>(Internship)</span>}
+                        {exp.isInternship && (
+                          <span
+                            style={{
+                              fontSize: "0.8rem",
+                              marginLeft: "0.5rem",
+                              color: "rgba(99, 102, 241, 0.9)",
+                            }}
+                          >
+                            (Internship)
+                          </span>
+                        )}
                       </h3>
                       {exp.isInternship && (
-                        <span style={{ 
-                          fontSize: '0.8rem', 
-                          color: 'rgba(255, 255, 255, 0.7)',
-                          background: 'rgba(99, 102, 241, 0.2)',
-                          padding: '0.25rem 0.5rem',
-                          borderRadius: '4px'
-                        }}>
+                        <span
+                          style={{
+                            fontSize: "0.8rem",
+                            color: "rgba(255, 255, 255, 0.7)",
+                            background: "rgba(99, 102, 241, 0.2)",
+                            padding: "0.25rem 0.5rem",
+                            borderRadius: "4px",
+                          }}
+                        >
                           {calculateDuration(exp.startDate, exp.endDate)}
                         </span>
                       )}
                     </div>
-                    <p>{exp.company} • {formatDateRange(exp.startDate, exp.endDate)}</p>
+                    <p>
+                      {exp.company} •{" "}
+                      {formatDateRange(exp.startDate, exp.endDate)}
+                    </p>
                     <p>{exp.description}</p>
                   </StyledProfileSection>
                 ))
               )}
             </StyledTabPanel>
 
-            <StyledTabPanel active={activeTab === 'activities'}>
+            <StyledTabPanel active={activeTab === "activities"}>
               {isEditing ? (
                 <>
                   <StyledProfileSection>
@@ -976,37 +1193,47 @@ const StudentProfile = ({ defaultTab = 'experience', isProStudent = false }) => 
                     </FormGroup>
                     <AddButton onClick={addActivity}>Add Activity</AddButton>
                   </StyledProfileSection>
-                  
+
                   <h3>Your Activities</h3>
-                  {formData.activities.map(activity => (
+                  {formData.activities.map((activity) => (
                     <ItemContainer key={activity.id}>
                       <ItemHeader>
                         <ItemTitle>{activity.name}</ItemTitle>
-                        <RemoveButton onClick={() => removeActivity(activity.id)}>Remove</RemoveButton>
+                        <RemoveButton
+                          onClick={() => removeActivity(activity.id)}
+                        >
+                          Remove
+                        </RemoveButton>
                       </ItemHeader>
-                      <ItemSubtitle>{activity.role} • {formatDateRange(activity.startDate, activity.endDate)}</ItemSubtitle>
+                      <ItemSubtitle>
+                        {activity.role} •{" "}
+                        {formatDateRange(activity.startDate, activity.endDate)}
+                      </ItemSubtitle>
                       <ItemContent>{activity.description}</ItemContent>
                     </ItemContainer>
                   ))}
                 </>
               ) : (
-                profile.activities.map(activity => (
+                profile.activities.map((activity) => (
                   <StyledProfileSection key={activity.id}>
                     <h3>{activity.name}</h3>
-                    <p>{activity.role} • {formatDateRange(activity.startDate, activity.endDate)}</p>
+                    <p>
+                      {activity.role} •{" "}
+                      {formatDateRange(activity.startDate, activity.endDate)}
+                    </p>
                     <p>{activity.description}</p>
                   </StyledProfileSection>
                 ))
               )}
             </StyledTabPanel>
 
-            <StyledTabPanel active={activeTab === 'preferences'}>
+            <StyledTabPanel active={activeTab === "preferences"}>
               {isEditing ? (
                 <StyledProfileSection>
                   <h3>Job Types</h3>
                   <FormGroup>
                     <Label htmlFor="jobType">Add Job Type</Label>
-                    <div style={{ display: 'flex' }}>
+                    <div style={{ display: "flex" }}>
                       <Input
                         type="text"
                         id="jobType"
@@ -1014,23 +1241,30 @@ const StudentProfile = ({ defaultTab = 'experience', isProStudent = false }) => 
                         onChange={(e) => setNewJobType(e.target.value)}
                         placeholder="e.g., Full-time, Part-time, Internship"
                       />
-                      <AddButton onClick={addJobType} style={{ marginLeft: '0.5rem', marginTop: 0 }}>Add</AddButton>
+                      <AddButton
+                        onClick={addJobType}
+                        style={{ marginLeft: "0.5rem", marginTop: 0 }}
+                      >
+                        Add
+                      </AddButton>
                     </div>
                   </FormGroup>
-                  
+
                   {formData.preferences.jobTypes.map((type, index) => (
                     <ItemContainer key={index}>
                       <ItemHeader>
                         <ItemTitle>{type}</ItemTitle>
-                        <RemoveButton onClick={() => removeJobType(index)}>Remove</RemoveButton>
+                        <RemoveButton onClick={() => removeJobType(index)}>
+                          Remove
+                        </RemoveButton>
                       </ItemHeader>
                     </ItemContainer>
                   ))}
-                  
+
                   <h3>Preferred Locations</h3>
                   <FormGroup>
                     <Label htmlFor="location">Add Location</Label>
-                    <div style={{ display: 'flex' }}>
+                    <div style={{ display: "flex" }}>
                       <Input
                         type="text"
                         id="location"
@@ -1038,23 +1272,30 @@ const StudentProfile = ({ defaultTab = 'experience', isProStudent = false }) => 
                         onChange={(e) => setNewLocation(e.target.value)}
                         placeholder="e.g., New York, Remote, San Francisco"
                       />
-                      <AddButton onClick={addLocation} style={{ marginLeft: '0.5rem', marginTop: 0 }}>Add</AddButton>
+                      <AddButton
+                        onClick={addLocation}
+                        style={{ marginLeft: "0.5rem", marginTop: 0 }}
+                      >
+                        Add
+                      </AddButton>
                     </div>
                   </FormGroup>
-                  
+
                   {formData.preferences.locations.map((location, index) => (
                     <ItemContainer key={index}>
                       <ItemHeader>
                         <ItemTitle>{location}</ItemTitle>
-                        <RemoveButton onClick={() => removeLocation(index)}>Remove</RemoveButton>
+                        <RemoveButton onClick={() => removeLocation(index)}>
+                          Remove
+                        </RemoveButton>
                       </ItemHeader>
                     </ItemContainer>
                   ))}
-                  
+
                   <h3>Industries</h3>
                   <FormGroup>
                     <Label htmlFor="industry">Add Industry</Label>
-                    <div style={{ display: 'flex' }}>
+                    <div style={{ display: "flex" }}>
                       <Input
                         type="text"
                         id="industry"
@@ -1062,15 +1303,22 @@ const StudentProfile = ({ defaultTab = 'experience', isProStudent = false }) => 
                         onChange={(e) => setNewIndustry(e.target.value)}
                         placeholder="e.g., Technology, Finance, Healthcare"
                       />
-                      <AddButton onClick={addIndustry} style={{ marginLeft: '0.5rem', marginTop: 0 }}>Add</AddButton>
+                      <AddButton
+                        onClick={addIndustry}
+                        style={{ marginLeft: "0.5rem", marginTop: 0 }}
+                      >
+                        Add
+                      </AddButton>
                     </div>
                   </FormGroup>
-                  
+
                   {formData.preferences.industries.map((industry, index) => (
                     <ItemContainer key={index}>
                       <ItemHeader>
                         <ItemTitle>{industry}</ItemTitle>
-                        <RemoveButton onClick={() => removeIndustry(index)}>Remove</RemoveButton>
+                        <RemoveButton onClick={() => removeIndustry(index)}>
+                          Remove
+                        </RemoveButton>
                       </ItemHeader>
                     </ItemContainer>
                   ))}
@@ -1078,13 +1326,13 @@ const StudentProfile = ({ defaultTab = 'experience', isProStudent = false }) => 
               ) : (
                 <StyledProfileSection>
                   <h3>Job Types</h3>
-                  <p>{profile.preferences.jobTypes.join(', ')}</p>
-                  
+                  <p>{profile.preferences.jobTypes.join(", ")}</p>
+
                   <h3>Preferred Locations</h3>
-                  <p>{profile.preferences.locations.join(', ')}</p>
-                  
+                  <p>{profile.preferences.locations.join(", ")}</p>
+
                   <h3>Industries</h3>
-                  <p>{profile.preferences.industries.join(', ')}</p>
+                  <p>{profile.preferences.industries.join(", ")}</p>
                 </StyledProfileSection>
               )}
             </StyledTabPanel>
@@ -1095,4 +1343,4 @@ const StudentProfile = ({ defaultTab = 'experience', isProStudent = false }) => 
   );
 };
 
-export default StudentProfile; 
+export default StudentProfile;

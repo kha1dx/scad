@@ -87,6 +87,9 @@ const SpaceBackground = styled.div`
   opacity: 0.3;
 `;
 
+
+
+
 const StyledCard = styled.div`
   margin-bottom: 2rem;
   padding: 1.5rem;
@@ -193,34 +196,6 @@ const StatusBadge = styled.span`
   box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
 `;
 
-// Filter button for intern status
-const StatusFilterButton = styled.button`
-  padding: 0.5rem 1rem;
-  margin-right: 0.5rem;
-  border-radius: 8px;
-  font-size: 0.85rem;
-  font-weight: 500;
-  background-color: ${props => 
-    props.active ? 'rgba(99, 102, 241, 0.8)' : 'rgba(255, 255, 255, 0.1)'};
-  color: white;
-  border: 1px solid ${props => 
-    props.active ? 'rgba(99, 102, 241, 0.5)' : 'rgba(255, 255, 255, 0.2)'};
-  cursor: pointer;
-  transition: all 0.2s ease;
-  box-shadow: ${props => 
-    props.active ? '0 4px 12px rgba(99, 102, 241, 0.2)' : 'none'};
-    
-  &:hover {
-    background-color: ${props => 
-      props.active ? 'rgba(99, 102, 241, 0.9)' : 'rgba(255, 255, 255, 0.2)'};
-    transform: translateY(-2px);
-  }
-  
-  &:active {
-    transform: translateY(0);
-  }
-`;
-
 const CompanyDashboard = () => {
   const [currentTime, setCurrentTime] = useState(new Date());
   const [activeView, setActiveView] = useState('dashboard');
@@ -228,9 +203,7 @@ const CompanyDashboard = () => {
   const [currentInterns, setCurrentInterns] = useState([]);
   const [selectedIntern, setSelectedIntern] = useState(null);
   const [showEvaluation, setShowEvaluation] = useState(false);
-  const [statusFilter, setStatusFilter] = useState('all'); // Add status filter state
-  const [searchQuery, setSearchQuery] = useState(''); // Add search query state
-
+  
   useEffect(() => {
     const timer = setInterval(() => {
       setCurrentTime(new Date());
@@ -242,11 +215,6 @@ const CompanyDashboard = () => {
     
     return () => clearInterval(timer);
   }, []);
-
-  // Handle search input change
-  const handleSearchChange = (e) => {
-    setSearchQuery(e.target.value);
-  };
 
   // Company-specific stats
   const companyStats = {
@@ -327,11 +295,7 @@ const CompanyDashboard = () => {
             </PageHeader>            
             <div style={{ marginTop: '2rem' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
-                <h3>
-                  {statusFilter === 'all' ? 'All Interns' : 
-                   statusFilter === 'current intern' ? 'Active Interns' : 
-                   'Completed Internships'}
-                </h3>
+                <h3>Active Interns</h3>
                 <div>
                   <input 
                     type="text" 
@@ -343,93 +307,38 @@ const CompanyDashboard = () => {
                       background: 'rgba(255, 255, 255, 0.1)',
                       color: 'white'
                     }} 
-                    onChange={handleSearchChange}
                   />
                 </div>
               </div>
               
-              <div style={{ 
-                display: 'flex', 
-                marginBottom: '1.5rem',
-                background: 'rgba(15, 23, 42, 0.3)',
-                padding: '0.75rem',
-                borderRadius: '10px'
-              }}>
-                <StatusFilterButton 
-                  active={statusFilter === 'all'} 
-                  onClick={() => setStatusFilter('all')}
-                >
-                  All Interns
-                </StatusFilterButton>
-                <StatusFilterButton 
-                  active={statusFilter === 'current intern'} 
-                  onClick={() => setStatusFilter('current intern')}
-                >
-                  Active Interns
-                </StatusFilterButton>
-                <StatusFilterButton 
-                  active={statusFilter === 'internship complete'} 
-                  onClick={() => setStatusFilter('internship complete')}
-                >
-                  Completed Internships
-                </StatusFilterButton>
-              </div>
-              
               <InternListContainer>
-                {currentInterns
-                  .filter(intern => 
-                    (statusFilter === 'all' || intern.status === statusFilter) &&
-                    (searchQuery === '' || 
-                     intern.studentName.toLowerCase().includes(searchQuery.toLowerCase()) || 
-                     intern.jobTitle.toLowerCase().includes(searchQuery.toLowerCase()))
-                  )
-                  .map(intern => (
-                    <InternCard key={intern.id}>
-                      <div>
-                        <h4>{intern.studentName}</h4>
-                        <p><strong>Position:</strong> {intern.jobTitle}</p>
-                        <p><strong>University:</strong> {intern.university}</p>
-                        <p><strong>Period:</strong> {intern.startDate} to {intern.endDate}</p>
-                      </div>
-                      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '0.5rem' }}>
-                        <StatusBadge status={intern.status}>
-                          {intern.status === 'current intern' ? 'Active' : 'Completed'}
-                        </StatusBadge>
-                        {intern.status === 'internship complete' && (
-                          <button 
-                            onClick={() => handleEvaluateIntern(intern)}
-                            style={{ 
-                              padding: '0.4rem 0.75rem', 
-                              fontSize: '0.8rem',
-                              background: 'rgba(99, 102, 241, 0.8)'
-                            }}
-                          >
-                            Evaluate
-                          </button>
-                        )}
-                      </div>
-                    </InternCard>
-                  ))}
-                
-                {/* Display a message when no interns match the filter */}
-                {currentInterns.filter(intern => 
-                  (statusFilter === 'all' || intern.status === statusFilter) &&
-                  (intern.studentName.toLowerCase().includes(searchQuery.toLowerCase()) || 
-                   intern.jobTitle.toLowerCase().includes(searchQuery.toLowerCase()))
-                ).length === 0 && (
-                  <div style={{
-                    padding: '2rem',
-                    textAlign: 'center',
-                    background: 'rgba(15, 23, 42, 0.3)',
-                    borderRadius: '12px',
-                    marginTop: '1rem',
-                    color: 'rgba(255, 255, 255, 0.7)'
-                  }}>
-                    <div style={{ fontSize: '1.5rem', marginBottom: '0.5rem' }}>🔍</div>
-                    <h4 style={{ marginBottom: '0.5rem' }}>No interns found</h4>
-                    <p>There are no interns matching the current filter criteria.</p>
-                  </div>
-                )}
+                {currentInterns.map(intern => (
+                  <InternCard key={intern.id}>
+                    <div>
+                      <h4>{intern.studentName}</h4>
+                      <p><strong>Position:</strong> {intern.jobTitle}</p>
+                      <p><strong>University:</strong> {intern.university}</p>
+                      <p><strong>Period:</strong> {intern.startDate} to {intern.endDate}</p>
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '0.5rem' }}>
+                      <StatusBadge status={intern.status}>
+                        {intern.status === 'current intern' ? 'Active' : 'Completed'}
+                      </StatusBadge>
+                      {intern.status === 'internship complete' && (
+                        <button 
+                          onClick={() => handleEvaluateIntern(intern)}
+                          style={{ 
+                            padding: '0.4rem 0.75rem', 
+                            fontSize: '0.8rem',
+                            background: 'rgba(99, 102, 241, 0.8)'
+                          }}
+                        >
+                          Evaluate
+                        </button>
+                      )}
+                    </div>
+                  </InternCard>
+                ))}
               </InternListContainer>
             </div>
           </div>

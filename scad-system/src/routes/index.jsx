@@ -18,6 +18,7 @@ import AssessmentCenter from '../pages/AssessmentCenter/AssessmentCenter';
 import Certificates from '../pages/Certificates/Certificates';
 import Reports from '../pages/Reports';
 import FacultyEvaluations from '../pages/FacultyEvaluations';
+import LandingPage from '../pages/LandingPage/LandingPage';
 import { useAuth } from '../contexts/AuthContext';
 
 // A wrapper component to protect routes requiring authentication
@@ -147,11 +148,11 @@ export const appRoutes = [
   },
   {
     path: '/',
-    element: <Navigate to="/login" />
+    element: <LandingPage />
   },
   {
     path: '*',
-    element: <Navigate to="/login" />
+    element: <Navigate to="/" />
   }
 ];
 

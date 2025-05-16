@@ -109,7 +109,7 @@ const AnimatedBackground = ({ isLoginPage = false }) => {
   }, []);
 
   return (
-    <div className="fixed top-0 left-0 w-full h-full z-[-">'+1] bg-gradient-to-br from-[#0A0A14] to-[#1A1A2E]">
+    <div className="fixed top-0 left-0 w-full h-full z-[-1] bg-gradient-to-br from-[#0A0A14] to-[#1A1A2E]">
       <canvas ref={canvasRef} className="block w-full h-full" />
     </div>
   );

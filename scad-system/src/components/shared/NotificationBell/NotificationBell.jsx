@@ -1,6 +1,19 @@
 import React, { useState, useEffect, useRef } from 'react';
 import styled, { keyframes, css } from 'styled-components';
 import { useNotifications } from '../../../contexts/notification';
+import { motion, AnimatePresence } from 'framer-motion';
+import { 
+  FaBell, 
+  FaClock, 
+  FaTimes,
+  FaRegFileAlt,
+  FaCheckCircle,
+  FaRegEnvelope,
+  FaBriefcase,
+  FaRegCalendarCheck,
+  FaInfoCircle,
+  FaRegLightbulb
+} from 'react-icons/fa';
 import { 
   // Glass effects
   glassDeep, 
@@ -47,78 +60,88 @@ const slideIn = keyframes`
 const BellContainer = styled.div`
   position: relative;
   cursor: pointer;
-  padding: ${({ theme }) => theme.spacing.sm};
+  padding: 8px;
   display: flex;
   align-items: center;
-  transition: all ${({ theme }) => theme.transitions.fast};
+  transition: all 0.2s ease;
+  background: transparent;
+  border-radius: 12px;
   
   &:hover {
     transform: translateY(-2px);
+    background: rgba(99, 102, 241, 0.08);
+  }
+  
+  &:active {
+    transform: translateY(0px);
   }
 `;
 
 const Bell = styled.div`
-  color: ${({ theme }) => theme.colors.primary};
+  color: #f1f5f9;
   font-size: 1.5rem;
   display: flex;
   align-items: center;
-  transition: color ${({ theme }) => theme.transitions.fast};
+  transition: all 0.2s ease;
   
   &:hover {
-    color: ${({ theme }) => theme.colors.primaryDark};
+    color: white;
   }
   
   svg {
-    width: 24px;
-    height: 24px;
-    transition: transform ${({ theme }) => theme.transitions.fast};
+    width: 22px;
+    height: 22px;
+    stroke-width: 2px;
+    transition: transform 0.2s ease;
   }
   
   ${props => props.hasUnread && css`
     animation: ${bellRingAnimation} 1.2s ease-in-out;
-    color: ${({ theme }) => theme.colors.accent};
+    color: rgba(99, 102, 241, 0.9);
     
     &:hover {
-      color: ${({ theme }) => theme.colors.accentDark};
+      color: rgba(99, 102, 241, 1);
     }
   `}
 `;
 
 const Badge = styled.div`
   position: absolute;
-  top: 2px;
-  right: 2px;
-  background: ${({ theme }) => theme.colors.error};
-  color: ${({ theme }) => theme.colors.textOnDark};
-  border-radius: 50%;
-  min-width: 18px;
-  height: 18px;
-  font-size: ${({ theme }) => theme.typography.fontSize.xs};
+  top: 5px;
+  right: 5px;
+  background: #3b82f6;
+  color: white;
+  border-radius: 10px;
+  min-width: ${props => props.count > 9 ? '18px' : '16px'};
+  height: 16px;
+  font-size: 11px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-weight: ${({ theme }) => theme.typography.fontWeight.bold};
-  box-shadow: 0 2px 5px rgba(244, 67, 54, 0.4);
+  font-weight: 600;
+  box-shadow: 0 2px 5px rgba(59, 130, 246, 0.4);
   animation: ${badgePulse} 1.5s infinite ease-in-out;
+  padding: ${props => props.count > 9 ? '0 4px' : '0'};
 `;
 
 const NotificationPanel = styled.div`
   position: absolute;
-  top: calc(100% + 8px);
+  top: calc(100% + 10px);
   right: -8px;
-  width: 450px; /* Increased for better text accommodation */
+  width: 400px; /* Slightly narrower for better readability */
   max-width: 95vw; /* Uses more screen space on small devices */
   max-height: 550px; /* Shows more content */
-  animation: ${slideIn} 0.3s ease forwards;
-  border-radius: ${({ theme }) => theme.borderRadius.lg};
-  box-shadow: ${({ theme }) => theme.shadows.xl};
+  animation: ${slideIn} 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  border-radius: 16px;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.25), 
+              0 8px 10px -6px rgba(0, 0, 0, 0.1),
+              0 0 0 1px rgba(99, 102, 241, 0.2);
   z-index: ${({ theme }) => theme.zIndex.dropdown};
   overflow: hidden;
-  background: rgba(15, 23, 42, 0.85);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: rgba(15, 23, 42, 0.95);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
   border: 1px solid rgba(99, 102, 241, 0.3);
-  
   
   &:before {
     content: '';
@@ -128,59 +151,69 @@ const NotificationPanel = styled.div`
     transform: rotate(45deg);
     width: 16px;
     height: 16px;
-    border-radius: 4px;
-    background: rgba(15, 23, 42, 0.85);
+    border-radius: 3px;
+    background: rgba(15, 23, 42, 0.95);
     z-index: -1;
+    border-top: 1px solid rgba(99, 102, 241, 0.3);
+    border-left: 1px solid rgba(99, 102, 241, 0.3);
   }
 `;
 
 const NotificationHeader = styled.div`
   padding: ${({ theme }) => `${theme.spacing.lg} ${theme.spacing.lg}`};
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  border-bottom: 1px solid rgba(99, 102, 241, 0.15);
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background: rgba(15, 23, 42, 0.9);
+  background: rgba(15, 23, 42, 1);
   
   h3 {
     margin: 0;
     font-size: ${({ theme }) => theme.typography.fontSize.md};
     color: white;
     font-weight: ${({ theme }) => theme.typography.fontWeight.semibold};
+    letter-spacing: 0.3px;
   }
   
   button {
-    background: rgba(255, 64, 129, 0.15);
-    border: none;
-    color: ${({ theme }) => theme.colors.accent};
-    font-size: ${({ theme }) => theme.typography.fontSize.sm};
+    background: rgba(99, 102, 241, 0.1);
+    border: 1px solid rgba(99, 102, 241, 0.3);
+    color: rgba(99, 102, 241, 0.9);
+    font-size: ${({ theme }) => theme.typography.fontSize.xs};
     font-weight: ${({ theme }) => theme.typography.fontWeight.medium};
     cursor: pointer;
-    padding: ${({ theme }) => `${theme.spacing.sm} ${theme.spacing.md}`};
-    border-radius: ${({ theme }) => theme.borderRadius.sm};
-    transition: all ${({ theme }) => theme.transitions.fast};
+    padding: 8px 12px;
+    border-radius: 8px;
+    transition: all 0.2s ease;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
     
     &:hover {
-      background: rgba(255, 64, 129, 0.25);
-      color: ${({ theme }) => theme.colors.accentLight};
+      background: rgba(99, 102, 241, 0.15);
+      border-color: rgba(99, 102, 241, 0.5);
       transform: translateY(-1px);
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    }
+    
+    &:active {
+      transform: translateY(0);
     }
   }
 `;
 
 const NotificationList = styled.div`
-  max-height: 450px; /* Increased from 400px to show more content */
+  max-height: 450px;
   overflow-y: auto;
   overflow-x: hidden;
   
   &::-webkit-scrollbar {
-    width: 6px;
+    width: 4px;
     background: rgba(15, 23, 42, 0.3);
   }
   
   &::-webkit-scrollbar-thumb {
     background: rgba(99, 102, 241, 0.5);
-    border-radius: 6px;
+    border-radius: 4px;
     
     &:hover {
       background: rgba(99, 102, 241, 0.7);
@@ -201,14 +234,15 @@ const fadeOut = keyframes`
 
 const NotificationItem = styled.div`
   /* Layout & Spacing */
-  padding: ${({ theme }) => `${theme.spacing.lg} ${theme.spacing.xl2} ${theme.spacing.lg} ${theme.spacing.xl3}`};
+  padding: 16px 20px;
   position: relative;
   
   /* Visual styling */
+  border-left: ${props => props.read ? '0px' : '3px'} solid rgba(99, 102, 241, 0.8);
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   background: ${props => props.read 
-    ? 'rgba(30, 41, 59, 0.7)' 
-    : 'rgba(99, 102, 241, 0.15)'
+    ? 'rgba(30, 41, 59, 0.6)' 
+    : 'rgba(30, 41, 59, 0.8)'
   };
   
   /* Text handling */
@@ -217,11 +251,12 @@ const NotificationItem = styled.div`
   
   /* Interaction */
   cursor: pointer;
-  transition: all ${({ theme }) => theme.transitions.fast};
+  transition: all 0.2s ease;
   
   &:hover {
-    background: rgba(99, 102, 241, 0.25);
+    background: rgba(30, 41, 59, 0.9);
     transform: translateX(2px);
+    box-shadow: inset 0 0 0 1px rgba(99, 102, 241, 0.3);
   }
   
   &:last-child {
@@ -232,102 +267,122 @@ const NotificationItem = styled.div`
     animation: ${fadeOut} 0.3s forwards;
     pointer-events: none;
   }
-  
-  /* Add additional vertical space for each item */
-  margin-bottom: 2px;
 `;
 
 const NotificationTitle = styled.div`
   /* Typography */
-  font-weight: ${({ theme }) => theme.typography.fontWeight.semibold};
+  font-weight: 600;
   color: white;
+  font-size: 15px;
   
   /* Spacing */
-  margin:7px;
-  padding-right: ${({ theme }) => theme.spacing.xl};
-  line-height: 1.5;
-  margin-left: 8px;
-  margin-top: 10px;
+  margin: 0 0 8px 0;
+  padding-right: 25px;
+  line-height: 1.4;
+  letter-spacing: 0.2px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  
+  svg {
+    flex-shrink: 0;
+  }
 `;
 
 const NotificationMessage = styled.div`
   /* Typography */
-  font-size: ${({ theme }) => theme.typography.fontSize.sm};
+  font-size: 14px;
   color: rgba(255, 255, 255, 0.85);
   
   /* Layout */
   overflow: hidden;
   text-overflow: ellipsis;
   width: 100%;
-  padding-right: ${({ theme }) => theme.spacing.xl};
+  padding-right: 25px;
   line-height: 1.5;
-  margin-left: 8px;
-
+  margin: 0 0 12px 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
 `;
 
 const NotificationTime = styled.div`
   /* Typography */
-  font-size: ${({ theme }) => theme.typography.fontSize.xs};
-  color: rgba(255, 255, 255, 0.6);
+  font-size: 12px;
+  color: rgba(99, 102, 241, 0.8);
   
   /* Spacing */
-  margin-top: ${({ theme }) => theme.spacing.xs};
+  margin: 0;
   line-height: 1.5;
-  margin:5px;
-
-  margin-left: 8px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  
+  svg {
+    font-size: 10px;
+  }
 `;
 
 const EmptyState = styled.div`
-  padding: ${({ theme }) => `${theme.spacing.xl} ${theme.spacing.lg}`};
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: ${({ theme }) => `${theme.spacing.xl2} ${theme.spacing.xl}`};
   text-align: center;
-  color: rgba(255, 255, 255, 0.7);
+  color: rgba(255, 255, 255, 0.5);
   font-size: ${({ theme }) => theme.typography.fontSize.sm};
+  min-height: 200px;
+  
+  svg {
+    margin-bottom: 16px;
+    opacity: 0.6;
+    color: rgba(99, 102, 241, 0.5);
+  }
+  
+  div {
+    font-weight: 500;
+    letter-spacing: 0.3px;
+  }
 `;
 
 const DeleteButton = styled.button`
   /* Positioning */
   position: absolute;
-  top: 50%;
-  right: 12px;
-  transform: translateY(-50%);
+  top: 14px;
+  right: 14px;
   z-index: 10;
   
   /* Dimensions */
-  width: 24px;
-  height: 24px;
+  width: 22px;
+  height: 22px;
   padding: 0;
-  line-height: 1;
   
   /* Appearance */
-  background: transparent;
+  background: rgba(255, 255, 255, 0.05);
   border: none;
-  color: #FF3333; /* Bright red color */
-  font-size: 16px; /* Fixed font size instead of theme-based */
-  font-weight: bold;
-  opacity: 0.7; /* Slightly dimmed by default */
-  
-  /* Layout */
+  border-radius: 6px;
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 14px;
   display: flex;
   align-items: center;
   justify-content: center;
+  opacity: 0;
   
   /* Animation */
-  transition: all ${({ theme }) => theme.transitions.fast};
+  transition: all 0.2s ease;
   cursor: pointer;
   
   &:hover {
-    background: transparent;
-    color: #FF0000; /* Pure red on hover */
-    transform: translateY(-50%) scale(1.3);
-    opacity: 1;
-    text-shadow: 0 0 8px rgba(255, 0, 0, 0.5); /* Glow effect */
+    background: rgba(255, 59, 48, 0.15);
+    color: rgba(255, 59, 48, 0.9);
+    transform: scale(1.1);
   }
   
   &:focus {
     outline: none;
-    color: #FF0000;
-    opacity: 1;
+    box-shadow: 0 0 0 2px rgba(255, 59, 48, 0.4);
   }
   
   ${NotificationItem}:hover & {
@@ -336,14 +391,14 @@ const DeleteButton = styled.button`
 `;
 
 const UnreadIndicator = styled.div`
-  width: 8px;
-  height: 8px;
-  background-color: ${({ theme }) => theme.colors.accent};
+  width: 6px;
+  height: 6px;
+  background-color: #3b82f6;
   border-radius: 50%;
   position: absolute;
-  top: 12px;
-  right: 12px;
-  box-shadow: 0 0 5px ${({ theme }) => theme.colors.accentLight};
+  top: 14px;
+  right: 42px;
+  box-shadow: 0 0 5px rgba(59, 130, 246, 0.5);
   animation: ${pulseAnimation} 2s infinite ease-in-out;
 `;
 
@@ -481,66 +536,134 @@ const NotificationBell = () => {
     }
   };
 
+  // Get icon based on notification type
+  const getNotificationIcon = (type) => {
+    switch(type) {
+      case 'application':
+        return <FaBriefcase size={14} />;
+      case 'status':
+        return <FaCheckCircle size={14} />;
+      case 'cycle':
+        return <FaRegCalendarCheck size={14} />;
+      case 'report':
+        return <FaRegFileAlt size={14} />;
+      case 'workshop':
+        return <FaRegLightbulb size={14} />;
+      case 'appointment':
+        return <FaRegCalendarCheck size={14} />;
+      case 'message':
+        return <FaRegEnvelope size={14} />;
+      default:
+        return <FaInfoCircle size={14} />;
+    }
+  };
+
+  // Animation variants for framer-motion
+  const panelVariants = {
+    hidden: { opacity: 0, y: -10 },
+    visible: { opacity: 1, y: 0, transition: { duration: 0.2, ease: "easeOut" } },
+    exit: { opacity: 0, transition: { duration: 0.15 } }
+  };
+  
+  const listItemVariants = {
+    hidden: { opacity: 0, x: -10 },
+    visible: i => ({ 
+      opacity: 1, 
+      x: 0, 
+      transition: { delay: i * 0.05, duration: 0.2 } 
+    }),
+    exit: { opacity: 0, x: 10, transition: { duration: 0.1 } }
+  };
+
   return (
     <BellContainer ref={containerRef} onClick={() => setIsOpen(!isOpen)}>
       <Bell hasUnread={bellAnimating || (getUnreadCount() > 0 && !isOpen)}>
-        <svg viewBox="0 0 24 24" fill="currentColor">
-          <path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.93 6 11v5l-2 2v1h16v-1l-2-2zm-2 1H8v-6c0-2.48 1.51-4.5 4-4.5s4 2.02 4 4.5v6z" />
-        </svg>
+        <FaBell />
       </Bell>
       {getUnreadCount() > 0 && (
-        <Badge>{getUnreadCount() > 99 ? '99+' : getUnreadCount()}</Badge>
+        <Badge count={getUnreadCount()}>{getUnreadCount() > 99 ? '99+' : getUnreadCount()}</Badge>
       )}
-      {isOpen && (
-        <NotificationPanel onClick={e => e.stopPropagation()}>
-          <NotificationHeader>
-            <h3>Notifications</h3>
-            {getUnreadCount() > 0 && (
-              <button onClick={markAllAsRead}>
-                Mark all as read
-              </button>
-            )}
-          </NotificationHeader>
-          <NotificationList>
-            {notifications.length > 0 ? (
-              notifications.map(notification => (
-                <NotificationItem
-                  key={notification.id}
-                  read={notification.read}
-                  onClick={() => handleNotificationClick(notification)}
-                  className="notification-item"
-                >
-                  <NotificationTitle 
-                    style={{ color: getTypeColor(notification.type) }}
-                  >
-                    {notification.title}
-                  </NotificationTitle>
-                  <NotificationMessage>
-                    {notification.message}
-                  </NotificationMessage>
-                  <NotificationTime>
-                    {formatTimeAgo(notification.timestamp)}
-                  </NotificationTime>
-                  <DeleteButton
-                    onClick={(e) => handleDeleteClick(e, notification.id)}
-                    aria-label="Delete notification"
-                  >
-                    ✕
-                  </DeleteButton>
-                  {!notification.read && <UnreadIndicator />}
-                </NotificationItem>
-              ))
-            ) : (
-              <EmptyState>
-                <svg width="40" height="40" viewBox="0 0 24 24" fill="currentColor" style={{ opacity: 0.5, marginBottom: '8px' }}>
-                  <path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 14H4V8l8 5 8-5v10zm-8-7L4 6h16l-8 5z"/>
-                </svg>
-                <div>No notifications yet</div>
-              </EmptyState>
-            )}
-          </NotificationList>
-        </NotificationPanel>
-      )}
+      
+      <AnimatePresence>
+        {isOpen && (
+          <motion.div
+            initial="hidden"
+            animate="visible"
+            exit="exit"
+            variants={panelVariants}
+            style={{
+              position: 'absolute',
+              top: '100%',
+              right: '-8px',
+              zIndex: 100
+            }}
+            onClick={e => e.stopPropagation()}
+          >
+            <NotificationPanel>
+              <NotificationHeader>
+                <h3>Notifications</h3>
+                {getUnreadCount() > 0 && (
+                  <button onClick={markAllAsRead}>
+                    Mark all as read
+                  </button>
+                )}
+              </NotificationHeader>
+              <NotificationList>
+                <AnimatePresence>
+                  {notifications.length > 0 ? (
+                    notifications.map((notification, index) => (
+                      <motion.div
+                        key={notification.id}
+                        custom={index}
+                        initial="hidden"
+                        animate="visible"
+                        exit="exit"
+                        variants={listItemVariants}
+                      >
+                        <NotificationItem
+                          read={notification.read}
+                          onClick={() => handleNotificationClick(notification)}
+                          className="notification-item"
+                        >
+                          <NotificationTitle>
+                            {getNotificationIcon(notification.type)}
+                            {notification.title}
+                          </NotificationTitle>
+                          <NotificationMessage>
+                            {notification.message}
+                          </NotificationMessage>
+                          <NotificationTime>
+                            <FaClock size={10} />
+                            {formatTimeAgo(notification.timestamp)}
+                          </NotificationTime>
+                          <DeleteButton
+                            onClick={(e) => handleDeleteClick(e, notification.id)}
+                            aria-label="Delete notification"
+                          >
+                            <FaTimes size={12} />
+                          </DeleteButton>
+                          {!notification.read && <UnreadIndicator />}
+                        </NotificationItem>
+                      </motion.div>
+                    ))
+                  ) : (
+                    <motion.div
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      transition={{ delay: 0.2 }}
+                    >
+                      <EmptyState>
+                        <FaRegEnvelope size={32} />
+                        <div>No notifications yet</div>
+                      </EmptyState>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </NotificationList>
+            </NotificationPanel>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </BellContainer>
   );
 };

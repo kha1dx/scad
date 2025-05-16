@@ -95,9 +95,9 @@ const MajorsList = () => {
   const [majors, setMajors] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedMajor, setSelectedMajor] = useState(null);
+  const [selectedCoursesMajor, setSelectedCoursesMajor] = useState(null);
   const [filterFaculty, setFilterFaculty] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
-  const [expandedMajorId, setExpandedMajorId] = useState(null);
 
   useEffect(() => {
     setTimeout(() => {
@@ -123,8 +123,12 @@ const MajorsList = () => {
     setSelectedMajor(null);
   };
 
-  const handleToggleCourses = (majorId) => {
-    setExpandedMajorId(expandedMajorId === majorId ? null : majorId);
+  const handleViewCourses = (major) => {
+    setSelectedCoursesMajor(major);
+  };
+
+  const closeCoursesModal = () => {
+    setSelectedCoursesMajor(null);
   };
 
   const renderMajorCard = (major) => (
@@ -146,33 +150,13 @@ const MajorsList = () => {
           <ViewCoursesButton
             onClick={(e) => {
               e.stopPropagation();
-              handleToggleCourses(major.id);
+              handleViewCourses(major);
             }}
           >
-            {expandedMajorId === major.id ? 'Hide Courses' : 'View Courses in This Major'}
+            View Courses
           </ViewCoursesButton>
         </ButtonGroup>
       </MajorCardFooter>
-
-      {expandedMajorId === major.id && (
-        <CoursesSection>
-          <CoursesList>
-            {mockMajorCourses[major.name]?.map((course) => (
-              <CourseItem key={course.id}>
-                <CourseHeader>
-                  <CourseId>{course.id}</CourseId>
-                </CourseHeader>
-                <CourseName>{course.name}</CourseName>
-                <CourseDescription>{course.description}</CourseDescription>
-              </CourseItem>
-            )) || (
-              <p style={{ color: 'rgba(255, 255, 255, 0.7)' }}>
-                No courses available for this major.
-              </p>
-            )}
-          </CoursesList>
-        </CoursesSection>
-      )}
     </MajorCard>
   );
 
@@ -284,6 +268,42 @@ const MajorsList = () => {
             
             <ModalActions>
               <CloseModalButton onClick={closeMajorDetails}>
+                Close
+              </CloseModalButton>
+            </ModalActions>
+          </ModalContent>
+        </ModalOverlay>
+      )}
+
+      {/* Courses Modal */}
+      {selectedCoursesMajor && (
+        <ModalOverlay>
+          <ModalContent>
+            <ModalHeader>
+              <StyledModalTitle>{selectedCoursesMajor.name} Courses</StyledModalTitle>
+              <CloseButton onClick={closeCoursesModal} />
+            </ModalHeader>
+            
+            <ModalBody>
+              <CoursesList>
+                {mockMajorCourses[selectedCoursesMajor.name]?.map((course) => (
+                  <CourseItem key={course.id}>
+                    <CourseHeader>
+                      <CourseId>{course.id}</CourseId>
+                    </CourseHeader>
+                    <CourseName>{course.name}</CourseName>
+                    <CourseDescription>{course.description}</CourseDescription>
+                  </CourseItem>
+                )) || (
+                  <p style={{ color: 'rgba(255, 255, 255, 0.7)' }}>
+                    No courses available for this major.
+                  </p>
+                )}
+              </CoursesList>
+            </ModalBody>
+            
+            <ModalActions>
+              <CloseModalButton onClick={closeCoursesModal}>
                 Close
               </CloseModalButton>
             </ModalActions>
@@ -573,6 +593,28 @@ const CoursesSection = styled.div`
 const CoursesList = styled.div`
   display: grid;
   gap: 1rem;
+  max-height: 60vh;
+  overflow-y: auto;
+  padding-right: 0.5rem;
+  
+  /* Custom scrollbar */
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+  
+  &::-webkit-scrollbar-track {
+    background: rgba(15, 23, 42, 0.2);
+    border-radius: 3px;
+  }
+  
+  &::-webkit-scrollbar-thumb {
+    background: rgba(99, 102, 241, 0.5);
+    border-radius: 3px;
+  }
+  
+  &::-webkit-scrollbar-thumb:hover {
+    background: rgba(99, 102, 241, 0.7);
+  }
 `;
 
 const CourseItem = styled.div`
@@ -585,6 +627,8 @@ const CourseItem = styled.div`
   &:hover {
     background: rgba(15, 23, 42, 0.4);
     transform: translateY(-2px);
+    border-color: rgba(99, 102, 241, 0.4);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
   }
 `;
 
@@ -599,18 +643,23 @@ const CourseId = styled.span`
   color: rgba(99, 102, 241, 0.9);
   font-weight: 600;
   font-size: 0.9rem;
+  padding: 0.2rem 0.5rem;
+  background: rgba(99, 102, 241, 0.15);
+  border-radius: 4px;
+  border: 1px solid rgba(99, 102, 241, 0.2);
 `;
 
 const CourseName = styled.h4`
-  margin: 0;
+  margin: 0 0 0.5rem 0;
   color: rgba(255, 255, 255, 0.9);
-  font-size: 1rem;
+  font-size: 1.1rem;
 `;
 
 const CourseDescription = styled.p`
   color: rgba(255, 255, 255, 0.7);
   font-size: 0.9rem;
   margin: 0;
+  line-height: 1.5;
 `;
 
 const ButtonGroup = styled.div`

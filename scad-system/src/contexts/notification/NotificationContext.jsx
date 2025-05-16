@@ -518,7 +518,14 @@ export const NotificationProvider = ({ children }) => {
     <NotificationContext.Provider value={value}>
       {children}
       {popupNotification && (
-        <div className="notification-popup" style={{ zIndex: 9999 }}>
+        <div 
+          className="notification-popup" 
+          style={{ 
+            zIndex: 9999,
+            padding: '15px',
+            margin: '10px'
+          }}
+        >
           {React.createElement(popupNotification.component, {
             ...popupNotification.props,
             onClose: clearPopupNotification,

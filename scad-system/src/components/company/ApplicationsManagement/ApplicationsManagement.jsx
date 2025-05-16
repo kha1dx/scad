@@ -421,10 +421,10 @@ const ApplicationsManagement = () => {
     switch(status) {
       case 'pending':
         return { text: 'Pending', color: 'var(--warning-color)' };
-      case 'reviewing':
-        return { text: 'Reviewing', color: 'var(--info-color)' };
+      case 'finalized':
+        return { text: 'Finalized', color: 'var(--info-color)' };
       case 'interview':
-        return { text: 'Interview', color: 'var(--success-light-color)' };
+        return { text: 'Finalized', color: 'var(--success-light-color)' };
       case 'accepted':
         return { text: 'Accepted', color: 'var(--success-color)' };
       case 'rejected':
@@ -467,8 +467,7 @@ const ApplicationsManagement = () => {
             >
               <option value="">All Statuses</option>
               <option value="pending">Pending</option>
-              <option value="reviewing">Reviewing</option>
-              <option value="interview">Interview</option>
+              <option value="finalized">Finalized</option>
               <option value="accepted">Accepted</option>
               <option value="rejected">Rejected</option>
               <option value="current intern">Current Intern</option>
@@ -565,8 +564,7 @@ const ApplicationsManagement = () => {
                     style={{ marginBottom: '0.5rem', minWidth: '150px' }}
                   >
                     <option value="pending">Pending</option>
-                    <option value="reviewing">Reviewing</option>
-                    <option value="interview">Interview</option>
+                    <option value="finalized">Finalized</option>
                     <option value="accepted">Accepted</option>
                     <option value="rejected">Rejected</option>
                     <option value="current intern">Current Intern</option>
@@ -632,12 +630,31 @@ const ApplicationsManagement = () => {
                 <Select
                   id="applicationStatus"
                   value={selectedApplication.status}
-                  onChange={(e) => handleStatusChange(selectedApplication.id, e.target.value)}
+                  onChange={(e) => {
+                    handleStatusChange(selectedApplication.id, e.target.value);
+                    // Update the selected application status in the local state
+                    setSelectedApplication({
+                      ...selectedApplication,
+                      status: e.target.value,
+                      // If changing to current intern, add start date
+                      ...(e.target.value === 'current intern' && selectedApplication.status !== 'current intern' 
+                        ? {
+                            startDate: new Date().toISOString().split('T')[0],
+                            endDate: new Date(new Date().setMonth(new Date().getMonth() + 3)).toISOString().split('T')[0]
+                          } 
+                        : {}),
+                      // If changing to internship complete, ensure end date
+                      ...(e.target.value === 'internship complete' 
+                        ? {
+                            endDate: selectedApplication.endDate || new Date().toISOString().split('T')[0]
+                          } 
+                        : {})
+                    });
+                  }}
                   style={{ marginBottom: '0.5rem', width: '100%' }}
                 >
                   <option value="pending">Pending</option>
-                  <option value="reviewing">Reviewing</option>
-                  <option value="interview">Interview</option>
+                  <option value="finalized">Finalized</option>
                   <option value="accepted">Accepted</option>
                   <option value="rejected">Rejected</option>
                   <option value="current intern">Current Intern</option>

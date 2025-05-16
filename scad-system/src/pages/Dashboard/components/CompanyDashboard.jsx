@@ -21,6 +21,7 @@ import {
   WelcomeTitle,
   WelcomeText,
 } from "../../../pages/Dashboard/components/ScadOfficeDashboard";
+import InternDetails from "../../../components/company/InternDetails/InternDetails.jsx"; // Importing InternDetails component
 // Animation keyframes
 const titleGlow = keyframes`
   0% { text-shadow: 0 0 10px rgba(99, 102, 241, 0.5), 0 0 20px rgba(99, 102, 241, 0.3); }
@@ -225,6 +226,7 @@ const InternCard = styled.div`
   align-items: center;
   transition: all 0.3s ease;
   border: 1px solid rgba(255, 255, 255, 0.05);
+  cursor: pointer;
 
   &:hover {
     background: rgba(255, 255, 255, 0.12);
@@ -303,6 +305,7 @@ const CompanyDashboard = () => {
   const [currentInterns, setCurrentInterns] = useState([]);
   const [selectedIntern, setSelectedIntern] = useState(null);
   const [showEvaluation, setShowEvaluation] = useState(false);
+  const [showInternDetails, setShowInternDetails] = useState(false);
   const [statusFilter, setStatusFilter] = useState("all"); // Add status filter state
   const [searchQuery, setSearchQuery] = useState(""); // Add search query state
   const [showSuccessPopup, setShowSuccessPopup] = useState(false); // New state for success popup
@@ -338,7 +341,38 @@ const CompanyDashboard = () => {
   const handleEvaluateIntern = (intern) => {
     setSelectedIntern(intern);
     setShowEvaluation(true);
+    setShowInternDetails(false);
   };
+
+  // Handle viewing intern details
+  const handleViewInternDetails = (intern) => {
+    setSelectedIntern(intern);
+    setShowInternDetails(true);
+  };
+
+  // Handle deleting an evaluation
+  const handleDeleteEvaluation = (intern) => {
+    // Update the interns list
+    const updatedInterns = currentInterns.map(item => 
+      item.id === intern.id ? { ...item, evaluation: undefined } : item
+    );
+    
+    setCurrentInterns(updatedInterns);
+    setSelectedIntern({ ...intern, evaluation: undefined });
+    
+    // Close the intern details modal
+    setShowInternDetails(false);
+    
+    // Show success popup notification
+    setPopupMessage(`Evaluation for ${intern.studentName} has been deleted successfully.`);
+    setShowSuccessPopup(true);
+    
+    // Hide popup after 4 seconds
+    setTimeout(() => {
+      setShowSuccessPopup(false);
+    }, 4000);
+  };
+
   // Handle saving the evaluation
   const handleSaveEvaluation = (evaluation) => {
     // In a real app, this would save to the backend
@@ -347,6 +381,14 @@ const CompanyDashboard = () => {
       selectedIntern.studentName,
       evaluation
     );
+
+    // Update the interns list with the new evaluation
+    const updatedInterns = currentInterns.map(intern => 
+      intern.id === selectedIntern.id ? { ...intern, evaluation } : intern
+    );
+    
+    setCurrentInterns(updatedInterns);
+    setSelectedIntern({ ...selectedIntern, evaluation });
     setShowEvaluation(false);
 
     // Show success popup notification
@@ -504,7 +546,10 @@ const CompanyDashboard = () => {
                           .includes(searchQuery.toLowerCase()))
                   )
                   .map((intern) => (
-                    <InternCard key={intern.id}>
+                    <InternCard 
+                      key={intern.id} 
+                      onClick={() => handleViewInternDetails(intern)}
+                    >
                       <div>
                         <h4>{intern.studentName}</h4>
                         <p>
@@ -531,16 +576,34 @@ const CompanyDashboard = () => {
                             ? "Active"
                             : "Completed"}
                         </StatusBadge>
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleViewInternDetails(intern);
+                          }}
+                          style={{
+                            padding: "0.4rem 0.75rem",
+                            fontSize: "0.8rem",
+                            background: "rgba(59, 130, 246, 0.8)",
+                          }}
+                        >
+                          View Details
+                        </button>
                         {intern.status === "internship complete" && (
                           <button
-                            onClick={() => handleEvaluateIntern(intern)}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleEvaluateIntern(intern);
+                            }}
                             style={{
                               padding: "0.4rem 0.75rem",
                               fontSize: "0.8rem",
-                              background: "rgba(99, 102, 241, 0.8)",
+                              background: intern.evaluation 
+                                ? "rgba(16, 185, 129, 0.8)" 
+                                : "rgba(99, 102, 241, 0.8)",
                             }}
                           >
-                            Evaluate
+                            {intern.evaluation ? "Edit Evaluation" : "Evaluate"}
                           </button>
                         )}
                       </div>
@@ -641,6 +704,46 @@ const CompanyDashboard = () => {
                 student={selectedIntern}
                 onClose={() => setShowEvaluation(false)}
                 onSave={handleSaveEvaluation}
+                existingEvaluation={selectedIntern.evaluation}
+                onDelete={handleDeleteEvaluation}
+              />
+            </div>
+          </div>
+        )}
+        {/* Intern Details Modal */}
+        {showInternDetails && selectedIntern && (
+          <div
+            style={{
+              position: "fixed",
+              top: 0,
+              left: 0,
+              right: 0,
+              bottom: 0,
+              background: "rgba(0, 0, 0, 0.8)",
+              backdropFilter: "blur(5px)",
+              display: "flex",
+              justifyContent: "center",
+              alignItems: "center",
+              zIndex: 1000,
+              paddingTop: "4rem",
+            }}
+          >
+            <div
+              style={{
+                background: "var(--bg-primary)",
+                borderRadius: "16px",
+                width: "90%",
+                maxWidth: "800px",
+                maxHeight: "85vh",
+                overflow: "auto",
+                margin: "60px auto 20px auto",
+              }}
+            >
+              <InternDetails
+                intern={selectedIntern}
+                onClose={() => setShowInternDetails(false)}
+                onEvaluate={handleEvaluateIntern}
+                onDeleteEvaluation={handleDeleteEvaluation}
               />
             </div>
           </div>

@@ -81,9 +81,9 @@ const LoadingContainer = styled.div`
   background: rgba(15, 23, 42, 0.7);
   backdrop-filter: blur(5px);
   z-index: 1000;
-
+  
   &::after {
-    content: "";
+    content: '';
     width: 50px;
     height: 50px;
     border: 4px solid rgba(255, 255, 255, 0.1);
@@ -91,7 +91,7 @@ const LoadingContainer = styled.div`
     border-radius: 50%;
     animation: spin 1s linear infinite;
   }
-
+  
   @keyframes pulse {
     0% {
       transform: scale(0.95);
@@ -106,11 +106,9 @@ const LoadingContainer = styled.div`
       box-shadow: 0 0 0 0 rgba(255, 255, 255, 0);
     }
   }
-
+  
   @keyframes spin {
-    to {
-      transform: rotate(360deg);
-    }
+    to { transform: rotate(360deg); }
   }
 `;
 
@@ -209,13 +207,72 @@ const RemoveButton = styled(DangerButton)`
 // Filter components
 const FilterContainer = styled.div`
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem;
+  flex-direction: column;
+  gap: 0.8rem;
   margin-bottom: 1.5rem;
-  padding: 0.5rem;
+  padding: 0.8rem;
   background: rgba(15, 23, 42, 0.3);
   border-radius: 8px;
   border: 1px solid rgba(99, 102, 241, 0.1);
+`;
+
+const FilterSection = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+  padding: 0.3rem;
+  border-radius: 6px;
+`;
+
+const FilterLabel = styled.div`
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.8);
+  font-weight: 500;
+  margin-right: 0.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+`;
+
+const FilterDateInput = styled.input`
+  padding: 0.5rem 0.8rem;
+  background: rgba(15, 23, 42, 0.7);
+  border: 1px solid rgba(99, 102, 241, 0.3);
+  border-radius: 6px;
+  color: white;
+  font-size: 0.85rem;
+  transition: all 0.3s ease;
+  min-width: 140px;
+  
+  &:focus {
+    outline: none;
+    border-color: rgba(99, 102, 241, 0.6);
+    box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.15);
+  }
+  
+  &:hover {
+    border-color: rgba(99, 102, 241, 0.5);
+  }
+`;
+
+const ClearButton = styled.button`
+  padding: 0.5rem 1rem;
+  background: rgba(239, 68, 68, 0.15);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  border-radius: 6px;
+  color: rgba(239, 68, 68, 0.8);
+  cursor: pointer;
+  font-size: 0.85rem;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  
+  &:hover {
+    background: rgba(239, 68, 68, 0.25);
+    transform: translateY(-2px);
+  }
 `;
 
 const FilterButton = styled(Button)`
@@ -314,7 +371,6 @@ const StudentProfile = ({
   isProStudent = false,
 }) => {
   const [profile, setProfile] = useState(null);
-  const [loading, setLoading] = useState(true);
   const [isEditing, setIsEditing] = useState(false);
   const [activeTab, setActiveTab] = useState(defaultTab);
   const [isPro, setIsPro] = useState(isProStudent);
@@ -323,6 +379,8 @@ const StudentProfile = ({
 
   // Add filter state for experience
   const [filterStatus, setFilterStatus] = useState("all"); // 'all', 'current', 'completed'
+  const [filterStartDate, setFilterStartDate] = useState(""); // Date filter for experiences
+  const [filterEndDate, setFilterEndDate] = useState(""); // Date filter for experiences
 
   // New state for form data
   const [formData, setFormData] = useState({
@@ -371,13 +429,12 @@ const StudentProfile = ({
   const CompanyViews = lazy(() => import("./components/CompanyViews"));
 
   useEffect(() => {
-    // Simulate API call to fetch profile data
+    // Fetch profile data
     const fetchProfile = async () => {
-      setLoading(true);
       try {
         // In a real app, this would be an API call
-        await new Promise((resolve) => setTimeout(resolve, 1000));
-
+        await new Promise(resolve => setTimeout(resolve, 1000));
+        
         // Mock data based on student type
         const mockProfile = isProStudent
           ? {
@@ -511,13 +568,12 @@ const StudentProfile = ({
           setIsPro(true);
         }
       } catch (error) {
-        console.error("Error fetching profile:", error);
-      } finally {
-        setLoading(false);
+        console.error('Error fetching profile:', error);
       }
     };
 
     fetchProfile();
+    // No loading state to manage anymore
   }, [isProStudent]);
 
   // Function to calculate if a student qualifies for pro status
@@ -589,6 +645,22 @@ const StudentProfile = ({
     setFormData({
       ...formData,
       [name]: value,
+    });
+  };
+
+  const handleCVUpload = (e) => {
+    if (e.target.files && e.target.files[0]) {
+      setFormData({
+        ...formData,
+        cv: e.target.files[0]
+      });
+    }
+  };
+
+  const handleRemoveCV = () => {
+    setFormData({
+      ...formData,
+      cv: null
     });
   };
 
@@ -700,7 +772,13 @@ const StudentProfile = ({
 
   const addJobType = () => {
     if (!newJobType) return;
-
+    
+    // Check if job type already exists (from branch 1)
+    if (formData.preferences.jobTypes.includes(newJobType)) {
+      return; // Skip duplicate job types
+    }
+    
+    // Add the new job type (from branch 2)
     setFormData({
       ...formData,
       preferences: {
@@ -714,6 +792,11 @@ const StudentProfile = ({
 
   const addLocation = () => {
     if (!newLocation) return;
+    
+    // Check if location already exists
+    if (formData.preferences.locations.includes(newLocation)) {
+      return; // Skip duplicate locations
+    }
 
     setFormData({
       ...formData,
@@ -728,6 +811,11 @@ const StudentProfile = ({
 
   const addIndustry = () => {
     if (!newIndustry) return;
+    
+    // Check if industry already exists
+    if (formData.preferences.industries.includes(newIndustry)) {
+      return; // Skip duplicate industries
+    }
 
     setFormData({
       ...formData,
@@ -841,39 +929,14 @@ const StudentProfile = ({
     setTimeout(() => setIsTabChanging(false), 300);
   };
 
-  const handleCVUpload = (e) => {
-    const file = e.target.files[0];
-    if (
-      file &&
-      (file.type === "application/pdf" ||
-        file.type === "application/msword" ||
-        file.type ===
-          "application/vnd.openxmlformats-officedocument.wordprocessingml.document")
-    ) {
-      setFormData({
-        ...formData,
-        cv: file,
-      });
-    } else {
-      // You might want to add proper error handling here
-      alert("Please upload a PDF or Word document");
-    }
-  };
+  console.log('Rendering with isPro state:', isPro);
+  const tabs = ['experience', 'activities', 'preferences'];
+  const tabNames = ['Experience', 'Activities', 'Job Preferences'];
 
-  const handleRemoveCV = () => {
-    setFormData({
-      ...formData,
-      cv: null,
-    });
-  };
-
-  if (loading) {
-    return <LoadingContainer />;
+  // Ensure profile is loaded before rendering
+  if (!profile) {
+    return null;
   }
-
-  console.log("Rendering with isPro state:", isPro);
-  const tabs = ["experience", "activities", "preferences"];
-  const tabNames = ["Experience", "Activities", "Job Preferences"];
 
   return (
     <ProfileContainer>
@@ -1039,24 +1102,95 @@ const StudentProfile = ({
                   Filter Internships
                 </h4>
                 <FilterContainer>
-                  <FilterButton
-                    active={filterStatus === "all"}
-                    onClick={() => setFilterStatus("all")}
-                  >
-                    All Internships
-                  </FilterButton>
-                  <FilterButton
-                    active={filterStatus === "current"}
-                    onClick={() => setFilterStatus("current")}
-                  >
-                    Current Intern
-                  </FilterButton>
-                  <FilterButton
-                    active={filterStatus === "completed"}
-                    onClick={() => setFilterStatus("completed")}
-                  >
-                    Internship Complete
-                  </FilterButton>
+                  {/* Status filter section */}
+                  <FilterSection style={{ borderBottom: "1px solid rgba(99, 102, 241, 0.15)", paddingBottom: "0.6rem" }}>
+                    <FilterLabel>Status:</FilterLabel>
+                    <div style={{ display: "flex", gap: "0.6rem", flexWrap: "wrap" }}>
+                      <FilterButton
+                        active={filterStatus === "all"}
+                        onClick={() => setFilterStatus("all")}
+                      >
+                        All Internships
+                      </FilterButton>
+                      <FilterButton
+                        active={filterStatus === "current"}
+                        onClick={() => setFilterStatus("current")}
+                      >
+                        Current Intern
+                      </FilterButton>
+                      <FilterButton
+                        active={filterStatus === "completed"}
+                        onClick={() => setFilterStatus("completed")}
+                      >
+                        Internship Complete
+                      </FilterButton>
+                    </div>
+                  </FilterSection>
+                  
+                  {/* Date filter section */}
+                  <FilterSection style={{ 
+                    background: (filterStartDate || filterEndDate) ? "rgba(99, 102, 241, 0.08)" : "transparent",
+                    border: (filterStartDate || filterEndDate) ? "1px solid rgba(99, 102, 241, 0.2)" : "none"
+                  }}>
+                    <FilterLabel style={{
+                      color: (filterStartDate || filterEndDate) ? "rgba(255, 255, 255, 0.95)" : "rgba(255, 255, 255, 0.8)"
+                    }}>
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" 
+                        style={{ 
+                          opacity: (filterStartDate || filterEndDate) ? 1 : 0.8,
+                          color: (filterStartDate || filterEndDate) ? "rgba(99, 102, 241, 0.9)" : "currentColor"
+                        }}>
+                        <path d="M8 2V5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
+                        <path d="M16 2V5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
+                        <path d="M3 9H21" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
+                        <path d="M19 4H5C3.89543 4 3 4.89543 3 6V20C3 21.1046 3.89543 22 5 22H19C20.1046 22 21 21.1046 21 20V6C21 4.89543 20.1046 4 19 4Z" stroke="currentColor" strokeWidth="1.5"/>
+                      </svg>
+                      Date Range:
+                    </FilterLabel>
+                    
+                    <div style={{ display: "flex", gap: "0.6rem", flexWrap: "wrap", alignItems: "center" }}>
+                      <div style={{ display: "flex", alignItems: "center" }}>
+                        <FilterLabel>From</FilterLabel>
+                        <FilterDateInput
+                          type="date"
+                          value={filterStartDate}
+                          onChange={(e) => setFilterStartDate(e.target.value)}
+                          style={{
+                            borderColor: filterStartDate ? "rgba(99, 102, 241, 0.5)" : "rgba(99, 102, 241, 0.3)",
+                            background: filterStartDate ? "rgba(99, 102, 241, 0.1)" : "rgba(15, 23, 42, 0.7)"
+                          }}
+                        />
+                      </div>
+                      
+                      <div style={{ display: "flex", alignItems: "center" }}>
+                        <FilterLabel>To</FilterLabel>
+                        <FilterDateInput
+                          type="date"
+                          value={filterEndDate}
+                          onChange={(e) => setFilterEndDate(e.target.value)}
+                          style={{
+                            borderColor: filterEndDate ? "rgba(99, 102, 241, 0.5)" : "rgba(99, 102, 241, 0.3)",
+                            background: filterEndDate ? "rgba(99, 102, 241, 0.1)" : "rgba(15, 23, 42, 0.7)"
+                          }}
+                        />
+                      </div>
+                      
+                      {(filterStartDate || filterEndDate) && (
+                        <ClearButton
+                          onClick={() => {
+                            setFilterStartDate("");
+                            setFilterEndDate("");
+                          }}
+                        >
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M18 6L6 18" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                            <path d="M6 6L18 18" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                          </svg>
+                          Clear Dates
+                        </ClearButton>
+                      )}
+                    </div>
+                  </FilterSection>
                 </FilterContainer>
               </div>
 
@@ -1301,12 +1435,24 @@ const StudentProfile = ({
                   <h3>Your Experience</h3>
                   {formData.experience
                     .filter((exp) => {
-                      if (filterStatus === "all") return true;
-                      if (filterStatus === "current")
-                        return isCurrentExperience(exp);
-                      if (filterStatus === "completed")
-                        return !isCurrentExperience(exp);
-                      return true;
+                      // Status filter
+                      const statusMatch = 
+                        filterStatus === "all" || 
+                        (filterStatus === "current" && isCurrentExperience(exp)) || 
+                        (filterStatus === "completed" && !isCurrentExperience(exp));
+                      
+                      // Date filter
+                      const startDate = filterStartDate ? new Date(filterStartDate) : null;
+                      const endDate = filterEndDate ? new Date(filterEndDate) : null;
+                      
+                      const expStartDate = new Date(exp.startDate);
+                      const expEndDate = exp.endDate ? new Date(exp.endDate) : new Date();
+                      
+                      const dateMatch = 
+                        (!startDate || expStartDate >= startDate) && 
+                        (!endDate || expEndDate <= endDate);
+                      
+                      return statusMatch && dateMatch;
                     })
                     .map((exp) => (
                       <ItemContainer key={exp.id}>
@@ -1389,12 +1535,24 @@ const StudentProfile = ({
               ) : (
                 profile.experience
                   .filter((exp) => {
-                    if (filterStatus === "all") return true;
-                    if (filterStatus === "current")
-                      return isCurrentExperience(exp);
-                    if (filterStatus === "completed")
-                      return !isCurrentExperience(exp);
-                    return true;
+                    // Status filter
+                    const statusMatch = 
+                      filterStatus === "all" || 
+                      (filterStatus === "current" && isCurrentExperience(exp)) || 
+                      (filterStatus === "completed" && !isCurrentExperience(exp));
+                    
+                    // Date filter
+                    const startDate = filterStartDate ? new Date(filterStartDate) : null;
+                    const endDate = filterEndDate ? new Date(filterEndDate) : null;
+                    
+                    const expStartDate = new Date(exp.startDate);
+                    const expEndDate = exp.endDate ? new Date(exp.endDate) : new Date();
+                    
+                    const dateMatch = 
+                      (!startDate || expStartDate >= startDate) && 
+                      (!endDate || expEndDate <= endDate);
+                    
+                    return statusMatch && dateMatch;
                   })
                   .map((exp) => (
                     <StyledProfileSection key={exp.id}>
@@ -1686,8 +1844,8 @@ const StudentProfile = ({
               )}
             </StyledTabPanel>
 
-            <StyledTabPanel active={activeTab === "views"}>
-              <Suspense fallback={<LoadingContainer />}>
+            <StyledTabPanel active={activeTab === 'views'}>
+              <Suspense fallback={<div style={{ padding: "2rem", textAlign: "center" }}>Loading company views...</div>}>
                 <CompanyViews />
               </Suspense>
             </StyledTabPanel>

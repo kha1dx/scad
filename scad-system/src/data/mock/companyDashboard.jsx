@@ -59,6 +59,26 @@ export const currentInternsData = [
     startDate: "2025-01-10",
     endDate: "2025-05-10",
     supervisor: "Robert Chen",
+    status: "internship complete",
+    evaluation: {
+      technical: 85,
+      communication: 92,
+      problemSolving: 78,
+      teamwork: 90,
+      overall: 86,
+      strengths: "Jessica demonstrated excellent communication skills and creativity in her marketing campaigns. She was a team player who consistently contributed valuable ideas during brainstorming sessions.",
+      improvements: "Could benefit from developing more technical skills related to digital marketing analytics and data interpretation tools.",
+      comments: "Jessica has a bright future in marketing. She showed remarkable growth during her internship period and quickly adapted to our company culture."
+    }
+  },
+  {
+    id: 104,
+    studentName: "Miguel Hernandez",
+    jobTitle: "Backend Developer Intern",
+    university: "Georgia Tech",
+    startDate: "2025-01-15",
+    endDate: "2025-05-15",
+    supervisor: "Lisa Wang",
     status: "internship complete"
   }
 ]; 

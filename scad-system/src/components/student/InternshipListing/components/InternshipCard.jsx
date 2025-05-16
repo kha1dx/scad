@@ -31,18 +31,22 @@ const InternshipCard = ({
   const isFaculty = user && user.role === 'faculty';
   const canApply = !isCompany && !isScadOffice && !isFaculty;
   
-  // Add CSS class for the card header
-  const cardHeaderStyles = {
-    display: 'flex',
-    justifyContent: 'space-between',
-    flexWrap: 'wrap',
-    marginBottom: '1.5rem'
-  };
-  
   return (
     <Card>
-      <CardHeader style={cardHeaderStyles}>
-        <CompanyInfo style={{ width: '65%', '@media (max-width: 768px)': { width: '100%' } }}>
+      <CardHeader style={{
+        display: 'flex',
+        justifyContent: 'space-between',
+        flexWrap: 'wrap',
+        gap: '0.75rem',
+        marginBottom: '0.75rem'
+      }}>
+        <CompanyInfo style={{ 
+          width: '65%',
+          display: 'flex',
+          alignItems: 'flex-start',
+          gap: '1rem',
+          '@media (max-width: 768px)': { width: '100%' } 
+        }}>
           <CompanyLogo>
             <img 
               src={internship.companyLogo} 
@@ -50,32 +54,35 @@ const InternshipCard = ({
             />
           </CompanyLogo>
           <CompanyText>
-            <h3>{internship.title}</h3>
-            <p>
+            <h3 style={{ fontSize: '1.1rem', marginBottom: '0.25rem' }}>{internship.title}</h3>
+            <p style={{ marginBottom: '0.5rem' }}>
               {internship.company} • <LocationPin><FaMapMarkerAlt /></LocationPin> {internship.location}
             </p>
-            <TagsContainer style={{ marginTop: '0.75rem' }}>
+            <TagsContainer style={{ gap: '0.5rem' }}>
               <Tag style={{ 
+                padding: '0.25rem 0.5rem',
+                fontSize: '0.8rem',
                 display: 'inline-flex', 
                 alignItems: 'center', 
-                justifyContent: 'center', 
-                minWidth: '70px' 
+                justifyContent: 'center'
               }}>{internship.industry}</Tag>
               
               <Tag style={{ 
+                padding: '0.25rem 0.5rem',
+                fontSize: '0.8rem',
                 display: 'inline-flex', 
                 alignItems: 'center', 
-                justifyContent: 'center', 
-                minWidth: '70px' 
+                justifyContent: 'center'
               }}>{internship.duration}</Tag>
               
               <Tag 
                 className={internship.paid ? 'paid' : 'unpaid'}
                 style={{ 
+                  padding: '0.25rem 0.5rem',
+                  fontSize: '0.8rem',
                   display: 'inline-flex', 
                   alignItems: 'center', 
                   justifyContent: 'center',
-                  minWidth: '70px',
                   fontWeight: '500',
                   background: internship.paid 
                     ? 'rgba(16, 185, 129, 0.15)' 
@@ -98,17 +105,16 @@ const InternshipCard = ({
           flexDirection: 'column',
           justifyContent: 'space-between',
           alignItems: 'flex-end',
-          minHeight: '100px',
-          width: '35%',
+          width: '30%',
           '@media (max-width: 768px)': {
             width: '100%',
-            alignItems: 'flex-start',
-            marginTop: '1rem'
+            alignItems: 'flex-start'
           }
         }}>
           <DeadlineInfo 
             expired={isExpired}
             lastDay={isLastDay}
+            style={{ fontSize: '0.9rem' }}
           >
             <p>
               <strong>Deadline:</strong> {formatDate(internship.deadline)}
@@ -117,40 +123,35 @@ const InternshipCard = ({
               {calculateDaysRemaining(internship.deadline)}
             </p>
           </DeadlineInfo>
-          <div style={{
-            display: 'flex',
-            justifyContent: 'flex-end',
-            marginTop: '0.5rem'
-          }}>
-            {canApply && (
-              <ApplyButton 
-                onClick={() => openApplicationModal(internship)}
-                disabled={isExpired}
-              >
-                {isExpired ? 'Expired' : 'Apply Now'}
-              </ApplyButton>
-            )}
-          </div>
+          {canApply && (
+            <ApplyButton 
+              onClick={() => openApplicationModal(internship)}
+              disabled={isExpired}
+              style={{ 
+                padding: '0.5rem 1rem',
+                fontSize: '0.9rem',
+                marginTop: '0.5rem'
+              }}
+            >
+              {isExpired ? 'Expired' : 'Apply Now'}
+            </ApplyButton>
+          )}
         </div>
       </CardHeader>
       
-      <ContentSection style={{ margin: '2rem 0 1.75rem 0' }}>
-        <h4>Description</h4>
-        <p>{internship.description}</p>
+      <ContentSection style={{ margin: '0.75rem 0', padding: '0.5rem 0' }}>
+        <h4 style={{ fontSize: '1rem', marginBottom: '0.5rem' }}>Description</h4>
+        <p style={{ fontSize: '0.9rem', lineHeight: '1.4' }}>{internship.description}</p>
       </ContentSection>
       
-      <ContentSection style={{ margin: '1.75rem 0' }}>
-        <h4>Requirements</h4>
-        <RequirementsList>
+      <ContentSection style={{ margin: '0', padding: '0.5rem 0' }}>
+        <h4 style={{ fontSize: '1rem', marginBottom: '0.5rem' }}>Requirements</h4>
+        <RequirementsList style={{ fontSize: '0.9rem', paddingLeft: '1.25rem' }}>
           {internship.requirements.map((requirement, index) => (
-            <li key={index}>{requirement}</li>
+            <li key={index} style={{ marginBottom: '0.25rem' }}>{requirement}</li>
           ))}
         </RequirementsList>
       </ContentSection>
-      
-      <PostedDate style={{ marginTop: '1.5rem', textAlign: 'right' }}>
-        <p>Posted on {formatDate(internship.postedDate)}</p>
-      </PostedDate>
     </Card>
   );
 };

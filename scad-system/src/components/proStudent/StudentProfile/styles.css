@@ -1,0 +1,71 @@
+/* StudentProfile styles */
+.student-profile-container {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+.student-profile-header {
+  display: flex;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.student-profile-avatar {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  margin-right: 20px;
+  object-fit: cover;
+}
+
+.student-profile-info {
+  flex: 1;
+}
+
+.student-profile-name {
+  font-size: 24px;
+  font-weight: bold;
+  margin-bottom: 5px;
+}
+
+.student-profile-details {
+  color: #666;
+  margin-bottom: 5px;
+}
+
+.student-profile-section {
+  margin-bottom: 30px;
+}
+
+.student-profile-section-title {
+  font-size: 20px;
+  font-weight: bold;
+  margin-bottom: 15px;
+  border-bottom: 1px solid #eee;
+  padding-bottom: 10px;
+}
+
+.student-profile-card {
+  background-color: #fff;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  padding: 15px;
+  margin-bottom: 15px;
+}
+
+.student-profile-card-title {
+  font-size: 18px;
+  font-weight: bold;
+  margin-bottom: 10px;
+}
+
+.student-profile-card-subtitle {
+  color: #666;
+  margin-bottom: 10px;
+}
+
+.student-profile-card-content {
+  color: #333;
+} 

@@ -1,0 +1,399 @@
+import React, { useState, useEffect } from 'react';
+import { finalizedApplicationsData } from '../../../data/mock/interviewScheduler';
+
+const InterviewScheduler = () => {
+  const [applications, setApplications] = useState([]);
+  const [filteredApplications, setFilteredApplications] = useState([]);
+  const [filters, setFilters] = useState({
+    status: 'all',
+    searchTerm: ''
+  });
+  const [selectedApplication, setSelectedApplication] = useState(null);
+  const [isSchedulingModalOpen, setIsSchedulingModalOpen] = useState(false);
+  const [interviewDetails, setInterviewDetails] = useState({
+    date: '',
+    time: '',
+    type: '',
+    interviewer: '',
+    location: '',
+    notes: ''
+  });
+
+  useEffect(() => {
+    // In a real application, this would be an API call
+    setApplications(finalizedApplicationsData);
+    setFilteredApplications(finalizedApplicationsData);
+  }, []);
+
+  // Handle search
+  const handleSearch = (e) => {
+    setFilters({
+      ...filters,
+      searchTerm: e.target.value
+    });
+  };
+
+  // Filter applications
+  useEffect(() => {
+    const filtered = applications.filter(application => {
+    const matchesSearch = 
+        application.studentName.toLowerCase().includes(filters.searchTerm.toLowerCase()) || 
+        application.internshipTitle.toLowerCase().includes(filters.searchTerm.toLowerCase());
+    
+    const matchesStatus = 
+        filters.status === 'all' || application.status === filters.status;
+    
+    return matchesSearch && matchesStatus;
+  });
+    setFilteredApplications(filtered);
+  }, [applications, filters]);
+
+  // Select application for scheduling
+  const handleSelectApplication = (application) => {
+    setSelectedApplication(application);
+    setIsSchedulingModalOpen(true);
+    
+    // If interview is already scheduled, populate form with existing data
+    if (application.status === 'interview_scheduled' && application.interviewDate) {
+      const dateTime = new Date(application.interviewDate);
+      
+      setInterviewDetails({
+        date: dateTime.toISOString().split('T')[0],
+        time: dateTime.toTimeString().slice(0, 5),
+        type: application.interviewType || 'video',
+        location: application.interviewLocation || '',
+        notes: application.interviewNotes || ''
+      });
+    } else {
+      // Reset form for new scheduling
+      setInterviewDetails({
+        date: '',
+        time: '',
+        type: 'video',
+        location: '',
+        notes: ''
+      });
+    }
+  };
+
+  // Update interview form
+  const handleInterviewFormChange = (e) => {
+    const { name, value } = e.target;
+    setInterviewDetails({
+      ...interviewDetails,
+      [name]: value
+    });
+  };
+
+  // Schedule interview
+  const handleScheduleInterview = () => {
+    // Create ISO date-time string
+    const dateTimeString = `${interviewDetails.date}T${interviewDetails.time}:00`;
+    
+    // Update application with interview details
+    const updatedApplications = applications.map(app => {
+      if (app.id === selectedApplication.id) {
+        return {
+          ...app,
+          status: 'interview_scheduled',
+          interviewDate: dateTimeString,
+          interviewType: interviewDetails.type,
+          interviewLocation: interviewDetails.location,
+          interviewNotes: interviewDetails.notes
+        };
+      }
+      return app;
+    });
+    
+    setApplications(updatedApplications);
+    setIsSchedulingModalOpen(false);
+    setSelectedApplication(null);
+    
+    // In a real application, you would make an API call here to update the backend
+  };
+
+  // Format date for display
+  const formatDate = (dateString) => {
+    const options = { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' };
+    return new Date(dateString).toLocaleDateString('en-US', options);
+  };
+
+  // Get status badge
+  const getStatusBadge = (status) => {
+    let color;
+    let text;
+    
+    switch (status) {
+      case 'finalized':
+        color = 'var(--info-color)';
+        text = 'Finalized';
+        break;
+      case 'interview_scheduled':
+        color = 'var(--primary-color)';
+        text = 'Interview Scheduled';
+        break;
+      default:
+        color = 'var(--gray-color)';
+        text = status.charAt(0).toUpperCase() + status.slice(1);
+    }
+    
+    return (
+      <span style={{
+        backgroundColor: color,
+        color: 'white',
+        padding: '0.25rem 0.5rem',
+        borderRadius: 'var(--border-radius-sm)',
+        fontSize: 'var(--font-sm)',
+        fontWeight: '500'
+      }}>
+        {text}
+      </span>
+    );
+  };
+
+  return (
+    <div className="container">
+      <h1>Interview Scheduler</h1>
+      <p>Schedule interviews with candidates who have reached the finalized stage in the application process.</p>
+      
+      {/* Search and Filter Section */}
+      <div className="card">
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+          <div>
+            <label htmlFor="search">Search by candidate or position</label>
+            <input 
+              type="text" 
+              id="search" 
+              placeholder="Search..." 
+              value={filters.searchTerm}
+              onChange={handleSearch}
+            />
+          </div>
+          
+          <div>
+            <label htmlFor="status">Filter by Status</label>
+            <select 
+              id="status" 
+              value={filters.status}
+              onChange={(e) => setFilters({
+                ...filters,
+                status: e.target.value
+              })}
+            >
+              <option value="all">All Statuses</option>
+              <option value="finalized">Finalized</option>
+              <option value="interview_scheduled">Interview Scheduled</option>
+            </select>
+          </div>
+        </div>
+        
+        <div style={{ marginTop: '1rem', textAlign: 'center' }}>
+          <button onClick={() => {
+            setFilters({
+              status: 'all',
+              searchTerm: ''
+            });
+          }}>
+            Clear Filters
+          </button>
+        </div>
+      </div>
+      
+      {/* Applications List */}
+      <div style={{ marginTop: '2rem' }}>
+        {filteredApplications.length === 0 ? (
+          <div className="card text-center">
+            <p>No applications match your search criteria.</p>
+          </div>
+        ) : (
+          filteredApplications.map(application => (
+            <div 
+              key={application.id} 
+              className="card" 
+              style={{ marginBottom: '1rem' }}
+            >
+              <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
+                <div style={{ flexShrink: 0 }}>
+                  <img 
+                    src={application.studentImage} 
+                    alt={`${application.studentName}`} 
+                    style={{ width: '50px', height: '50px', borderRadius: '50%' }}
+                  />
+                </div>
+                <div style={{ flex: 1 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                    <h3 style={{ marginBottom: '0.25rem' }}>{application.studentName}</h3>
+                    {getStatusBadge(application.status)}
+                  </div>
+                  <p style={{ marginBottom: '0.25rem' }}><strong>Position:</strong> {application.internshipTitle}</p>
+                  <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
+                    <span><strong>Email:</strong> {application.studentEmail}</span>
+                    <span><strong>Applied:</strong> {application.applicationDate}</span>
+                  </div>
+                  
+                  {application.status === 'interview_scheduled' && (
+                    <div style={{ 
+                      marginTop: '0.5rem', 
+                      padding: '0.5rem', 
+                      backgroundColor: 'rgba(var(--primary-rgb), 0.1)',
+                      borderRadius: 'var(--border-radius-sm)'
+                    }}>
+                      <p><strong>Interview:</strong> {formatDate(application.interviewDate)}</p>
+                      <p><strong>Type:</strong> {application.interviewType === 'video' ? 'Video Call' : 'In Person'}</p>
+                      {application.interviewType === 'in_person' && (
+                        <p><strong>Location:</strong> {application.interviewLocation}</p>
+                      )}
+                    </div>
+                  )}
+                </div>
+                <div>
+                  <button 
+                    className="btn-primary"
+                    onClick={() => handleSelectApplication(application)}
+                  >
+                    {application.status === 'interview_scheduled' ? 'Reschedule' : 'Schedule Interview'}
+                  </button>
+                  <a href={application.resumeUrl} target="_blank" rel="noopener noreferrer" style={{ display: 'block', marginTop: '0.5rem' }}>
+                    View Resume
+                  </a>
+                </div>
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+      
+      {/* Interview Scheduling Modal */}
+      {isSchedulingModalOpen && selectedApplication && (
+        <div style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          backgroundColor: 'rgba(0, 0, 0, 0.5)',
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center',
+          zIndex: 1000
+        }}>
+          <div style={{
+            backgroundColor: 'white',
+            borderRadius: '8px',
+            padding: '2rem',
+            maxWidth: '600px',
+            width: '90%'
+          }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
+              <h2>Schedule Interview</h2>
+              <button 
+                onClick={() => setIsSchedulingModalOpen(false)}
+                style={{ 
+                  backgroundColor: 'transparent', 
+                  color: 'var(--text-primary)',
+                  fontSize: '1.5rem',
+                  padding: '0.25rem 0.5rem'
+                }}
+              >
+                &times;
+              </button>
+            </div>
+            
+            <div style={{ marginBottom: '1.5rem' }}>
+              <p><strong>Candidate:</strong> {selectedApplication.studentName}</p>
+              <p><strong>Position:</strong> {selectedApplication.internshipTitle}</p>
+            </div>
+            
+            <form onSubmit={(e) => {
+              e.preventDefault();
+              handleScheduleInterview();
+            }}>
+              <div style={{ marginBottom: '1rem' }}>
+                <label htmlFor="date">Interview Date</label>
+                <input 
+                  type="date" 
+                  id="date" 
+                  name="date"
+                  value={interviewDetails.date}
+                  onChange={handleInterviewFormChange}
+                  required
+                />
+              </div>
+              
+              <div style={{ marginBottom: '1rem' }}>
+                <label htmlFor="time">Interview Time</label>
+                <input 
+                  type="time" 
+                  id="time" 
+                  name="time"
+                  value={interviewDetails.time}
+                  onChange={handleInterviewFormChange}
+                  required
+                />
+              </div>
+              
+              <div style={{ marginBottom: '1rem' }}>
+                <label htmlFor="type">Interview Type</label>
+                <select 
+                  id="type" 
+                  name="type"
+                  value={interviewDetails.type}
+                  onChange={handleInterviewFormChange}
+                  required
+                >
+                  <option value="video">Video Interview</option>
+                  <option value="in_person">In-Person Interview</option>
+                </select>
+              </div>
+              
+              {interviewDetails.type === 'in_person' && (
+                <div style={{ marginBottom: '1rem' }}>
+                  <label htmlFor="location">Interview Location</label>
+                  <input 
+                    type="text" 
+                    id="location" 
+                    name="location"
+                    placeholder="e.g., Company HQ, Room 304"
+                    value={interviewDetails.location}
+                    onChange={handleInterviewFormChange}
+                    required
+                  />
+                </div>
+              )}
+              
+              <div style={{ marginBottom: '1.5rem' }}>
+                <label htmlFor="notes">Interview Notes (Optional)</label>
+                <textarea 
+                  id="notes" 
+                  name="notes"
+                  placeholder="Additional notes or instructions for the candidate"
+                  value={interviewDetails.notes}
+                  onChange={handleInterviewFormChange}
+                  rows={4}
+                />
+              </div>
+              
+              <div style={{ display: 'flex', justifyContent: 'center', gap: '1rem' }}>
+                <button 
+                  type="button" 
+                  className="btn-secondary"
+                  onClick={() => setIsSchedulingModalOpen(false)}
+                >
+                  Cancel
+                </button>
+                <button 
+                  type="submit" 
+                  className="btn-primary"
+                >
+                  {selectedApplication.status === 'interview_scheduled' ? 'Update Interview' : 'Schedule Interview'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default InterviewScheduler;

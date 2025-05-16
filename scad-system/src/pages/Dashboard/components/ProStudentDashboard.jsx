@@ -47,7 +47,8 @@ import {
   VideoControls,
   VideoButton,
   VideoStatus,
-  SuggestedCompaniesSection,  CompanyCard,
+  SuggestedCompaniesSection,
+  CompanyCard,
   CompanyLogo,
   CompanyInfo,
   CompanyName,
@@ -59,7 +60,7 @@ import {
 import styled, { keyframes } from "styled-components";
 import { Button, PageTitle } from "../../../styles/components";
 import { PageHeader } from "../../../styles/components";
-import ProfileViews from '../../../components/proStudent/ProfileViews';
+import ProfileViews from "../../../components/proStudent/ProfileViews";
 
 // Import the components
 import AssessmentCenter from "../../../pages/AssessmentCenter/AssessmentCenter";
@@ -532,7 +533,9 @@ const ProStudentDashboard = () => {
                 {" "}
                 <DashboardCard
                   style={{ display: "flex", flexDirection: "column" }}
-                >                  <h3>Upcoming Workshops</h3>
+                >
+                  {" "}
+                  <h3>Upcoming Workshops</h3>
                   <WorkshopsList
                     style={{
                       display: "flex",
@@ -591,7 +594,8 @@ const ProStudentDashboard = () => {
                           )}
                         </WorkshopItem>
                       ))}
-                    </div>                    <ViewAllButton
+                    </div>{" "}
+                    <ViewAllButton
                       onClick={() => setActiveView("workshops")}
                       style={{ marginTop: "1rem" }}
                     >
@@ -599,9 +603,11 @@ const ProStudentDashboard = () => {
                     </ViewAllButton>
                   </WorkshopsList>
                 </DashboardCard>
-                <ProfileViews style={{ marginTop: "2rem", height: "auto" }} /></GridColumn>              <GridColumn>
+                <ProfileViews style={{ marginTop: "2rem", height: "auto" }} />
+              </GridColumn>{" "}
+              <GridColumn>
                 {" "}
-                <DashboardCard>                  
+                <DashboardCard>
                   <h3>Suggested Companies</h3>
                   <SuggestedCompaniesSection>
                     {suggestedCompanies.map((company) => (

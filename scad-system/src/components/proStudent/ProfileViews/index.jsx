@@ -1,7 +1,10 @@
-import React from 'react';
-import styled from 'styled-components';
-import { DashboardCard } from '../../../styles/components/ProStudentDashboard/styles';
-import { glassMedium, glassHover } from '../../../styles/components/common/glassmorphism';
+import React from "react";
+import styled from "styled-components";
+import { DashboardCard } from "../../../styles/components/ProStudentDashboard/styles";
+import {
+  glassMedium,
+  glassHover,
+} from "../../../styles/components/common/glassmorphism";
 
 const ViewContainer = styled.div`
   ${glassMedium}
@@ -67,7 +70,7 @@ const ViewCount = styled.div`
   margin-top: 0.5rem;
 
   &:before {
-    content: '👁️';
+    content: "👁️";
     margin-right: 0.5rem;
   }
 `;
@@ -81,7 +84,7 @@ const mockProfileViews = [
     industry: "Software Development",
     location: "New York, NY",
     viewDate: "2025-05-15",
-    viewCount: 3
+    viewCount: 3,
   },
   {
     id: 2,
@@ -90,15 +93,17 @@ const mockProfileViews = [
     industry: "Information Technology",
     location: "San Francisco, CA",
     viewDate: "2025-05-14",
-    viewCount: 1
-  }
+    viewCount: 1,
+  },
 ];
 
 const ProfileViews = () => {
   return (
     <DashboardCard>
-      <h3 style={{ marginTop: 0, marginBottom: '1rem' }}>Recent Profile Views</h3>
-      {mockProfileViews.map(view => (
+      <h3 style={{ marginTop: 0, marginBottom: "1rem" }}>
+        Recent Profile Views
+      </h3>
+      {mockProfileViews.map((view) => (
         <ViewContainer key={view.id}>
           <ViewHeader>
             <CompanyInfo>
@@ -112,7 +117,9 @@ const ProfileViews = () => {
             </CompanyInfo>
             <ViewDate>{new Date(view.viewDate).toLocaleDateString()}</ViewDate>
           </ViewHeader>
-          <ViewCount>{view.viewCount} view{view.viewCount > 1 ? 's' : ''}</ViewCount>
+          <ViewCount>
+            {view.viewCount} view{view.viewCount > 1 ? "s" : ""}
+          </ViewCount>
         </ViewContainer>
       ))}
     </DashboardCard>

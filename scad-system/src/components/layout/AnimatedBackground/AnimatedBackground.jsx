@@ -9,9 +9,7 @@ const BackgroundContainer = styled.div`
   height: 100%;
   z-index: -1;
   overflow: hidden;
-  background: ${props => props.isLoginPage 
-    ? 'linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%)' 
-    : 'linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%)'};
+  background: linear-gradient(to bottom right, #0f172a, #1e293b);
 `;
 
 const Canvas = styled.canvas`
@@ -42,57 +40,55 @@ const AnimatedBackground = ({ isLoginPage = false }) => {
 
     // Create particles
     const particlesArray = [];
-    const numberOfParticles = 80; // Increased for more connections
+    const numberOfParticles = 60; // Reduced for cleaner look
     
-    // Color palette suitable for professional app - more blue/teal focused, no purple
+    // Modern, professional color palette with subtle tones
     const colors = [
-      { r: 111, g: 66, b: 193 },   // Purple
-      { r: 65, g: 88, b: 208 },    // Blue
-      { r: 67, g: 97, b: 238 },    // Light blue
-      { r: 140, g: 82, b: 255 },   // Bright purple
-      { r: 86, g: 180, b: 235 }    // Cyan
+      { r: 59, g: 130, b: 246 },   // Blue-500
+      { r: 99, g: 102, b: 241 },   // Indigo-500
+      { r: 79, g: 70, b: 229 },    // Indigo-600
+      { r: 16, g: 185, b: 129 },   // Emerald-500
+      { r: 6, g: 182, b: 212 }     // Cyan-500
     ];
 
     class Particle {
       constructor() {
-        // Distribute particles more evenly
+        // Distribute particles more evenly across the canvas
         this.x = Math.random() * canvas.width / window.devicePixelRatio;
         this.y = Math.random() * canvas.height / window.devicePixelRatio;
         
-        // Varied sizes with some larger glowing particles
-        this.size = Math.random() < 0.8 ? Math.random() * 1.5 + 0.8 : Math.random() * 3 + 2;
+        // More consistent size distribution for cleaner look
+        this.size = Math.random() < 0.9 ? Math.random() * 1.2 + 0.6 : Math.random() * 2 + 1.5;
         
-        // Slower, more subtle movement
-        this.speedX = Math.random() * 0.4 - 0.2;
-        this.speedY = Math.random() * 0.4 - 0.2;
+        // Even slower, more subtle movement for professional appearance
+        this.speedX = Math.random() * 0.2 - 0.1;
+        this.speedY = Math.random() * 0.2 - 0.1;
         
-        // Select a random color from our professional palette
+        // Select a random color from our refined palette with lower opacity
         const colorIndex = Math.floor(Math.random() * colors.length);
         const color = colors[colorIndex];
-        const opacity = this.size > 2 ? 0.7 : (Math.random() * 0.4 + 0.2);
+        const opacity = this.size > 1.5 ? 0.5 : (Math.random() * 0.2 + 0.1);
         this.color = `rgba(${color.r}, ${color.g}, ${color.b}, ${opacity})`;
         
-
-        // Add glow effect for larger particles
-        this.glow = this.size > 2;
+        // Subtle glow effect only for larger particles
+        this.glow = this.size > 1.5;
 
         // Original position for mouse interaction effects
         this.originalX = this.x;
         this.originalY = this.y;
-        this.density = (Math.random() * 30) + 1;
+        this.density = (Math.random() * 20) + 1;
 
-        // Add shape variation
-        this.isTriangle = Math.random() < 0.15; // 15% chance to be a triangle
-        this.isSquare = !this.isTriangle && Math.random() < 0.2; // 20% chance to be a square if not triangle
-
+        // Simplified shapes - mostly circles for clean look with occasional square
+        this.isCircle = Math.random() < 0.85; // 85% chance to be a circle
+        this.isSquare = !this.isCircle; // 15% chance to be a square
       }
 
       update(mousePosition) {
-        // Normal movement
+        // Normal movement - more subtle
         this.x += this.speedX;
         this.y += this.speedY;
 
-        // Mouse interaction
+        // Refined mouse interaction with gentler effect
         if (mousePosition) {
           const dx = mousePosition.x - this.x;
           const dy = mousePosition.y - this.y;
@@ -100,9 +96,9 @@ const AnimatedBackground = ({ isLoginPage = false }) => {
           const forceDirectionX = dx / distance;
           const forceDirectionY = dy / distance;
           
-          // Max distance is 100, force is inversely proportional to distance
-          const maxDistance = 100;
-          const force = (maxDistance - distance) / maxDistance;
+          // Increased max distance for subtler effect
+          const maxDistance = 120;
+          const force = (maxDistance - distance) / maxDistance * 0.8; // Reduced strength
           
           if (distance < maxDistance) {
             this.x -= forceDirectionX * force;
@@ -110,54 +106,48 @@ const AnimatedBackground = ({ isLoginPage = false }) => {
           }
         }
 
-        // Bounce off edges with damping for smoother effect
-        if (this.x > canvas.width / window.devicePixelRatio || this.x < 0) {
-          this.speedX *= -0.95;
-          if (Math.abs(this.speedX) < 0.01) {
-            this.speedX = Math.random() * 0.4 - 0.2; // Randomize if too slow
-          }
+        // Smoother edge handling - wrap around instead of bounce for cleaner look
+        if (this.x > canvas.width / window.devicePixelRatio) {
+          this.x = 0;
+        } else if (this.x < 0) {
+          this.x = canvas.width / window.devicePixelRatio;
         }
         
-        if (this.y > canvas.height / window.devicePixelRatio || this.y < 0) {
-          this.speedY *= -0.95;
-          if (Math.abs(this.speedY) < 0.01) {
-            this.speedY = Math.random() * 0.4 - 0.2; // Randomize if too slow
-          }
+        if (this.y > canvas.height / window.devicePixelRatio) {
+          this.y = 0;
+        } else if (this.y < 0) {
+          this.y = canvas.height / window.devicePixelRatio;
         }
       }
 
       draw() {
-        // Add glow effect for larger particles
+        ctx.fillStyle = this.color;
+        
+        // Add subtle glow effect for larger particles
         if (this.glow) {
-          ctx.shadowBlur = this.size * 3;
+          ctx.shadowBlur = this.size * 2;
           ctx.shadowColor = this.color;
         }
-        if (this.isTriangle) {
-          // Draw triangle
-          const height = this.size * 1.5;
-          ctx.beginPath();
-          ctx.moveTo(this.x, this.y - height/2);
-          ctx.lineTo(this.x - height/2, this.y + height/2);
-          ctx.lineTo(this.x + height/2, this.y + height/2);
-          ctx.closePath();
-          ctx.fill();
-        } else if (this.isSquare) {
-          // Draw square/rectangle
-          ctx.fillRect(this.x - this.size, this.y - this.size, this.size * 2, this.size * 2);
-        } else {
-
-        ctx.fillStyle = this.color;
-        ctx.beginPath();
-        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-        ctx.fill();
-      }
         
-      // Reset shadow
-      if (this.glow) {
-        ctx.shadowBlur = 0;
-        ctx.shadowColor = 'transparent';
+        if (this.isSquare) {
+          // Draw square with slightly rounded corners for modern look
+          const size = this.size * 1.8;
+          ctx.beginPath();
+          ctx.roundRect(this.x - size/2, this.y - size/2, size, size, this.size/3);
+          ctx.fill();
+        } else {
+          // Draw circle
+          ctx.beginPath();
+          ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        
+        // Reset shadow
+        if (this.glow) {
+          ctx.shadowBlur = 0;
+          ctx.shadowColor = 'transparent';
+        }
       }
-    }
     }
 
     const init = () => {
@@ -169,7 +159,7 @@ const AnimatedBackground = ({ isLoginPage = false }) => {
 
     init();
 
-    // Draw connecting lines between particles - improved for network visualization
+    // Draw connecting lines between particles - refined for professional network visualization
     const connect = () => {
       for (let a = 0; a < particlesArray.length; a++) {
         for (let b = a; b < particlesArray.length; b++) {
@@ -177,12 +167,12 @@ const AnimatedBackground = ({ isLoginPage = false }) => {
           const dy = particlesArray[a].y - particlesArray[b].y;
           const distance = Math.sqrt(dx * dx + dy * dy);
           
-          // Increased connection distance for better network effect
-          const maxDistance = 150;
+          // Reduced connection distance for cleaner network effect
+          const maxDistance = 120;
           
           if (distance < maxDistance) {
-            // Smoother opacity transition
-            const opacityValue = 1 - (distance / maxDistance);
+            // More subtle opacity transition with lower max opacity
+            const opacityValue = (1 - (distance / maxDistance)) * 0.15;
             
             // More professional line appearance
             const gradient = ctx.createLinearGradient(
@@ -194,11 +184,11 @@ const AnimatedBackground = ({ isLoginPage = false }) => {
             const colorA = particlesArray[a].color.replace('rgba(', '').replace(')', '').split(',');
             const colorB = particlesArray[b].color.replace('rgba(', '').replace(')', '').split(',');
             
-            gradient.addColorStop(0, `rgba(${colorA[0]}, ${colorA[1]}, ${colorA[2]}, ${opacityValue * 0.2})`);
-            gradient.addColorStop(1, `rgba(${colorB[0]}, ${colorB[1]}, ${colorB[2]}, ${opacityValue * 0.2})`);
+            gradient.addColorStop(0, `rgba(${colorA[0]}, ${colorA[1]}, ${colorA[2]}, ${opacityValue})`);
+            gradient.addColorStop(1, `rgba(${colorB[0]}, ${colorB[1]}, ${colorB[2]}, ${opacityValue})`);
             
             ctx.strokeStyle = gradient;
-            ctx.lineWidth = 0.6;
+            ctx.lineWidth = 0.4; // Thinner lines for cleaner look
             
             ctx.beginPath();
             ctx.moveTo(particlesArray[a].x, particlesArray[a].y);
@@ -225,13 +215,14 @@ const AnimatedBackground = ({ isLoginPage = false }) => {
       mousePosition.x = undefined;
       mousePosition.y = undefined;
     });
-     // Add geometric background shapes
-     const drawBackgroundShapes = () => {
+    
+    // Add subtle geometric background elements
+    const drawBackgroundShapes = () => {
       // Draw a few larger geometric shapes in the background
-      for (let i = 0; i < 5; i++) {
+      for (let i = 0; i < 3; i++) { // Reduced number for cleaner look
         const x = Math.random() * canvas.width / window.devicePixelRatio;
         const y = Math.random() * canvas.height / window.devicePixelRatio;
-        const size = Math.random() * 100 + 50;
+        const size = Math.random() * 150 + 100; // Larger shapes for subtle background elements
         
         // Random rotation
         const rotation = Math.random() * Math.PI * 2;
@@ -240,39 +231,28 @@ const AnimatedBackground = ({ isLoginPage = false }) => {
         ctx.translate(x, y);
         ctx.rotate(rotation);
         
-        // Random shape type
-        const shapeType = Math.floor(Math.random() * 3);
+        // More modern shapes with very subtle appearance
+        const shapeType = Math.floor(Math.random() * 2);
         
-        // Very low opacity
-        ctx.fillStyle = `rgba(86, 130, 235, 0.03)`;
-        ctx.strokeStyle = `rgba(140, 82, 255, 0.05)`;
-        ctx.lineWidth = 1;
+        // Even lower opacity for more subtle background
+        ctx.fillStyle = `rgba(59, 130, 246, 0.015)`;
+        ctx.strokeStyle = `rgba(16, 185, 129, 0.02)`;
+        ctx.lineWidth = 0.5;
         
         if (shapeType === 0) {
-          // Triangle
+          // Modern rounded rectangle
+          const width = size * 1.4;
+          const height = size * 0.8;
+          const radius = size * 0.2;
+          
           ctx.beginPath();
-          ctx.moveTo(0, -size/2);
-          ctx.lineTo(-size/2, size/2);
-          ctx.lineTo(size/2, size/2);
-          ctx.closePath();
+          ctx.roundRect(-width/2, -height/2, width, height, radius);
           ctx.fill();
           ctx.stroke();
-        } else if (shapeType === 1) {
-          // Rectangle
-          ctx.fillRect(-size/2, -size/2, size, size);
-          ctx.strokeRect(-size/2, -size/2, size, size);
         } else {
-          // Pentagon
+          // Circle or ellipse
           ctx.beginPath();
-          const sides = 5;
-          for (let j = 0; j < sides; j++) {
-            const angle = (j * 2 * Math.PI / sides) - Math.PI/2;
-            const px = Math.cos(angle) * size/2;
-            const py = Math.sin(angle) * size/2;
-            if (j === 0) ctx.moveTo(px, py);
-            else ctx.lineTo(px, py);
-          }
-          ctx.closePath();
+          ctx.ellipse(0, 0, size/2, size/1.5, 0, 0, Math.PI * 2);
           ctx.fill();
           ctx.stroke();
         }
@@ -284,9 +264,10 @@ const AnimatedBackground = ({ isLoginPage = false }) => {
     // Draw background shapes once at the beginning
     drawBackgroundShapes();
 
-    // Animation loop with performance optimizations
+    // Animation loop with performance optimizations and improved aesthetics
     const animate = () => {
-      ctx.fillStyle = 'rgba(15, 12, 41, 0.2)';
+      // More subtle fade effect for smoother transitions
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.15)'; // Tailwind slate-900 with low opacity
       ctx.fillRect(0, 0, canvas.width / window.devicePixelRatio, canvas.height / window.devicePixelRatio);
             
       for (let i = 0; i < particlesArray.length; i++) {
@@ -300,18 +281,18 @@ const AnimatedBackground = ({ isLoginPage = false }) => {
 
     animate();
 
-    // Additional periodic randomization for dynamic feel
+    // Additional periodic randomization for subtle dynamic feel
     const randomizeParticles = () => {
       particlesArray.forEach(particle => {
-        // Small chance to change direction
-        if (Math.random() < 0.05) {
-          particle.speedX = Math.random() * 0.4 - 0.2;
-          particle.speedY = Math.random() * 0.4 - 0.2;
+        // Very small chance to change direction for more stable appearance
+        if (Math.random() < 0.03) {
+          particle.speedX = Math.random() * 0.2 - 0.1;
+          particle.speedY = Math.random() * 0.2 - 0.1;
         }
       });
     };
 
-    const randomizeInterval = setInterval(randomizeParticles, 3000);
+    const randomizeInterval = setInterval(randomizeParticles, 5000); // Less frequent randomization
 
     // Cleanup
     return () => {

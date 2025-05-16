@@ -18,9 +18,10 @@ import {
   ModalBody,
   ModalFooter,
   glassDeep,
-  glassHover
+  glassHover,
+  PageHeader,
+  PageTitle,
 } from '../../../styles/components';
-
 // Mock data for available majors
 export const mockMajors = [
   {
@@ -128,10 +129,9 @@ const MajorsList = () => {
 
   return (
     <MajorsContainer>
-      <Header>
-        <h2>Academic Majors</h2>
-        <p>View detailed information about available majors and their semester structure</p>
-      </Header>
+      <PageHeader>
+        <PageTitle>Academic Majors</PageTitle>
+      </PageHeader>
 
       <FiltersCard>
         <CardBody>

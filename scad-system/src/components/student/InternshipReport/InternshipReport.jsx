@@ -291,6 +291,9 @@ const InternshipReport = ({ internship, onClose, onSave, existingReport }) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [skillInput, setSkillInput] = useState('');
   
+  // Check if the form should be in read-only mode (for accepted or finalized reports)
+  const isReadOnly = existingReport?.status === 'accepted' || existingReport?.isFinalized || report.isFinalized;
+  
   // Skills list suggestions
   const suggestedSkills = [
     'JavaScript', 'React', 'Node.js', 'Python', 'Java', 'SQL', 'Data Analysis',
@@ -511,7 +514,7 @@ const InternshipReport = ({ internship, onClose, onSave, existingReport }) => {
         
         onSave(reportForSaving);
         
-        // Only close the form if it's a draft, not when finalizing
+        // Only show notification for non-finalized reports
         if (!report.isFinalized) {
           addNotification({
             title: "Report Saved",
@@ -544,6 +547,7 @@ const InternshipReport = ({ internship, onClose, onSave, existingReport }) => {
     
     // Show confirmation dialog
     if (window.confirm('Are you sure you want to finalize this report? Once finalized, you cannot make further changes.')) {
+      // Update local state immediately to reflect UI changes
       setReport(prev => ({ ...prev, isFinalized: true }));
       
       setTimeout(() => {
@@ -577,6 +581,8 @@ const InternshipReport = ({ internship, onClose, onSave, existingReport }) => {
             message: "An error occurred while finalizing your report. Please try again.",
             type: "error"
           });
+          // Revert finalized state in case of error
+          setReport(prev => ({ ...prev, isFinalized: false }));
         }
       }, 500);
     }
@@ -585,7 +591,15 @@ const InternshipReport = ({ internship, onClose, onSave, existingReport }) => {
   return (
     <CardWithHeader>
       <div className="card-header">
-        <h2>{existingReport ? 'Edit Internship Report' : 'New Internship Report'}</h2>
+        <h2>
+          {existingReport?.status === 'accepted' 
+            ? 'View Internship Report'
+            : existingReport?.isFinalized || report.isFinalized
+              ? 'Finalized Internship Report'
+              : existingReport 
+                ? 'Edit Internship Report' 
+                : 'New Internship Report'}
+        </h2>
         <IconButton onClick={onClose} size="2rem">
           &times;
         </IconButton>
@@ -618,6 +632,7 @@ const InternshipReport = ({ internship, onClose, onSave, existingReport }) => {
                 value={report.title} 
                 onChange={handleChange}
                 placeholder="Enter a title for your report"
+                disabled={isReadOnly}
               />
               {errors.title && <ErrorMessage>{errors.title}</ErrorMessage>}
             </FormGroup>
@@ -631,6 +646,7 @@ const InternshipReport = ({ internship, onClose, onSave, existingReport }) => {
                 onChange={handleChange}
                 placeholder="Provide a brief summary of your internship experience, responsibilities, and key achievements"
                 rows={4}
+                disabled={isReadOnly}
               />
               {errors.summary && <ErrorMessage>{errors.summary}</ErrorMessage>}
               <CharacterCount>Minimum 100 characters. Current: {report.summary.length}</CharacterCount>
@@ -649,6 +665,7 @@ const InternshipReport = ({ internship, onClose, onSave, existingReport }) => {
                 onChange={handleChange}
                 placeholder="Describe what you learned during your internship. Include technical and soft skills."
                 rows={4}
+                disabled={isReadOnly}
               />
               {errors.learningOutcomes && <ErrorMessage>{errors.learningOutcomes}</ErrorMessage>}
             </FormGroup>
@@ -662,6 +679,7 @@ const InternshipReport = ({ internship, onClose, onSave, existingReport }) => {
                 onChange={handleChange}
                 placeholder="Describe the main challenges you encountered during your internship."
                 rows={4}
+                disabled={isReadOnly}
               />
               {errors.challenges && <ErrorMessage>{errors.challenges}</ErrorMessage>}
             </FormGroup>
@@ -675,6 +693,7 @@ const InternshipReport = ({ internship, onClose, onSave, existingReport }) => {
                 onChange={handleChange}
                 placeholder="Explain how you addressed the challenges mentioned above."
                 rows={4}
+                disabled={isReadOnly}
               />
               {errors.solutions && <ErrorMessage>{errors.solutions}</ErrorMessage>}
             </FormGroup>
@@ -689,56 +708,62 @@ const InternshipReport = ({ internship, onClose, onSave, existingReport }) => {
                 {Array.isArray(report.skillsGained) && report.skillsGained.map((skill, index) => (
                   <SkillTag key={index}>
                     {skill}
-                    <button
-                      type="button"
-                      onClick={() => removeSkill(skill)}
-                    >
-                      &times;
-                    </button>
+                    {!isReadOnly && (
+                      <button
+                        type="button"
+                        onClick={() => removeSkill(skill)}
+                      >
+                        &times;
+                      </button>
+                    )}
                   </SkillTag>
                 ))}
               </SkillsList>
               
-              <SkillInputContainer>
-                <Input 
-                  type="text" 
-                  value={skillInput} 
-                  onChange={handleSkillInputChange}
-                  placeholder="Add a skill"
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') {
-                      e.preventDefault();
-                      addSkill();
-                    }
-                  }}
-                />
-                <SecondaryButton 
-                  type="button" 
-                  onClick={addSkill}
-                >
-                  Add
-                </SecondaryButton>
-              </SkillInputContainer>
+              {!isReadOnly && (
+                <SkillInputContainer>
+                  <Input 
+                    type="text" 
+                    value={skillInput} 
+                    onChange={handleSkillInputChange}
+                    placeholder="Add a skill"
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        addSkill();
+                      }
+                    }}
+                  />
+                  <SecondaryButton 
+                    type="button" 
+                    onClick={addSkill}
+                  >
+                    Add
+                  </SecondaryButton>
+                </SkillInputContainer>
+              )}
               
               {errors.skillsGained && <ErrorMessage>{errors.skillsGained}</ErrorMessage>}
               
-              <SuggestedSkills>
-                <p>Suggested skills:</p>
-                <div className="suggested-list">
-                  {suggestedSkills
-                    .filter(skill => !Array.isArray(report.skillsGained) || !report.skillsGained.includes(skill))
-                    .slice(0, 10)
-                    .map((skill, index) => (
-                      <SuggestedSkillButton
-                        key={index}
-                        type="button"
-                        onClick={() => addSuggestedSkill(skill)}
-                      >
-                        + {skill}
-                      </SuggestedSkillButton>
-                    ))}
-                </div>
-              </SuggestedSkills>
+              {!isReadOnly && (
+                <SuggestedSkills>
+                  <p>Suggested skills:</p>
+                  <div className="suggested-list">
+                    {suggestedSkills
+                      .filter(skill => !Array.isArray(report.skillsGained) || !report.skillsGained.includes(skill))
+                      .slice(0, 10)
+                      .map((skill, index) => (
+                        <SuggestedSkillButton
+                          key={index}
+                          type="button"
+                          onClick={() => addSuggestedSkill(skill)}
+                        >
+                          + {skill}
+                        </SuggestedSkillButton>
+                      ))}
+                  </div>
+                </SuggestedSkills>
+              )}
             </SkillsContainer>
             
             <FormGroup>
@@ -750,6 +775,7 @@ const InternshipReport = ({ internship, onClose, onSave, existingReport }) => {
                 onChange={handleChange}
                 placeholder="Explain how you plan to apply what you've learned in your future studies or career."
                 rows={4}
+                disabled={isReadOnly}
               />
               {errors.futureApplications && <ErrorMessage>{errors.futureApplications}</ErrorMessage>}
             </FormGroup>
@@ -767,31 +793,34 @@ const InternshipReport = ({ internship, onClose, onSave, existingReport }) => {
                 onChange={handleChange}
                 placeholder="If you've discussed your internship with your academic advisor, include their feedback here."
                 rows={4}
+                disabled={isReadOnly}
               />
             </FormGroup>
             
             <FormGroup>
               <Label>Attachments</Label>
-              <div style={{ marginBottom: '0.75rem' }}>
-                <input 
-                  type="file"
-                  id="attachments"
-                  onChange={handleFileChange}
-                  multiple
-                  accept=".pdf,.doc,.docx"
-                  style={{ display: 'none' }}
-                />
-                <FileUploadButton htmlFor="attachments">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
-                    <path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5z"/>
-                    <path d="M7.646 1.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1-.708.708L8.5 2.707V11.5a.5.5 0 0 1-1 0V2.707L5.354 4.854a.5.5 0 1 1-.708-.708l3-3z"/>
-                  </svg>
-                  Upload Files
-                </FileUploadButton>
-                <small style={{ marginLeft: '0.75rem', color: 'rgba(255, 255, 255, 0.6)' }}>
-                  (PDF, DOC, DOCX files only, max 5MB each)
-                </small>
-              </div>
+              {!isReadOnly && (
+                <div style={{ marginBottom: '0.75rem' }}>
+                  <input 
+                    type="file"
+                    id="attachments"
+                    onChange={handleFileChange}
+                    multiple
+                    accept=".pdf,.doc,.docx"
+                    style={{ display: 'none' }}
+                  />
+                  <FileUploadButton htmlFor="attachments">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                      <path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5z"/>
+                      <path d="M7.646 1.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1-.708.708L8.5 2.707V11.5a.5.5 0 0 1-1 0V2.707L5.354 4.854a.5.5 0 1 1-.708-.708l3-3z"/>
+                    </svg>
+                    Upload Files
+                  </FileUploadButton>
+                  <small style={{ marginLeft: '0.75rem', color: 'rgba(255, 255, 255, 0.6)' }}>
+                    (PDF, DOC, DOCX files only, max 5MB each)
+                  </small>
+                </div>
+              )}
               
               {Array.isArray(report.attachments) && report.attachments.length > 0 && (
                 <AttachmentsList>
@@ -808,14 +837,16 @@ const InternshipReport = ({ internship, onClose, onSave, existingReport }) => {
                           <span>{(file.size / 1024 / 1024).toFixed(2)} MB</span>
                         </div>
                       </div>
-                      <button 
-                        type="button" 
-                        onClick={() => removeAttachment(index)}
-                      >
-                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
-                          <path d="M4.646 4.646a.5.5 0 0 1 .708 0L8 7.293l2.646-2.647a.5.5 0 0 1 .708.708L8.707 8l2.647 2.646a.5.5 0 0 1-.708.708L8 8.707l-2.646 2.647a.5.5 0 0 1-.708-.708L7.293 8 4.646 5.354a.5.5 0 0 1 0-.708z"/>
-                        </svg>
-                      </button>
+                      {!isReadOnly && (
+                        <button 
+                          type="button" 
+                          onClick={() => removeAttachment(index)}
+                        >
+                          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                            <path d="M4.646 4.646a.5.5 0 0 1 .708 0L8 7.293l2.646-2.647a.5.5 0 0 1 .708.708L8.707 8l2.647 2.646a.5.5 0 0 1-.708.708L8 8.707l-2.646 2.647a.5.5 0 0 1-.708-.708L7.293 8 4.646 5.354a.5.5 0 0 1 0-.708z"/>
+                          </svg>
+                        </button>
+                      )}
                     </AttachmentItem>
                   ))}
                 </AttachmentsList>
@@ -824,25 +855,35 @@ const InternshipReport = ({ internship, onClose, onSave, existingReport }) => {
           </FormSection>
           
           <FormActions>
-            <SecondaryButton type="button" onClick={onClose}>
-              Cancel
-            </SecondaryButton>
+            {/* Only show Cancel button for reports that are being created (in draft mode) */}
+            {!existingReport?.status && !existingReport?.isFinalized && !report.isFinalized && (
+              <SecondaryButton type="button" onClick={onClose}>
+                Cancel
+              </SecondaryButton>
+            )}
             
-            {!existingReport?.isFinalized ? (
+            {/* For accepted reports, only display close button */}
+            {existingReport?.status === 'accepted' ? (
+              <Button type="button" onClick={onClose}>
+                Close
+              </Button>
+            ) : !existingReport?.isFinalized && !report.isFinalized ? (
+              /* For drafts (not finalized), show both save and finalize buttons */
               <>
-                <Button type="submit" disabled={isSubmitting}>
-                  {isSubmitting ? 'Saving...' : 'Save as Draft'}
+                <Button type="submit" disabled={isSubmitting || isReadOnly}>
+                  {isSubmitting ? 'Saving...' : 'Save'}
                 </Button>
                 <Button 
                   type="button" 
                   onClick={handleFinalize}
-                  disabled={isSubmitting}
-                  style={{ backgroundColor: 'rgba(16, 185, 129, 0.8)' }}
+                  disabled={isSubmitting || isReadOnly}
+                  style={{ backgroundColor: 'rgba(239, 68, 68, 0.8)' }}
                 >
-                  Finalize & Submit
+                  Submit and Finalize
                 </Button>
               </>
             ) : (
+              /* For finalized but not accepted reports, only show close button */
               <Button type="button" onClick={onClose}>
                 Close
               </Button>

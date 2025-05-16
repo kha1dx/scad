@@ -1,28 +1,20 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useNotifications } from '../../../contexts/notification';
 import styled from 'styled-components';
 import { 
-  Card, 
-  CardWithHeader, 
-  CardHeader, 
-  CardFooter,
-  CardGrid,
   InteractiveCard,
   EmptyStateCard
 } from '../../../styles/components/common/cards';
 import { 
   Button, 
-  SecondaryButton, 
-  IconButton,
-  OutlineButton
 } from '../../../styles/components/common/buttons';
-import { glassDeep, glassMedium, glassHover } from '../../../styles/components/common/glassmorphism';
+import { glassDeep, glassMedium } from '../../../styles/components/common/glassmorphism';
 
 import InternshipReport from '../InternshipReport/InternshipReport';
 import MajorCoursesSelection from '../MajorCoursesSelection/MajorCoursesSelection';
 import AppealForm from './components/AppealForm';
-import ClarificationComments from './components/ClarificationComments';
 import CompanyEvaluation from './components/CompanyEvaluation';
+import {PageHeader, PageTitle} from '../../../styles/components';
 
 // Mock data for completed internships
 const mockCompletedInternships = [
@@ -994,6 +986,7 @@ const ReportManagement = () => {
     if (!selectedInternship) return null;
     
     return (
+      
       <ModalOverlay onClick={() => setShowActionSelection(false)}>
         <ActionSelectionModal onClick={(e) => e.stopPropagation()}>
           <button className="close-button" onClick={() => setShowActionSelection(false)}>&times;</button>
@@ -1010,7 +1003,7 @@ const ReportManagement = () => {
                 </svg>
               </div>
               <div className="text">
-                <h3>{selectedInternship.report ? 'View/Edit Report' : 'Create Report'}</h3>
+                <h3>{selectedInternship.report ? 'View Report' : 'Create Report'}</h3>
                 <p>{selectedInternship.report 
                   ? 'View or edit your existing internship report' 
                   : 'Create a new report for this internship'}</p>
@@ -1059,9 +1052,7 @@ const ReportManagement = () => {
                 </div>
               </div>
             )}
-            
-            {/* Delete Courses button removed */}
-            
+                        
             {selectedInternship.report && 
              (selectedInternship.report.status === 'flagged' || selectedInternship.report.status === 'rejected') && (
               <div className="action-button" onClick={handleShowAppealForm}>
@@ -1086,6 +1077,9 @@ const ReportManagement = () => {
 
   return (
     <ReportManagementContainer>
+      <PageHeader> 
+        <PageTitle>Internship Report Management</PageTitle>
+        </PageHeader>
       <ContentContainer>
         {renderReportsTab()}
       </ContentContainer>

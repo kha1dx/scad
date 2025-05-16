@@ -5,7 +5,14 @@ import {
   CreateButton,
   JobPostsGrid,
   EmptyStateContainer,
-  ModalOverlay
+  ModalOverlay,
+  ModalContainer,
+  ModalHeader,
+  ModalTitle,
+  CloseButton,
+  FormActions,
+  CancelButton,
+  SubmitButton
 } from '../../../styles/components/JobPostManagement';
 import {
   JobPostCard,
@@ -14,6 +21,7 @@ import {
   ApplicationsView
 } from './components';
 import { PageHeader, PageTitle } from '../../../styles/components';
+import { useNotifications } from '../../../contexts/notification';
 
 // Mock data for company job posts
 const mockJobPosts = [
@@ -122,6 +130,7 @@ const generateDummyApplications = (jobId, jobTitle, count) => {
 };
 
 const JobPostManagement = () => {
+  const { addNotification } = useNotifications();
   const [jobPosts, setJobPosts] = useState(mockJobPosts);
   const [searchQuery, setSearchQuery] = useState('');
   const [filters, setFilters] = useState({
@@ -153,6 +162,10 @@ const JobPostManagement = () => {
   const [showApplications, setShowApplications] = useState(false);
   const [selectedPost, setSelectedPost] = useState(null);
   const [applications, setApplications] = useState([]);
+  
+  // Confirmation modal state
+  const [showDeleteConfirmation, setShowDeleteConfirmation] = useState(false);
+  const [postToDelete, setPostToDelete] = useState(null);
   
   useEffect(() => {
     let filtered = [...jobPosts];
@@ -263,9 +276,34 @@ const JobPostManagement = () => {
     setShowForm(false);
   };
   
-  // Delete a job post
+  // Delete a job post - shows confirmation modal
   const handleDeleteJobPost = (postId) => {
-    setJobPosts(prevPosts => prevPosts.filter(post => post.id !== postId));
+    // Find the post to get its title for the confirmation message
+    const post = jobPosts.find(post => post.id === postId);
+    if (!post) return;
+
+    // Show confirmation modal by setting state
+    setPostToDelete(post);
+    setShowDeleteConfirmation(true);
+  };
+  
+  // Confirm deletion and actually delete the job post
+  const confirmDeleteJobPost = () => {
+    if (!postToDelete) return;
+    
+    // Proceed with deletion
+    setJobPosts(prevPosts => prevPosts.filter(post => post.id !== postToDelete.id));
+    
+    // Show success notification
+    addNotification({
+      title: "Job Post Deleted",
+      message: `The job post "${postToDelete.title}" has been successfully deleted.`,
+      type: "success"
+    });
+    
+    // Close the confirmation modal
+    setShowDeleteConfirmation(false);
+    setPostToDelete(null);
   };
   
   // Handle viewing applications for a job
@@ -365,6 +403,48 @@ const JobPostManagement = () => {
             onClose={() => setShowApplications(false)}
             getStatusDisplay={getStatusDisplay}
           />
+        )}
+        
+        {/* Delete Confirmation Modal */}
+        {showDeleteConfirmation && postToDelete && (
+          <ModalOverlay>
+            <ModalContainer style={{ maxWidth: '500px' }}>
+              <ModalHeader>
+                <ModalTitle>Confirm Deletion</ModalTitle>
+                <CloseButton onClick={() => {
+                  setShowDeleteConfirmation(false);
+                  setPostToDelete(null);
+                }}>
+                  &times;
+                </CloseButton>
+              </ModalHeader>
+              
+              <p style={{ 
+                color: 'rgba(255, 255, 255, 0.9)', 
+                marginBottom: '1.5rem'
+              }}>
+                Are you sure you want to delete the job post "{postToDelete.title}"? 
+                This action cannot be undone.
+              </p>
+              
+              <FormActions>
+                <CancelButton 
+                  onClick={() => {
+                    setShowDeleteConfirmation(false);
+                    setPostToDelete(null);
+                  }}
+                >
+                  Cancel
+                </CancelButton>
+                <SubmitButton 
+                  onClick={confirmDeleteJobPost}
+                  style={{ background: 'rgba(239, 68, 68, 0.8)' }}
+                >
+                  Delete
+                </SubmitButton>
+              </FormActions>
+            </ModalContainer>
+          </ModalOverlay>
         )}
       </Container>
     </div>

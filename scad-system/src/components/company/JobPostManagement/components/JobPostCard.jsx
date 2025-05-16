@@ -92,7 +92,7 @@ const JobPostCard = ({
           <IconButton
             onClick={() => onDelete(post.id)}
             danger
-            title="Delete Job Post"
+            title="Delete Job Post (requires confirmation)"
             className="delete-btn"
           >
             <MdDelete size={18} />

@@ -31,10 +31,18 @@ const InternshipCard = ({
   const isFaculty = user && user.role === 'faculty';
   const canApply = !isCompany && !isScadOffice && !isFaculty;
   
+  // Add CSS class for the card header
+  const cardHeaderStyles = {
+    display: 'flex',
+    justifyContent: 'space-between',
+    flexWrap: 'wrap',
+    marginBottom: '1.5rem'
+  };
+  
   return (
     <Card>
-      <CardHeader>
-        <CompanyInfo>
+      <CardHeader style={cardHeaderStyles}>
+        <CompanyInfo style={{ width: '65%', '@media (max-width: 768px)': { width: '100%' } }}>
           <CompanyLogo>
             <img 
               src={internship.companyLogo} 
@@ -46,16 +54,58 @@ const InternshipCard = ({
             <p>
               {internship.company} • <LocationPin><FaMapMarkerAlt /></LocationPin> {internship.location}
             </p>
-            <TagsContainer>
-              <Tag>{internship.industry}</Tag>
-              <Tag>{internship.duration}</Tag>
-              <Tag className={internship.paid ? 'paid' : ''}>
+            <TagsContainer style={{ marginTop: '0.75rem' }}>
+              <Tag style={{ 
+                display: 'inline-flex', 
+                alignItems: 'center', 
+                justifyContent: 'center', 
+                minWidth: '70px' 
+              }}>{internship.industry}</Tag>
+              
+              <Tag style={{ 
+                display: 'inline-flex', 
+                alignItems: 'center', 
+                justifyContent: 'center', 
+                minWidth: '70px' 
+              }}>{internship.duration}</Tag>
+              
+              <Tag 
+                className={internship.paid ? 'paid' : 'unpaid'}
+                style={{ 
+                  display: 'inline-flex', 
+                  alignItems: 'center', 
+                  justifyContent: 'center',
+                  minWidth: '70px',
+                  fontWeight: '500',
+                  background: internship.paid 
+                    ? 'rgba(16, 185, 129, 0.15)' 
+                    : 'rgba(245, 158, 11, 0.15)',
+                  color: internship.paid 
+                    ? 'rgba(16, 185, 129, 0.9)' 
+                    : 'rgba(245, 158, 11, 0.9)',
+                  border: internship.paid 
+                    ? '1px solid rgba(16, 185, 129, 0.3)' 
+                    : '1px solid rgba(245, 158, 11, 0.3)'
+                }}
+              >
                 {internship.paid ? internship.salary : 'Unpaid'}
               </Tag>
             </TagsContainer>
           </CompanyText>
         </CompanyInfo>
-        <div>
+        <div style={{
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'space-between',
+          alignItems: 'flex-end',
+          minHeight: '100px',
+          width: '35%',
+          '@media (max-width: 768px)': {
+            width: '100%',
+            alignItems: 'flex-start',
+            marginTop: '1rem'
+          }
+        }}>
           <DeadlineInfo 
             expired={isExpired}
             lastDay={isLastDay}
@@ -67,7 +117,11 @@ const InternshipCard = ({
               {calculateDaysRemaining(internship.deadline)}
             </p>
           </DeadlineInfo>
-          <div style={{ textAlign: 'right' }}>
+          <div style={{
+            display: 'flex',
+            justifyContent: 'flex-end',
+            marginTop: '0.5rem'
+          }}>
             {canApply && (
               <ApplyButton 
                 onClick={() => openApplicationModal(internship)}
@@ -80,12 +134,12 @@ const InternshipCard = ({
         </div>
       </CardHeader>
       
-      <ContentSection>
+      <ContentSection style={{ margin: '2rem 0 1.75rem 0' }}>
         <h4>Description</h4>
         <p>{internship.description}</p>
       </ContentSection>
       
-      <ContentSection>
+      <ContentSection style={{ margin: '1.75rem 0' }}>
         <h4>Requirements</h4>
         <RequirementsList>
           {internship.requirements.map((requirement, index) => (
@@ -94,7 +148,7 @@ const InternshipCard = ({
         </RequirementsList>
       </ContentSection>
       
-      <PostedDate>
+      <PostedDate style={{ marginTop: '1.5rem', textAlign: 'right' }}>
         <p>Posted on {formatDate(internship.postedDate)}</p>
       </PostedDate>
     </Card>

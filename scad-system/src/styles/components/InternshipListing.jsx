@@ -2,7 +2,6 @@ import styled, { keyframes } from 'styled-components';
 import {
   Button,
   Card,
-  CardHeader,
   FormLabel,
   FormInput,
   FormSelect,
@@ -64,6 +63,21 @@ export const FilterSelect = styled(FormSelect)`
   background: rgba(15, 23, 42, 0.4);
   border: 1px solid rgba(99, 102, 241, 0.3);
   color: rgba(255, 255, 255, 0.9);
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  transition: all 0.3s ease;
+  cursor: pointer;
+  appearance: none;
+  padding-right: 2.5rem;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='rgba(255, 255, 255, 0.7)' viewBox='0 0 16 16'><path d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/></svg>");
+  background-repeat: no-repeat;
+  background-position: calc(100% - 1rem) center;
+  
+  &:hover {
+    background-color: rgba(15, 23, 42, 0.6);
+    border-color: rgba(99, 102, 241, 0.5);
+    box-shadow: 0 0 10px rgba(99, 102, 241, 0.2);
+  }
   
   &:focus {
     background: rgba(15, 23, 42, 0.6);
@@ -180,50 +194,15 @@ export const InternshipCard = styled(Card)`
   }
 `;
 
-export const InternshipCardHeader = styled(CardHeader)`
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 1.5rem;
-  position: relative;
-
-  h2 {
-    margin: 0;
-    color: rgba(255, 255, 255, 0.9);
-    font-size: 1.5rem;
-  }
-
-  .close-button {
-    background: transparent;
-    color: rgba(255, 255, 255, 0.7);
-    border: none;
-    font-size: 1.75rem;
-    cursor: pointer;
-    padding: 0.25rem 0.5rem;
-    position: absolute;
-    top: 0;
-    right: 0;
-    transition: all 0.2s ease;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    line-height: 1;
-
-    &:hover {
-      color: rgba(255, 255, 255, 0.9);
-    }
-  }
-
-  @media (max-width: 768px) {
-    flex-direction: column;
-    gap: 1rem;
-  }
-`;
-
 export const CompanyInfo = styled.div`
   display: flex;
-  align-items: center;
-  gap: 1rem;
+  align-items: flex-start;
+  gap: 1.25rem;
+  width: 65%;
+  
+  @media (max-width: 768px) {
+    width: 100%;
+  }
 `;
 
 export const CompanyDetails = styled.div`
@@ -305,24 +284,6 @@ export const CompanyLogo = styled.div`
   }
 `;
 
-export const CompanyText = styled.div`
-  h3 {
-    margin: 0 0 0.25rem 0;
-    color: rgba(255, 255, 255, 0.95);
-    font-size: 1.25rem;
-    font-weight: 600;
-  }
-  
-  p {
-    margin: 0;
-    color: rgba(255, 255, 255, 0.7);
-    font-size: 0.9rem;
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-  }
-`;
-
 export const LocationPin = styled.span`
   color: rgba(99, 102, 241, 0.8);
 `;
@@ -344,7 +305,9 @@ export const TagsContainer = styled.div`
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
-  margin-top: 0.5rem;
+  margin-top: 0.75rem;
+  align-items: center;
+  justify-content: flex-start;
 `;
 
 export const InternshipTag = styled(Tag)`
@@ -353,6 +316,10 @@ export const InternshipTag = styled(Tag)`
   padding: 0.25rem 0.75rem;
   font-size: 0.875rem;
   border: 1px solid rgba(99, 102, 241, 0.3);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 70px;
   
   &:hover {
     background: rgba(99, 102, 241, 0.25);
@@ -364,11 +331,18 @@ export const InternshipTag = styled(Tag)`
     color: rgba(16, 185, 129, 0.9);
     border: 1px solid rgba(16, 185, 129, 0.3);
   }
+  
+  &.unpaid {
+    background: rgba(245, 158, 11, 0.15);
+    color: rgba(245, 158, 11, 0.9);
+    border: 1px solid rgba(245, 158, 11, 0.3);
+  }
 `;
 
 export const DeadlineInfo = styled.div`
   text-align: right;
   color: ${props => props.expired ? 'rgba(239, 68, 68, 0.9)' : 'rgba(255, 255, 255, 0.9)'};
+  padding-bottom: 0.5rem;
 
   p {
     margin: 0 0 0.25rem 0;
@@ -383,6 +357,25 @@ export const DeadlineInfo = styled.div`
       props.expired ? 'rgba(239, 68, 68, 0.9)' : 
       props.lastDay ? 'rgba(245, 158, 11, 0.9)' : 
       'rgba(255, 255, 255, 0.7)'};
+  }
+`;
+
+export const ApplyButtonContainer = styled.div`
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 0.5rem;
+`;
+
+export const DeadlineApplyContainer = styled.div`
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-end;
+  width: 35%;
+  
+  @media (max-width: 768px) {
+    width: 100%;
+    margin-top: 1rem;
   }
 `;
 
@@ -520,3 +513,49 @@ export const ModalContent = styled(BaseModalContent)`
     }
   }
 `;
+
+export const CardHeader = styled.div`
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+  
+  @media (max-width: 768px) {
+    flex-direction: column;
+  }
+  
+  .deadline-apply-container {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-end;
+    min-height: 100px;
+  }
+  
+  .apply-button-container {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 0.5rem;
+  }
+`;
+
+export const CompanyText = styled.div`
+  h3 {
+    margin: 0 0 0.375rem 0;
+    color: rgba(255, 255, 255, 0.95);
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+  
+  p {
+    margin: 0 0 0.125rem 0;
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 0.925rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+`;
+
+// Create an alias for CardHeader to maintain compatibility with existing code
+export const InternshipCardHeader = CardHeader;

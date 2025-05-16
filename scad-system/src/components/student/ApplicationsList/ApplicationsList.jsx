@@ -418,14 +418,7 @@ const ApplicationsList = () => {
           </FilterGroup>
         </FilterGrid>
         
-        <ButtonContainer>
-          <ClearButton onClick={() => {
-            setSearchTerm('');
-            setStatusFilter('');
-          }}>
-            <FaTimes /> Clear Filters
-          </ClearButton>
-        </ButtonContainer>
+
       </FilterCard>
       
       {/* Applications List */}

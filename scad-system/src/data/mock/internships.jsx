@@ -70,8 +70,7 @@ export const internshipsData = [
     logo: 'https://cdn-icons-png.flaticon.com/512/6001/6001368.png',
     location: 'Alexandria, Egypt (On-site)',
     duration: '3 months',
-    paid: true,
-    salary: '4500-6000 EGP/month',
+    paid: false,
     deadline: '2025-07-10',
     postedDate: '2025-05-05',
     description: 'Join our team working on sustainable technology solutions for environmental challenges. You will assist in designing and implementing eco-friendly systems.',
@@ -128,8 +127,7 @@ export const internshipsData = [
     logo: 'https://cdn-icons-png.flaticon.com/512/5968/5968525.png',
     location: 'Giza, Egypt (Hybrid)',
     duration: '3 months',
-    paid: true,
-    salary: '4000-6000 EGP/month',
+    paid: false,
     deadline: '2025-07-05',
     postedDate: '2025-05-10',
     description: 'Join our creative team to design user interfaces for digital media applications. You will work on creating engaging and intuitive user experiences.',
@@ -175,6 +173,34 @@ export const internshipsData = [
         studentName: 'Amira Salah',
         rating: 4.6,
         comment: 'Excellent learning environment with exposure to multiple industries and technologies.'
+      }
+    ]
+  },
+  {
+    id: 107,
+    title: 'Marketing Research Intern',
+    company: 'GlobalBrands',
+    companyId: 7,
+    logo: 'https://cdn-icons-png.flaticon.com/512/3938/3938074.png',
+    location: 'Cairo, Egypt (Remote)',
+    duration: '2 months',
+    paid: false,
+    deadline: '2025-07-15',
+    postedDate: '2025-05-15',
+    description: 'Join our marketing team to conduct market research, analyze consumer trends, and assist in developing marketing strategies. This internship provides valuable experience in the marketing field.',
+    requirements: 'Marketing, Business, or related field, Strong analytical skills, Good communication abilities, Interest in consumer behavior',
+    responsibilities: 'Conduct market research, Analyze customer data, Create reports on market trends, Assist in campaign planning',
+    status: 'Open',
+    applicationsCount: 5,
+    industry: 'Marketing',
+    size: '200-500 employees',
+    match: 82,
+    interests: ['Market Research', 'Digital Marketing', 'Consumer Behavior', 'Brand Management'],
+    recommendations: [
+      {
+        studentName: 'Sarah Ahmed',
+        rating: 4.4,
+        comment: 'Great learning experience with exposure to real marketing challenges and supportive team.'
       }
     ]
   }

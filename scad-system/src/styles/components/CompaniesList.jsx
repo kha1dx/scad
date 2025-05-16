@@ -129,9 +129,21 @@ export const StatusFilter = styled(FormSelect)`
   border-radius: 8px;
   padding: 0.75rem 1rem;
   transition: all 0.3s ease;
+  cursor: pointer;
+  appearance: none;
+  padding-right: 2.5rem;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='rgba(255, 255, 255, 0.7)' viewBox='0 0 16 16'><path d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/></svg>");
+  background-repeat: no-repeat;
+  background-position: calc(100% - 1rem) center;
+  
+  &:hover {
+    background-color: rgba(15, 23, 42, 0.6);
+    border-color: rgba(99, 102, 241, 0.5);
+    box-shadow: 0 0 10px rgba(99, 102, 241, 0.2);
+  }
   
   &:focus {
-    background: rgba(15, 23, 42, 0.6);
+    background-color: rgba(15, 23, 42, 0.6);
     border: 1px solid rgba(99, 102, 241, 0.6);
     box-shadow: 0 0 15px rgba(99, 102, 241, 0.3);
     outline: none;

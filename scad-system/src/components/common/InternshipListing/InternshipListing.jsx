@@ -149,12 +149,13 @@ const InternshipListing = () => {
               onChange={(e) => setIndustryFilter(e.target.value)}
             >
               <option value="">All Industries</option>
-              <option value="Technology">Technology</option>
-              <option value="Finance">Finance</option>
-              <option value="Healthcare">Healthcare</option>
-              <option value="Education">Education</option>
-              <option value="Manufacturing">Manufacturing</option>
-              <option value="Retail">Retail</option>
+              <option value="Software Development">Software Development</option>
+              <option value="Financial Services">Financial Services</option>
+              <option value="Environmental Technology">Environmental Technology</option>
+              <option value="Healthcare Technology">Healthcare Technology</option>
+              <option value="Digital Media">Digital Media</option>
+              <option value="Technology Consulting">Technology Consulting</option>
+              <option value="Marketing">Marketing</option>
             </FilterSelect>
           </FilterGroup>
           
@@ -308,7 +309,13 @@ const InternshipListing = () => {
               </TagsContainer>
             </ContentSection>
             
-            <FilterActions>
+            <FilterActions style={{
+              display: 'flex',
+              gap: '1.5rem',
+              justifyContent: 'flex-end',
+              marginTop: '1.5rem',
+              alignItems: 'center' // Add this to ensure vertical alignment
+            }}>
               {canApply && (
                 <ApplyButton 
                   type="button" 
@@ -316,11 +323,40 @@ const InternshipListing = () => {
                     e.stopPropagation(); // Stop event propagation
                     handleApplyNow(e);
                   }}
+                  style={{
+                    width: '150px', // Fixed width instead of minWidth for consistency
+                    padding: '0.75rem 1.5rem',
+                    fontSize: '1rem',
+                    fontWeight: '600',
+                    display: 'inline-flex', // Changed to inline-flex for better alignment
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    height: '45px',
+                    margin: '0' // Ensure no default margins affect alignment
+                  }}
                 >
                   Apply Now
                 </ApplyButton>
               )}
-              <ClearButton onClick={closeInternshipDetails}>Close</ClearButton>
+              <ClearButton 
+                onClick={closeInternshipDetails}
+                style={{
+                  width: '150px', // Fixed width instead of minWidth for consistency
+                  padding: '0.75rem 1.5rem',
+                  background: 'rgba(15, 23, 42, 0.5)',
+                  border: '1px solid rgba(99, 102, 241, 0.3)',
+                  color: 'rgba(255, 255, 255, 0.9)',
+                  fontWeight: '600',
+                  fontSize: '1rem',
+                  display: 'inline-flex', // Changed to inline-flex for better alignment
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                  height: '45px',
+                  margin: '0' // Ensure no default margins affect alignment
+                }}
+              >
+                Close
+              </ClearButton>
             </FilterActions>
           </ModalContent>
         </ModalOverlay>

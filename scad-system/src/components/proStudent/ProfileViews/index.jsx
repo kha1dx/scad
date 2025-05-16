@@ -1,7 +1,10 @@
-import React from 'react';
-import styled from 'styled-components';
-import { DashboardCard } from '../../../styles/components/ProStudentDashboard/styles';
-import { glassMedium, glassHover } from '../../../styles/components/common/glassmorphism';
+import React from "react";
+import styled from "styled-components";
+import { DashboardCard } from "../../../styles/components/ProStudentDashboard/styles";
+import {
+  glassMedium,
+  glassHover,
+} from "../../../styles/components/common/glassmorphism";
 
 const ViewContainer = styled.div`
   ${glassMedium}
@@ -67,7 +70,7 @@ const ViewCount = styled.div`
   margin-top: 0.5rem;
 
   &:before {
-    content: '👁️';
+    content: "👁️";
     margin-right: 0.5rem;
   }
 `;
@@ -77,37 +80,30 @@ const mockProfileViews = [
   {
     id: 1,
     companyName: "Tech Solutions Inc.",
-    logo: "https://via.placeholder.com/40",
+    logo: "https://images.unsplash.com/photo-1560179707-f14e90ef3623?ixlib=rb-1.2.1&auto=format&fit=crop&w=300&q=80",
     industry: "Software Development",
     location: "New York, NY",
     viewDate: "2025-05-15",
-    viewCount: 3
+    viewCount: 3,
   },
   {
     id: 2,
     companyName: "Global Innovations",
-    logo: "https://via.placeholder.com/40",
+    logo: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?ixlib=rb-1.2.1&auto=format&fit=crop&w=300&q=80",
     industry: "Information Technology",
     location: "San Francisco, CA",
     viewDate: "2025-05-14",
-    viewCount: 1
+    viewCount: 1,
   },
-  {
-    id: 3,
-    companyName: "Digital Dynamics",
-    logo: "https://via.placeholder.com/40",
-    industry: "AI & Machine Learning",
-    location: "Remote",
-    viewDate: "2025-05-13",
-    viewCount: 2
-  }
 ];
 
 const ProfileViews = () => {
   return (
     <DashboardCard>
-      <h3 style={{ marginTop: 0, marginBottom: '1rem' }}>Recent Profile Views</h3>
-      {mockProfileViews.map(view => (
+      <h3 style={{ marginTop: 0, marginBottom: "1rem" }}>
+        Recent Profile Views
+      </h3>
+      {mockProfileViews.map((view) => (
         <ViewContainer key={view.id}>
           <ViewHeader>
             <CompanyInfo>
@@ -121,7 +117,9 @@ const ProfileViews = () => {
             </CompanyInfo>
             <ViewDate>{new Date(view.viewDate).toLocaleDateString()}</ViewDate>
           </ViewHeader>
-          <ViewCount>{view.viewCount} view{view.viewCount > 1 ? 's' : ''}</ViewCount>
+          <ViewCount>
+            {view.viewCount} view{view.viewCount > 1 ? "s" : ""}
+          </ViewCount>
         </ViewContainer>
       ))}
     </DashboardCard>

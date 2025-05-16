@@ -47,8 +47,7 @@ import {
   VideoControls,
   VideoButton,
   VideoStatus,
-  SuggestedCompaniesSection,
-  CompanyCard,
+  SuggestedCompaniesSection,  CompanyCard,
   CompanyLogo,
   CompanyInfo,
   CompanyName,
@@ -60,6 +59,7 @@ import {
 import styled, { keyframes } from "styled-components";
 import { Button, PageTitle } from "../../../styles/components";
 import { PageHeader } from "../../../styles/components";
+import ProfileViews from '../../../components/proStudent/ProfileViews';
 
 // Import the components
 import AssessmentCenter from "../../../pages/AssessmentCenter/AssessmentCenter";
@@ -533,8 +533,7 @@ const ProStudentDashboard = () => {
                 {" "}
                 <DashboardCard
                   style={{ display: "flex", flexDirection: "column" }}
-                >
-                  <h3>Upcoming Workshops</h3>
+                >                  <h3>Upcoming Workshops</h3>
                   <WorkshopsList
                     style={{
                       display: "flex",
@@ -605,8 +604,7 @@ const ProStudentDashboard = () => {
               </GridColumn>
               <GridColumn>
                 {" "}
-                <DashboardCard style={{ height: "100%" }}>
-                  <h3>Suggested Companies</h3>
+                <DashboardCard style={{ height: "100%" }}>                  <h3>Suggested Companies</h3>
                   <SuggestedCompaniesSection>
                     {suggestedCompanies.map((company) => (
                       <CompanyCard key={company.id}>
@@ -631,6 +629,7 @@ const ProStudentDashboard = () => {
                     ))}
                   </SuggestedCompaniesSection>
                 </DashboardCard>
+                <ProfileViews />
               </GridColumn>
             </DashboardGrid>
             <SectionDivider />{" "}

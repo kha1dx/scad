@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, lazy, Suspense } from 'react';
 import styled, { keyframes } from 'styled-components';
 import { Button, SecondaryButton, DangerButton } from '../../../styles/components/common/buttons';
 import { pulseAnimation } from '../../../styles/components/common/animations';
@@ -292,6 +292,9 @@ const StudentProfile = ({ defaultTab = 'experience', isProStudent = false }) => 
 
   // Add loading state for tab changes
   const [isTabChanging, setIsTabChanging] = useState(false);
+
+  // Add CompanyViews import at the top with other imports
+  const CompanyViews = lazy(() => import('./components/CompanyViews'));
 
   useEffect(() => {
     // Simulate API call to fetch profile data
@@ -742,7 +745,6 @@ const StudentProfile = ({ defaultTab = 'experience', isProStudent = false }) => 
   }
 
   console.log('Rendering with isPro state:', isPro);
-
   const tabs = ['experience', 'activities', 'preferences'];
   const tabNames = ['Experience', 'Activities', 'Job Preferences'];
 
@@ -1388,6 +1390,12 @@ const StudentProfile = ({ defaultTab = 'experience', isProStudent = false }) => 
                   <p>{profile.preferences.industries.join(', ')}</p>
                 </StyledProfileSection>
               )}
+            </StyledTabPanel>
+
+            <StyledTabPanel active={activeTab === 'views'}>
+              <Suspense fallback={<LoadingContainer />}>
+                <CompanyViews />
+              </Suspense>
             </StyledTabPanel>
           </>
         )}

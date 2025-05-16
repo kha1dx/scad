@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import styled, { keyframes, css } from 'styled-components';
 import { Button } from '../../styles/components/Button';
 import AnimatedBackground from '../../components/layout/AnimatedBackground/AnimatedBackground';
@@ -20,6 +20,11 @@ const fadeIn = keyframes`
 const shimmer = keyframes`
   0% { background-position: -200% 0; }
   100% { background-position: 200% 0; }
+`;
+
+const fadeInOverlay = keyframes`
+  from { opacity: 0; }
+  to { opacity: 1; }
 `;
 
 // Styled components for the registration page
@@ -325,6 +330,191 @@ const AuthFooterWrapper = styled.div`
   }
 `;
 
+const PopupOverlay = styled.div`
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  z-index: 1999;
+  animation: ${fadeInOverlay} 0.3s ease-out forwards;
+`;
+
+const spin = keyframes`
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+`;
+
+const scaleIn = keyframes`
+  0% { transform: scale(0); opacity: 0; }
+  60% { transform: scale(1.2); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+`;
+
+const SuccessIcon = styled.div`
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.2);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 1.5rem;
+  position: relative;
+  
+  &:before {
+    content: '';
+    position: absolute;
+    width: 28px;
+    height: 18px;
+    border-left: 4px solid white;
+    border-bottom: 4px solid white;
+    transform: rotate(-45deg);
+  }
+  
+  &:after {
+    content: '';
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    border: 3px solid white;
+  }
+`;
+
+// Popup animations
+const popIn = keyframes`
+  0% { transform: translate(-50%, -50%) scale(0.8); opacity: 0; }
+  70% { transform: translate(-50%, -50%) scale(1.05); opacity: 1; }
+  100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+`;
+
+const pulseGlow = keyframes`
+  0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4); }
+  70% { box-shadow: 0 0 0 20px rgba(16, 185, 129, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+`;
+
+const floatingEffect = keyframes`
+  0% { transform: translate(-50%, -50%); }
+  50% { transform: translate(-50%, -53%); }
+  100% { transform: translate(-50%, -50%); }
+`;
+
+const SuccessPopup = styled.div`
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: linear-gradient(120deg, rgba(16, 185, 129, 0.85) 0%, rgba(5, 150, 105, 0.95) 100%);
+  color: white;
+  padding: 2.5rem 3rem;
+  border-radius: 24px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(255, 255, 255, 0.15) inset;
+  z-index: 2000;
+  text-align: center;
+  animation: ${popIn} 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards,
+             ${floatingEffect} 6s ease-in-out 0.5s infinite;
+  backdrop-filter: blur(15px);
+  -webkit-backdrop-filter: blur(15px);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  width: 90%;
+  max-width: 500px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  
+  h3 {
+    font-size: 2rem;
+    margin-bottom: 1rem;
+    font-weight: 700;
+    color: white;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  }
+  
+  p {
+    font-size: 1.25rem;
+    margin-bottom: 1.5rem;
+    line-height: 1.6;
+    color: rgba(255, 255, 255, 0.95);
+    max-width: 90%;
+  }
+  
+  &:after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: radial-gradient(circle at center, rgba(255, 255, 255, 0.2) 0%, transparent 70%);
+    border-radius: inherit;
+    z-index: -1;
+  }
+  
+  @media (max-width: 768px) {
+    padding: 2rem;
+    width: 95%;
+    
+    h3 {
+      font-size: 1.75rem;
+    }
+    
+    p {
+      font-size: 1.1rem;
+    }
+  }
+`;
+
+const ConfirmButton = styled.button`
+  background: rgba(255, 255, 255, 0.2);
+  color: white;
+  border: 2px solid rgba(255, 255, 255, 0.6);
+  border-radius: 30px;
+  padding: 0.8rem 2.5rem;
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin-top: 1rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+  animation: ${pulseGlow} 2s infinite;
+  
+  &:hover {
+    background: rgba(255, 255, 255, 0.3);
+    transform: translateY(-3px);
+  }
+  
+  &:active {
+    transform: translateY(0);
+  }
+  
+  &:before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(255, 255, 255, 0.3),
+      transparent
+    );
+    transition: left 0.7s ease;
+  }
+  
+  &:hover:before {
+    left: 100%;
+  }
+`;
+
 const StyledLink = styled(Link)`
   color: #8C9EFF;
   font-weight: 500;
@@ -375,6 +565,9 @@ const CompanyRegister = () => {
     logo: '',
     documents: ''
   });
+  
+  const [showSuccessPopup, setShowSuccessPopup] = useState(false);
+  const [redirectTimer, setRedirectTimer] = useState(null);
 
   const handleChange = (e) => {
     const { id, value } = e.target;
@@ -435,6 +628,8 @@ const CompanyRegister = () => {
     return valid;
   };
 
+  const navigate = useNavigate();
+
   const handleSubmit = (e) => {
     e.preventDefault();
     
@@ -442,9 +637,30 @@ const CompanyRegister = () => {
     if (validateForm()) {
       console.log('Form submitted:', formData);
       // Add your form submission logic here
+      
+      // Show success popup
+      setShowSuccessPopup(true);
+      
+      // Redirect to login page after a delay (only if user doesn't click the button)
+      const redirectTimer = setTimeout(() => {
+        navigate('/login');
+      }, 6000); // Extended to 6 seconds to give user time to read and click
+      
+      // Save the timer ID so we can clear it if user clicks the button
+      setRedirectTimer(redirectTimer);
     } else {
       console.log('Form validation failed');
     }
+  };
+  
+  const handleConfirmClick = () => {
+    // Clear the auto-redirect timer
+    if (redirectTimer) {
+      clearTimeout(redirectTimer);
+    }
+    
+    // Navigate to login page immediately
+    navigate('/login');
   };
 
   return (
@@ -453,6 +669,7 @@ const CompanyRegister = () => {
       <OrbitingDot top="15%" left="15%" duration="8s" />
       <OrbitingDot top="70%" left="80%" duration="12s" />
       <OrbitingDot top="30%" left="75%" duration="10s" />
+      
       <ContentWrapper>
         <PageTitle>InterConnect</PageTitle>
         <MainContent>
@@ -567,7 +784,7 @@ const CompanyRegister = () => {
                 </SmallText>
                 {errors.documents && <ErrorMessage>{errors.documents}</ErrorMessage>}
               </FormGroup>
-              
+
               <RegisterButton type="submit">Join InterConnect</RegisterButton>
             </form>
             
@@ -578,6 +795,18 @@ const CompanyRegister = () => {
           </RegisterPanel>
         </MainContent>
       </ContentWrapper>
+      
+      {showSuccessPopup && (
+        <>
+          <PopupOverlay />
+          <SuccessPopup>
+            <SuccessIcon />
+            <h3>Registration Successful!</h3>
+            <p>Your company has been registered successfully. You will now be redirected to the login page.</p>
+            <ConfirmButton onClick={handleConfirmClick}>Go to Login</ConfirmButton>
+          </SuccessPopup>
+        </>
+      )}
     </RegisterContainer>
   );
 };

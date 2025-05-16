@@ -1,13 +1,15 @@
 import { useRef, useEffect } from "react";
 import { gsap } from "gsap";
-import { useGSAP } from "../../../hooks/useGSAP";
-import { useScrollDirection } from "../../../hooks/use-scroll-direction";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
 } from "../../../components/ui/accordion";
+
+// Ensure GSAP plugins are registered
+gsap.registerPlugin(ScrollTrigger);
 const faqItems = [
   {
     question: "How do I create a student account?",
@@ -40,58 +42,55 @@ export default function FAQ() {
   const sectionRef = useRef(null);
   const faqRef = useRef(null);
   const titleRef = useRef(null);
-  const scrollDirection = useScrollDirection();
-  const { handleScrollReversal } = useGSAP();
 
   useEffect(() => {
-    if (!sectionRef.current) return;
-
-    const ctx = gsap.context(() => {
+    const section = sectionRef.current;
+    const faqItems = document.querySelectorAll(".faq-item");
+    
+    if (section && faqItems.length > 0) {
       // Title animation
-      const titleTimeline = gsap.timeline({
-        scrollTrigger: {
-          trigger: titleRef.current,
-          start: "top bottom-=100",
-          end: "bottom top+=100",
-          toggleActions: "play none none reverse",
-        },
-      });
-
-      titleTimeline.fromTo(
+      gsap.fromTo(
         titleRef.current,
         { y: 30, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.8, ease: "power2.out" }
-      );
-
-      // FAQ items animation
-      const faqTimeline = gsap.timeline({
-        scrollTrigger: {
-          trigger: faqRef.current,
-          start: "top bottom-=100",
-          end: "bottom top+=100",
-          toggleActions: "play none none reverse",
-        },
-      });
-
-      faqTimeline.fromTo(
-        ".faq-item",
-        { y: 20, opacity: 0 },
         {
           y: 0,
           opacity: 1,
-          stagger: 0.1,
-          duration: 0.5,
-          ease: "power2.out",
+          duration: 1,
+          scrollTrigger: {
+            trigger: titleRef.current,
+            start: "top bottom-=100",
+            end: "bottom center",
+            scrub: 1,
+            toggleActions: "play none none reverse",
+          },
         }
       );
 
-      // Handle scroll direction changes
-      handleScrollReversal(titleTimeline, scrollDirection);
-      handleScrollReversal(faqTimeline, scrollDirection);
-    }, sectionRef);
+      // FAQ items animation
+      faqItems.forEach((item) => {
+        gsap.fromTo(
+          item,
+          { y: 20, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 1,
+            scrollTrigger: {
+              trigger: item,
+              start: "top bottom-=100",
+              end: "bottom center",
+              scrub: 1,
+              toggleActions: "play none none reverse",
+            },
+          }
+        );
+      });
+    }
 
-    return () => ctx.revert();
-  }, [scrollDirection, handleScrollReversal, faqRef, sectionRef, titleRef]);
+    return () => {
+      ScrollTrigger.getAll().forEach((trigger) => trigger.kill());
+    };
+  }, [faqRef, sectionRef, titleRef]);
 
   return (
     <section

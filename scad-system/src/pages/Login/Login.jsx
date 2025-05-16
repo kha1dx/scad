@@ -9,7 +9,6 @@ import { gsap } from 'gsap';
 
 // Styled components for the login page
 const LoginContainer = styled.div`
-  
   background: black;
   flex-direction: row;
   display: flex;
@@ -19,6 +18,31 @@ const LoginContainer = styled.div`
   font-family: 'Inter', 'Roboto', sans-serif;
   background-color: #121829;
   color: #fff;
+`;
+
+const HomeButton = styled(Link)`
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  z-index: 10;
+  padding: 8px 16px;
+  background-color: rgba(0, 0, 0, 0.5);
+  color: white;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  transition: all 0.2s ease;
+  
+  &:hover {
+    background-color: rgba(0, 0, 0, 0.7);
+    transform: translateY(-2px);
+  }
+
+  svg {
+    margin-right: 8px;
+  }
 `;
 
 const ImageSection = styled.div`
@@ -341,6 +365,24 @@ const Login = () => {
 
   return (
     <LoginContainer>
+      <HomeButton to="/">
+        <svg 
+          width="16" 
+          height="16" 
+          viewBox="0 0 24 24" 
+          fill="none" 
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path 
+            d="M3 12L5 10M5 10L12 3L19 10M5 10V20C5 20.5523 5.44772 21 6 21H9M19 10L21 12M19 10V20C19 20.5523 18.5523 21 18 21H15M9 21C9.55228 21 10 20.5523 10 20V16C10 15.4477 10.4477 15 11 15H13C13.5523 15 14 15.4477 14 16V20C14 20.5523 14.4477 21 15 21M9 21H15" 
+            stroke="white" 
+            strokeWidth="2" 
+            strokeLinecap="round" 
+            strokeLinejoin="round"
+          />
+        </svg>
+        Home
+      </HomeButton>
       
       <ImageSection ref={sectionRef}>
         <BlurredBackground>

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import styled from 'styled-components';
 import WorkshopCard from './components/WorkshopCard';
+import { generateCertificate } from './utils/certificateGenerator';
 import CompletedWorkshopCard from './components/CompletedWorkshopCard';
 import WorkshopModal from './components/WorkshopModal';
 import LiveWorkshopPanel from './components/LiveWorkshopPanel';
@@ -377,7 +378,7 @@ const WorkshopHub = () => {
                     ...(workshop.type === 'completed' ? completedData : {})
                   }}
                   completedData={completedData}
-                  onViewCertificate={() => window.alert('Certificate viewer coming soon!')}
+                  onViewCertificate={() => generateCertificate(workshop)}
                   onRate={handleRate}
                 />
               );

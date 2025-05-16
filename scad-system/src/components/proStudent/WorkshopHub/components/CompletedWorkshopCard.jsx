@@ -482,9 +482,8 @@ const CompletedWorkshopCard = ({ workshop, completedData, onViewCertificate, onR
         </div>
 
         <ReviewContainer>
-          <CertificateSection>
-            <WorkshopButton onClick={toggleCertificate}>
-              {showCertificate ? 'Hide Certificate' : 'View Certificate'}
+          <CertificateSection>            <WorkshopButton onClick={onViewCertificate}>
+              Download Certificate
             </WorkshopButton>
           </CertificateSection>
 
@@ -572,7 +571,7 @@ const CompletedWorkshopCard = ({ workshop, completedData, onViewCertificate, onR
           <Certificate>
             <CertificateTitle>Certificate of Completion</CertificateTitle>
             <CertificateText>This certifies that</CertificateText>
-            <CertificateName>Your Name</CertificateName>
+            <CertificateName>John Doe</CertificateName>
             <CertificateText>has successfully completed the workshop</CertificateText>
             <CertificateName>{workshop.title}</CertificateName>
             <CertificateText>conducted by</CertificateText>

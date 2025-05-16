@@ -491,9 +491,8 @@ const ProStudentDashboard = () => {
 
   // Mock data for reports
   // Removed unused reports array
-
   // Use the imported companies data instead of hardcoded data
-  const suggestedCompanies = companiesData.slice(0, 2); // Get first 2 companies for the dashboard
+  const suggestedCompanies = companiesData.slice(0, 3); // Get first 3 companies for the dashboard
 
   const handleScheduleAppointment = (counselor) => {
     setSelectedCounselor(counselor);
@@ -592,8 +591,7 @@ const ProStudentDashboard = () => {
                           )}
                         </WorkshopItem>
                       ))}
-                    </div>
-                    <ViewAllButton
+                    </div>                    <ViewAllButton
                       onClick={() => setActiveView("workshops")}
                       style={{ marginTop: "1rem" }}
                     >
@@ -601,10 +599,10 @@ const ProStudentDashboard = () => {
                     </ViewAllButton>
                   </WorkshopsList>
                 </DashboardCard>
-              </GridColumn>
-              <GridColumn>
+                <ProfileViews style={{ marginTop: "2rem", height: "auto" }} /></GridColumn>              <GridColumn>
                 {" "}
-                <DashboardCard style={{ height: "100%" }}>                  <h3>Suggested Companies</h3>
+                <DashboardCard>                  
+                  <h3>Suggested Companies</h3>
                   <SuggestedCompaniesSection>
                     {suggestedCompanies.map((company) => (
                       <CompanyCard key={company.id}>
@@ -629,7 +627,6 @@ const ProStudentDashboard = () => {
                     ))}
                   </SuggestedCompaniesSection>
                 </DashboardCard>
-                <ProfileViews />
               </GridColumn>
             </DashboardGrid>
             <SectionDivider />{" "}

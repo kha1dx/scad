@@ -77,7 +77,7 @@ const mockProfileViews = [
   {
     id: 1,
     companyName: "Tech Solutions Inc.",
-    logo: "https://via.placeholder.com/40",
+    logo: "https://images.unsplash.com/photo-1560179707-f14e90ef3623?ixlib=rb-1.2.1&auto=format&fit=crop&w=300&q=80",
     industry: "Software Development",
     location: "New York, NY",
     viewDate: "2025-05-15",
@@ -86,20 +86,11 @@ const mockProfileViews = [
   {
     id: 2,
     companyName: "Global Innovations",
-    logo: "https://via.placeholder.com/40",
+    logo: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?ixlib=rb-1.2.1&auto=format&fit=crop&w=300&q=80",
     industry: "Information Technology",
     location: "San Francisco, CA",
     viewDate: "2025-05-14",
     viewCount: 1
-  },
-  {
-    id: 3,
-    companyName: "Digital Dynamics",
-    logo: "https://via.placeholder.com/40",
-    industry: "AI & Machine Learning",
-    location: "Remote",
-    viewDate: "2025-05-13",
-    viewCount: 2
   }
 ];
 

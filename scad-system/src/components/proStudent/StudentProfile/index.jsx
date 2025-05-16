@@ -47,48 +47,7 @@ const ProfileContainer = styled.div`
   will-change: transform, opacity;
 `;
 
-const LoadingContainer = styled.div`
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  background: rgba(15, 23, 42, 0.7);
-  backdrop-filter: blur(5px);
-  z-index: 1000;
-  
-  &::after {
-    content: '';
-    width: 50px;
-    height: 50px;
-    border: 4px solid rgba(255, 255, 255, 0.1);
-    border-top-color: rgba(99, 102, 241, 0.8);
-    border-radius: 50%;
-    animation: spin 1s linear infinite;
-  }
-  
-  @keyframes pulse {
-    0% {
-      transform: scale(0.95);
-      box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.7);
-    }
-    70% {
-      transform: scale(1);
-      box-shadow: 0 0 0 4px rgba(255, 255, 255, 0);
-    }
-    100% {
-      transform: scale(0.95);
-      box-shadow: 0 0 0 0 rgba(255, 255, 255, 0);
-    }
-  }
-  
-  @keyframes spin {
-    to { transform: rotate(360deg); }
-  }
-`;
+// Loading animation removed
 
 const StyledProfileSection = styled(BaseProfileSection)`
   animation: ${fadeInUp} 0.5s ease-out;
@@ -241,7 +200,6 @@ const CongratulatoryPrompt = styled.div`
 
 const StudentProfile = ({ defaultTab = 'experience', isProStudent = false }) => {
   const [profile, setProfile] = useState(null);
-  const [loading, setLoading] = useState(true);
   const [isEditing, setIsEditing] = useState(false);
   const [activeTab, setActiveTab] = useState(defaultTab);
   const [isPro, setIsPro] = useState(isProStudent);
@@ -297,13 +255,9 @@ const StudentProfile = ({ defaultTab = 'experience', isProStudent = false }) => 
   const CompanyViews = lazy(() => import('./components/CompanyViews'));
 
   useEffect(() => {
-    // Simulate API call to fetch profile data
+    // Fetch profile data
     const fetchProfile = async () => {
-      setLoading(true);
       try {
-        // In a real app, this would be an API call
-        await new Promise(resolve => setTimeout(resolve, 1000));
-        
         // Mock data based on student type
         const mockProfile = isProStudent ? {
           // Pro Student Profile (3+ months of internships)
@@ -428,12 +382,11 @@ const StudentProfile = ({ defaultTab = 'experience', isProStudent = false }) => 
         }
       } catch (error) {
         console.error('Error fetching profile:', error);
-      } finally {
-        setLoading(false);
       }
     };
 
     fetchProfile();
+    // No loading state to manage anymore
   }, [isProStudent]);
   
   // Function to calculate if a student qualifies for pro status
@@ -740,13 +693,22 @@ const StudentProfile = ({ defaultTab = 'experience', isProStudent = false }) => 
     setTimeout(() => setIsTabChanging(false), 300);
   };
 
-  if (loading) {
-    return <LoadingContainer />;
-  }
-
   console.log('Rendering with isPro state:', isPro);
   const tabs = ['experience', 'activities', 'preferences'];
-  const tabNames = ['Experience', 'Activities', 'Job Preferences'];
+  const tabNames = ['Experience', 'Activities', 'Preferences'];
+
+  // If profile data is still loading, show a loading indicator
+  if (!profile) {
+    return (
+      <ProfileContainer>
+        <StyledProfileSection>
+          <div style={{ textAlign: 'center', padding: '2rem' }}>
+            <p>Loading profile data...</p>
+          </div>
+        </StyledProfileSection>
+      </ProfileContainer>
+    );
+  }
 
   return (
     <ProfileContainer>
@@ -1393,7 +1355,7 @@ const StudentProfile = ({ defaultTab = 'experience', isProStudent = false }) => 
             </StyledTabPanel>
 
             <StyledTabPanel active={activeTab === 'views'}>
-              <Suspense fallback={<LoadingContainer />}>
+              <Suspense fallback={<div>Loading views...</div>}>
                 <CompanyViews />
               </Suspense>
             </StyledTabPanel>

@@ -93,7 +93,7 @@ const TestimonialsSection = () => {
           <motion.div
             key={index}
             className="testimonial-card bg-gray-800 bg-opacity-50 backdrop-blur-lg rounded-2xl p-6 border border-gray-700"
-            whileHover={{ scale: 1.02 }}
+            
           >
             <div className="flex flex-col md:flex-row items-center gap-6">
               <div className="w-24 h-24 rounded-full overflow-hidden border-2 border-purple-500 flex-shrink-0">

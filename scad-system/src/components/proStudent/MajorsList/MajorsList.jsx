@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import styled from 'styled-components';
+import { mockMajorCourses } from '../../../data/mock/majorCourses.jsx';
 import {
   Card,
   CardBody,
@@ -95,36 +96,84 @@ const MajorsList = () => {
   const [selectedMajor, setSelectedMajor] = useState(null);
   const [filterFaculty, setFilterFaculty] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
+  const [expandedMajorId, setExpandedMajorId] = useState(null);
 
   useEffect(() => {
-    // Simulate API call to fetch majors
     setTimeout(() => {
       setMajors(mockMajors);
       setLoading(false);
     }, 800);
   }, []);
 
-  // Get unique faculties
   const faculties = [...new Set(majors.map(major => major.faculty))];
 
-  // Filter majors based on search and faculty filter
   const filteredMajors = majors.filter(major => {
     const matchesSearch = major.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
                          major.description.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesFaculty = filterFaculty === '' || major.faculty === filterFaculty;
-    
     return matchesSearch && matchesFaculty;
   });
 
-  // View major details
   const handleViewMajor = (major) => {
     setSelectedMajor(major);
   };
 
-  // Close major details modal
   const closeMajorDetails = () => {
     setSelectedMajor(null);
   };
+
+  const handleToggleCourses = (majorId) => {
+    setExpandedMajorId(expandedMajorId === majorId ? null : majorId);
+  };
+
+  const renderMajorCard = (major) => (
+    <MajorCard key={major.id}>
+      <MajorCardContent>
+        <MajorName>{major.name}</MajorName>
+        <FacultyBadge>{major.faculty}</FacultyBadge>
+        <MajorDescription>{major.description}</MajorDescription>
+        <MajorDuration>
+          <strong>Duration:</strong> {major.totalSemesters} semesters
+        </MajorDuration>
+      </MajorCardContent>
+      
+      <MajorCardFooter>
+        <ButtonGroup>
+          <ViewDetailsButton onClick={() => handleViewMajor(major)}>
+            View Details
+          </ViewDetailsButton>
+          <ViewCoursesButton
+            onClick={(e) => {
+              e.stopPropagation();
+              handleToggleCourses(major.id);
+            }}
+          >
+            {expandedMajorId === major.id ? 'Hide Courses' : 'View Courses in This Major'}
+          </ViewCoursesButton>
+        </ButtonGroup>
+      </MajorCardFooter>
+
+      {expandedMajorId === major.id && (
+        <CoursesSection>
+          <CoursesList>
+            {mockMajorCourses[major.name]?.map((course) => (
+              <CourseItem key={course.id}>
+                <CourseHeader>
+                  <CourseId>{course.id}</CourseId>
+                </CourseHeader>
+                <CourseName>{course.name}</CourseName>
+                <CourseDescription>{course.description}</CourseDescription>
+              </CourseItem>
+            )) || (
+              <p style={{ color: 'rgba(255, 255, 255, 0.7)' }}>
+                No courses available for this major.
+              </p>
+            )}
+          </CoursesList>
+        </CoursesSection>
+      )}
+    </MajorCard>
+  );
 
   return (
     <MajorsContainer>
@@ -197,28 +246,7 @@ const MajorsList = () => {
               </ViewAllButton>
             </EmptyStateCard>
           ) : (
-            filteredMajors.map(major => (
-              <MajorCard key={major.id}>
-                <MajorCardContent>
-                  <MajorName>{major.name}</MajorName>
-                  <FacultyBadge>{major.faculty}</FacultyBadge>
-                  
-                  <MajorDescription>{major.description}</MajorDescription>
-                  
-                  <MajorDuration>
-                    <strong>Duration:</strong> {major.totalSemesters} semesters
-                  </MajorDuration>
-                </MajorCardContent>
-                
-                <MajorCardFooter>
-                  <ViewDetailsButton 
-                    onClick={() => handleViewMajor(major)}
-                  >
-                    View Details
-                  </ViewDetailsButton>
-                </MajorCardFooter>
-              </MajorCard>
-            ))
+            filteredMajors.map(major => renderMajorCard(major))
           )}
         </MajorsGrid>
       )}
@@ -447,8 +475,12 @@ const MajorCardFooter = styled.div`
 `;
 
 const ViewDetailsButton = styled(Button)`
-  width: 100%;
+  flex: 1;
+  height: 32px;
+  padding: 0 0.875rem;
+  font-size: 0.813rem;
   background: rgba(99, 102, 241, 0.85);
+  line-height: 1;
   
   &:hover {
     background: rgba(99, 102, 241, 0.95);
@@ -527,6 +559,77 @@ const CloseModalButton = styled(Button)`
   
   &:hover {
     background: rgba(99, 102, 241, 0.95);
+    transform: translateY(-2px);
+  }
+`;
+
+const CoursesSection = styled.div`
+  background: rgba(15, 23, 42, 0.4);
+  margin: 1rem -1.25rem -1.25rem;
+  padding: 1.25rem;
+  border-top: 1px solid rgba(99, 102, 241, 0.2);
+`;
+
+const CoursesList = styled.div`
+  display: grid;
+  gap: 1rem;
+`;
+
+const CourseItem = styled.div`
+  background: rgba(15, 23, 42, 0.3);
+  border: 1px solid rgba(99, 102, 241, 0.2);
+  border-radius: 8px;
+  padding: 1rem;
+  transition: all 0.3s ease;
+
+  &:hover {
+    background: rgba(15, 23, 42, 0.4);
+    transform: translateY(-2px);
+  }
+`;
+
+const CourseHeader = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+`;
+
+const CourseId = styled.span`
+  color: rgba(99, 102, 241, 0.9);
+  font-weight: 600;
+  font-size: 0.9rem;
+`;
+
+const CourseName = styled.h4`
+  margin: 0;
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 1rem;
+`;
+
+const CourseDescription = styled.p`
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 0.9rem;
+  margin: 0;
+`;
+
+const ButtonGroup = styled.div`
+  display: flex;
+  gap: 0.75rem;
+`;
+
+const ViewCoursesButton = styled(Button)`
+  flex: 1;
+  height: 32px;
+  padding: 0 0.875rem;
+  font-size: 0.813rem;
+  background: rgba(99, 102, 241, 0.15);
+  border: 1px solid rgba(99, 102, 241, 0.3);
+  color: rgba(255, 255, 255, 0.9);
+  line-height: 1;
+  
+  &:hover {
+    background: rgba(99, 102, 241, 0.25);
     transform: translateY(-2px);
   }
 `;

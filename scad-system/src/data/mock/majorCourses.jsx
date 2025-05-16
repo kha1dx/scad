@@ -4,7 +4,15 @@
  */
 
 export const mockMajorCourses = {
-  "Computer Science and Engineering": [
+  "Computer Engineering": [
+    { id: "CE101", name: "Digital Logic Design", description: "Fundamentals of digital circuits and systems" },
+    { id: "CE201", name: "Computer Architecture", description: "Design and organization of computer systems" },
+    { id: "CE301", name: "Embedded Systems", description: "Design of embedded hardware and software" },
+    { id: "CE302", name: "VLSI Design", description: "Very Large Scale Integration circuit design" },
+    { id: "CE401", name: "Hardware Security", description: "Security aspects of hardware systems" },
+    { id: "CE402", name: "IoT Systems", description: "Internet of Things architectures and protocols" }
+  ],
+  "Business Administration": [
     { id: "CS101", name: "Introduction to Programming", description: "Fundamentals of programming using Python" },
     { id: "CS201", name: "Data Structures and Algorithms", description: "Implementation and analysis of data structures and algorithms" },
     { id: "CS301", name: "Database Systems", description: "Database design, SQL, and database management systems" },
@@ -63,5 +71,53 @@ export const mockMajorCourses = {
     { id: "MET404", name: "Digital Broadcasting", description: "Technologies for digital broadcasting" },
     { id: "MET405", name: "Media Content Management", description: "Managing and distributing media content" },
     { id: "MET406", name: "3D Modeling and Animation", description: "Creating 3D models and animations" }
+  ],
+  "Medicine": [
+    { id: "MED101", name: "Human Anatomy", description: "Study of human body structure" },
+    { id: "MED201", name: "Physiology", description: "Functions of human body systems" },
+    { id: "MED301", name: "Pathology", description: "Disease processes and mechanisms" },
+    { id: "MED302", name: "Pharmacology", description: "Drug actions and therapeutic uses" },
+    { id: "MED401", name: "Clinical Medicine", description: "Clinical practice and patient care" },
+    { id: "MED402", name: "Medical Ethics", description: "Ethical issues in medicine" }
+  ],
+  "Political Science": [
+    { id: "POL101", name: "Introduction to Political Science", description: "Basic concepts and theories" },
+    { id: "POL201", name: "International Relations", description: "Global politics and diplomacy" },
+    { id: "POL301", name: "Public Policy", description: "Policy making and implementation" },
+    { id: "POL302", name: "Comparative Politics", description: "Political systems comparison" },
+    { id: "POL401", name: "Political Economy", description: "Economics and politics interaction" },
+    { id: "POL402", name: "Diplomacy", description: "International negotiation and diplomacy" }
+  ],
+  "Computer Science": [
+    { id: "CS101", name: "Programming Fundamentals", description: "Introduction to programming concepts and problem solving" },
+    { id: "CS201", name: "Data Structures", description: "Implementation and analysis of fundamental data structures" },
+    { id: "CS301", name: "Algorithms Analysis", description: "Design and analysis of efficient algorithms" },
+    { id: "CS302", name: "Software Engineering", description: "Software development lifecycle and best practices" },
+    { id: "CS401", name: "Artificial Intelligence", description: "AI concepts, machine learning, and neural networks" },
+    { id: "CS402", name: "Cybersecurity", description: "Computer and network security principles" }
+  ],
+  "Architecture": [
+    { id: "ARC101", name: "Architectural Design Basics", description: "Fundamental design principles" },
+    { id: "ARC201", name: "Building Systems", description: "Construction and building technology" },
+    { id: "ARC301", name: "Urban Planning", description: "City planning and development" },
+    { id: "ARC302", name: "Sustainable Design", description: "Environmental sustainable architecture" },
+    { id: "ARC401", name: "Advanced Design Studio", description: "Complex architectural projects" },
+    { id: "ARC402", name: "Professional Practice", description: "Architecture business and ethics" }
+  ],
+  "Graphic Design": [
+    { id: "GD101", name: "Design Fundamentals", description: "Basic design principles and elements" },
+    { id: "GD201", name: "Digital Design Tools", description: "Adobe Creative Suite and other tools" },
+    { id: "GD301", name: "Typography", description: "Type design and application" },
+    { id: "GD302", name: "Brand Identity Design", description: "Creating brand visual systems" },
+    { id: "GD401", name: "UX/UI Design", description: "User interface and experience design" },
+    { id: "GD402", name: "Motion Graphics", description: "Animated design and visual effects" }
+  ],
+  "Mechanical Engineering": [
+    { id: "ME101", name: "Engineering Mechanics", description: "Forces and motion analysis" },
+    { id: "ME201", name: "Thermodynamics", description: "Energy and heat transfer" },
+    { id: "ME301", name: "Machine Design", description: "Mechanical component design" },
+    { id: "ME302", name: "Manufacturing Processes", description: "Production and fabrication methods" },
+    { id: "ME401", name: "Robotics", description: "Industrial robotics and automation" },
+    { id: "ME402", name: "Automotive Engineering", description: "Vehicle systems and design" }
   ]
-}; 
+};

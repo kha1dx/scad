@@ -20,7 +20,7 @@ export const NotificationBar = styled.div`
   position: fixed;
   bottom: 20px;
   right: 20px;
-  padding: 15px 25px;
+  padding: 18px 30px;
   border-radius: 8px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
   z-index: 1100;
@@ -71,7 +71,10 @@ export const NotificationTitle = styled.div`
 `;
 
 export const NotificationMessage = styled.div`
+  margin: 10px;
+  padding: 0 5px;
   font-size: 14px;
+  line-height: 1.5;
 `;
 
 export const NotificationCloseButton = styled.button`

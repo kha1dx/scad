@@ -119,6 +119,7 @@ const NotificationPanel = styled.div`
   -webkit-backdrop-filter: blur(12px);
   border: 1px solid rgba(99, 102, 241, 0.3);
   
+  
   &:before {
     content: '';
     position: absolute;
@@ -134,7 +135,7 @@ const NotificationPanel = styled.div`
 `;
 
 const NotificationHeader = styled.div`
-  padding: ${({ theme }) => `${theme.spacing.md} ${theme.spacing.lg}`};
+  padding: ${({ theme }) => `${theme.spacing.lg} ${theme.spacing.lg}`};
   border-bottom: 1px solid rgba(255, 255, 255, 0.12);
   display: flex;
   justify-content: space-between;
@@ -155,7 +156,7 @@ const NotificationHeader = styled.div`
     font-size: ${({ theme }) => theme.typography.fontSize.sm};
     font-weight: ${({ theme }) => theme.typography.fontWeight.medium};
     cursor: pointer;
-    padding: ${({ theme }) => `${theme.spacing.xs} ${theme.spacing.sm}`};
+    padding: ${({ theme }) => `${theme.spacing.sm} ${theme.spacing.md}`};
     border-radius: ${({ theme }) => theme.borderRadius.sm};
     transition: all ${({ theme }) => theme.transitions.fast};
     
@@ -200,7 +201,7 @@ const fadeOut = keyframes`
 
 const NotificationItem = styled.div`
   /* Layout & Spacing */
-  padding: ${({ theme }) => `${theme.spacing.md} ${theme.spacing.xl2} ${theme.spacing.md} ${theme.spacing.xl3}`};
+  padding: ${({ theme }) => `${theme.spacing.lg} ${theme.spacing.xl2} ${theme.spacing.lg} ${theme.spacing.xl3}`};
   position: relative;
   
   /* Visual styling */
@@ -242,8 +243,11 @@ const NotificationTitle = styled.div`
   color: white;
   
   /* Spacing */
-  margin-bottom: ${({ theme }) => theme.spacing.xs};
+  margin:7px;
   padding-right: ${({ theme }) => theme.spacing.xl};
+  line-height: 1.5;
+  margin-left: 8px;
+  margin-top: 10px;
 `;
 
 const NotificationMessage = styled.div`
@@ -256,6 +260,9 @@ const NotificationMessage = styled.div`
   text-overflow: ellipsis;
   width: 100%;
   padding-right: ${({ theme }) => theme.spacing.xl};
+  line-height: 1.5;
+  margin-left: 8px;
+
 `;
 
 const NotificationTime = styled.div`
@@ -265,6 +272,10 @@ const NotificationTime = styled.div`
   
   /* Spacing */
   margin-top: ${({ theme }) => theme.spacing.xs};
+  line-height: 1.5;
+  margin:5px;
+
+  margin-left: 8px;
 `;
 
 const EmptyState = styled.div`

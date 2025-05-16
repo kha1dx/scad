@@ -1044,8 +1044,9 @@ const ReportManagement = () => {
                   : 'Provide feedback about this company'}</p>
               </div>
             </div>
-            
-            {selectedInternship.report && selectedInternship.report.status === 'draft' && (
+              {selectedInternship.report && (selectedInternship.report.status === 'pending' || 
+             selectedInternship.report.status === 'flagged' || 
+             !selectedInternship.report.status) && (
               <div className="action-button" onClick={handleDeleteReport}>
                 <div className="icon">
                   <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -1055,7 +1056,7 @@ const ReportManagement = () => {
                 </div>
                 <div className="text">
                   <h3>Delete Report</h3>
-                  <p>Delete your draft report for this internship</p>
+                  <p>Delete this internship report</p>
                 </div>
               </div>
             )}

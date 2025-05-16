@@ -238,6 +238,10 @@ const StatusCard = styled.div`
         return css`
           background: linear-gradient(90deg, rgba(66, 133, 244, 0.1) 0%, rgba(15, 23, 42, 0.6) 50%);
         `;
+      case 'finalized':
+        return css`
+          background: linear-gradient(90deg, rgba(138, 43, 226, 0.1) 0%, rgba(15, 23, 42, 0.6) 50%);
+        `;
       case 'accepted':
         return css`
           background: linear-gradient(90deg, rgba(15, 157, 88, 0.1) 0%, rgba(15, 23, 42, 0.6) 50%);
@@ -355,6 +359,8 @@ const ApplicationsList = () => {
         return <FaHourglassHalf />;
       case 'interview':
         return <FaUserTie />;
+      case 'finalized':
+        return <FaInfoCircle />;
       case 'accepted':
         return <FaCheckCircle />;
       case 'rejected':
@@ -371,6 +377,8 @@ const ApplicationsList = () => {
         return 'Your application has been submitted and is waiting to be reviewed by the company.';
       case 'interview':
         return 'Your application has been reviewed and you have been invited for an interview.';
+      case 'finalized':
+        return 'Congratulations! Your application has been shortlisted - you are one of the top candidates. The company is making final decisions.';
       case 'accepted':
         return 'Congratulations! Your application has been accepted. The company will contact you with further details.';
       case 'rejected':
@@ -412,6 +420,7 @@ const ApplicationsList = () => {
               <option value="">All Statuses</option>
               <option value="pending">Pending</option>
               <option value="interview">Interview</option>
+              <option value="finalized">Finalized</option>
               <option value="accepted">Accepted</option>
               <option value="rejected">Rejected</option>
             </SelectFilter>
@@ -531,6 +540,17 @@ const ApplicationsList = () => {
                   </CardTitle>
                   <p>Please wait for the company to contact you with further instructions and start date information.</p>
                   <p>Once you begin your internship, you'll be able to track your progress and submit reports through the system.</p>
+                </NextStepsCard>
+              )}
+              
+              {selectedApplication.status.toLowerCase() === 'finalized' && (
+                <NextStepsCard style={{ borderLeft: '4px solid #8a2be2' }}>
+                  <CardTitle>
+                    <FaInfoCircle /> Next Steps
+                  </CardTitle>
+                  <p>You have been shortlisted as one of the top candidates for this position.</p>
+                  <p>The company is making final decisions and will contact you soon with their decision.</p>
+                  <p>No further action is required from you at this time.</p>
                 </NextStepsCard>
               )}
             </ModalBody>

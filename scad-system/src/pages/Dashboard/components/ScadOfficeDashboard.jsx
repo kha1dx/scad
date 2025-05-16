@@ -1,26 +1,25 @@
-import React, { useState, useEffect } from 'react';
-import { 
-  Container, 
-  PageContainer, 
-  PageHeader, 
-  PageTitle
-} from '../../../styles/components';
-import StudentsList from '../../../components/scadOffice/StudentsList/StudentsList';
-import StudentProfile from '../../../components/scadOffice/StudentProfile/StudentProfile';
-import ReportsList from '../../../components/scadOffice/ReportsList/ReportsList';
-import CompaniesList from '../../../components/scadOffice/CompaniesList/CompaniesList';
-import DashboardNav from '../../../components/scadOffice/DashboardNav/DashboardNav';
-import CycleManagement from '../../../components/scadOffice/CycleManagement/CycleManagement';
-import StatisticsCards from '../../../components/scadOffice/StatisticsCards/StatisticsCards';
-import DetailedStatisticsCharts from '../../../components/scadOffice/DetailedStatisticsCharts/DetailedStatisticsCharts';
-import ActivityList from '../../../components/scadOffice/ActivityList/ActivityList';
-import ApprovalsList from '../../../components/scadOffice/ApprovalsList/ApprovalsList';
-import SettingsPanel from '../../../components/scadOffice/SettingsPanel/SettingsPanel';
-import WorkshopsManagement from '../../../components/scadOffice/WorkshopsManagement/WorkshopsManagement';
-import { CardGrid } from '../../../styles/components/ModernCard';
-import styled, { keyframes } from 'styled-components';
-import VideoCallSystemDemo from '../../../components/scadOffice/VideoCallSystem/VideoCallSystemDemo';
-
+import React, { useState, useEffect } from "react";
+import {
+  Container,
+  PageContainer,
+  PageHeader,
+  PageTitle,
+} from "../../../styles/components";
+import StudentsList from "../../../components/scadOffice/StudentsList/StudentsList";
+import StudentProfile from "../../../components/scadOffice/StudentProfile/StudentProfile";
+import ReportsList from "../../../components/scadOffice/ReportsList/ReportsList";
+import CompaniesList from "../../../components/scadOffice/CompaniesList/CompaniesList";
+import DashboardNav from "../../../components/scadOffice/DashboardNav/DashboardNav";
+import CycleManagement from "../../../components/scadOffice/CycleManagement/CycleManagement";
+import StatisticsCards from "../../../components/scadOffice/StatisticsCards/StatisticsCards";
+import DetailedStatisticsCharts from "../../../components/scadOffice/DetailedStatisticsCharts/DetailedStatisticsCharts";
+import ActivityList from "../../../components/scadOffice/ActivityList/ActivityList";
+import ApprovalsList from "../../../components/scadOffice/ApprovalsList/ApprovalsList";
+import SettingsPanel from "../../../components/scadOffice/SettingsPanel/SettingsPanel";
+import WorkshopsManagement from "../../../components/scadOffice/WorkshopsManagement/WorkshopsManagement";
+import { CardGrid } from "../../../styles/components/ModernCard";
+import styled, { keyframes } from "styled-components";
+import VideoCallSystemDemo from "../../../components/scadOffice/VideoCallSystem/VideoCallSystemDemo";
 
 // Space-themed styled components with explicit animation definitions
 const titleGlow = keyframes`
@@ -45,11 +44,12 @@ const StyledPageContainer = styled(PageContainer)`
 const GlowingPageTitle = styled(PageTitle)`
   color: rgba(255, 255, 255, 0.95);
   position: relative;
-  animation: ${titleGlow} 4s infinite ease-in-out, ${floatAnimation} 6s infinite ease-in-out;
+  animation: ${titleGlow} 4s infinite ease-in-out,
+    ${floatAnimation} 6s infinite ease-in-out;
   letter-spacing: 1px;
-  
+
   &::after {
-    content: '';
+    content: "";
     position: absolute;
     bottom: -10px;
     left: 0;
@@ -67,22 +67,81 @@ const SpaceBackground = styled.div`
   right: 0;
   bottom: 0;
   z-index: -1;
-  background-image: 
-    radial-gradient(1px 1px at 5% 5%, rgba(255, 255, 255, 0.6) 1px, transparent 0),
-    radial-gradient(1px 1px at 25% 20%, rgba(255, 255, 255, 0.6) 1px, transparent 0),
-    radial-gradient(1px 1px at 50% 5%, rgba(255, 255, 255, 0.6) 1px, transparent 0),
-    radial-gradient(1px 1px at 75% 25%, rgba(255, 255, 255, 0.6) 1px, transparent 0),
-    radial-gradient(1px 1px at 95% 15%, rgba(255, 255, 255, 0.6) 1px, transparent 0),
-    radial-gradient(1px 1px at 10% 40%, rgba(255, 255, 255, 0.6) 1px, transparent 0),
-    radial-gradient(1px 1px at 30% 65%, rgba(255, 255, 255, 0.6) 1px, transparent 0),
-    radial-gradient(1px 1px at 55% 45%, rgba(255, 255, 255, 0.6) 1px, transparent 0),
-    radial-gradient(1px 1px at 80% 70%, rgba(255, 255, 255, 0.6) 1px, transparent 0),
-    radial-gradient(1px 1px at 90% 55%, rgba(255, 255, 255, 0.6) 1px, transparent 0),
-    radial-gradient(1px 1px at 15% 80%, rgba(255, 255, 255, 0.6) 1px, transparent 0),
-    radial-gradient(1px 1px at 35% 95%, rgba(255, 255, 255, 0.6) 1px, transparent 0),
-    radial-gradient(1px 1px at 60% 85%, rgba(255, 255, 255, 0.6) 1px, transparent 0),
-    radial-gradient(1px 1px at 85% 90%, rgba(255, 255, 255, 0.6) 1px, transparent 0),
-    radial-gradient(1px 1px at 95% 80%, rgba(255, 255, 255, 0.6) 1px, transparent 0);
+  background-image: radial-gradient(
+      1px 1px at 5% 5%,
+      rgba(255, 255, 255, 0.6) 1px,
+      transparent 0
+    ),
+    radial-gradient(
+      1px 1px at 25% 20%,
+      rgba(255, 255, 255, 0.6) 1px,
+      transparent 0
+    ),
+    radial-gradient(
+      1px 1px at 50% 5%,
+      rgba(255, 255, 255, 0.6) 1px,
+      transparent 0
+    ),
+    radial-gradient(
+      1px 1px at 75% 25%,
+      rgba(255, 255, 255, 0.6) 1px,
+      transparent 0
+    ),
+    radial-gradient(
+      1px 1px at 95% 15%,
+      rgba(255, 255, 255, 0.6) 1px,
+      transparent 0
+    ),
+    radial-gradient(
+      1px 1px at 10% 40%,
+      rgba(255, 255, 255, 0.6) 1px,
+      transparent 0
+    ),
+    radial-gradient(
+      1px 1px at 30% 65%,
+      rgba(255, 255, 255, 0.6) 1px,
+      transparent 0
+    ),
+    radial-gradient(
+      1px 1px at 55% 45%,
+      rgba(255, 255, 255, 0.6) 1px,
+      transparent 0
+    ),
+    radial-gradient(
+      1px 1px at 80% 70%,
+      rgba(255, 255, 255, 0.6) 1px,
+      transparent 0
+    ),
+    radial-gradient(
+      1px 1px at 90% 55%,
+      rgba(255, 255, 255, 0.6) 1px,
+      transparent 0
+    ),
+    radial-gradient(
+      1px 1px at 15% 80%,
+      rgba(255, 255, 255, 0.6) 1px,
+      transparent 0
+    ),
+    radial-gradient(
+      1px 1px at 35% 95%,
+      rgba(255, 255, 255, 0.6) 1px,
+      transparent 0
+    ),
+    radial-gradient(
+      1px 1px at 60% 85%,
+      rgba(255, 255, 255, 0.6) 1px,
+      transparent 0
+    ),
+    radial-gradient(
+      1px 1px at 85% 90%,
+      rgba(255, 255, 255, 0.6) 1px,
+      transparent 0
+    ),
+    radial-gradient(
+      1px 1px at 95% 80%,
+      rgba(255, 255, 255, 0.6) 1px,
+      transparent 0
+    );
   opacity: 0.3;
 `;
 
@@ -90,7 +149,11 @@ const SpaceBackground = styled.div`
 export const WelcomeSection = styled.div`
   margin-bottom: 2rem;
   padding: 2rem;
-  background: linear-gradient(135deg, rgba(41, 121, 255, 0.2) 0%, rgba(77, 171, 247, 0.3) 100%);
+  background: linear-gradient(
+    135deg,
+    rgba(41, 121, 255, 0.2) 0%,
+    rgba(77, 171, 247, 0.3) 100%
+  );
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border-radius: 16px;
@@ -99,38 +162,55 @@ export const WelcomeSection = styled.div`
   overflow: hidden;
   box-shadow: 0 8px 32px rgba(31, 38, 135, 0.15);
   border: 1px solid rgba(255, 255, 255, 0.18);
-  
+
   &::before {
-    content: '';
+    content: "";
     position: absolute;
     top: 0;
     left: 0;
     right: 0;
     bottom: 0;
-    background: 
-      radial-gradient(circle at 10% 20%, rgba(28, 175, 252, 0.1) 0%, transparent 50%),
-      radial-gradient(circle at 80% 30%, rgba(117, 91, 255, 0.15) 0%, transparent 50%),
-      radial-gradient(circle at 30% 70%, rgba(252, 99, 251, 0.1) 0%, transparent 40%);
+    background: radial-gradient(
+        circle at 10% 20%,
+        rgba(28, 175, 252, 0.1) 0%,
+        transparent 50%
+      ),
+      radial-gradient(
+        circle at 80% 30%,
+        rgba(117, 91, 255, 0.15) 0%,
+        transparent 50%
+      ),
+      radial-gradient(
+        circle at 30% 70%,
+        rgba(252, 99, 251, 0.1) 0%,
+        transparent 40%
+      );
     z-index: -1;
-    background: url('https://cdn-icons-png.flaticon.com/512/2534/2534204.png') no-repeat;
- background-size: contain;
- background-position: right center;
- opacity: 0.1;
+    background: url("https://cdn-icons-png.flaticon.com/512/2534/2534204.png")
+      no-repeat;
+    background-size: contain;
+    background-position: right center;
+    opacity: 0.1;
   }
-  
+
   &::after {
-    content: '';
+    content: "";
     position: absolute;
     top: -50%;
     right: -50%;
     width: 100%;
     height: 200%;
-    background: linear-gradient(45deg, transparent 65%, rgba(255, 255, 255, 0.08) 75%, transparent 85%);
+    background: linear-gradient(
+      45deg,
+      transparent 65%,
+      rgba(255, 255, 255, 0.08) 75%,
+      transparent 85%
+    );
     animation: lightSweep 8s infinite linear;
     z-index: 1;
     pointer-events: none;
   }
-  
+
   @keyframes lightSweep {
     0% {
       transform: rotate(0deg) translateX(0%);
@@ -140,7 +220,6 @@ export const WelcomeSection = styled.div`
     }
   }
 `;
-
 
 export const WelcomeTitle = styled.h2`
   font-size: 2rem;
@@ -161,9 +240,9 @@ export const WelcomeText = styled.p`
   line-height: 1.6;
   position: relative;
   z-index: 2;
-  
+
   &::after {
-    content: '';
+    content: "";
     position: absolute;
     bottom: -10px;
     left: 0;
@@ -181,9 +260,9 @@ export const SectionTitle = styled.h2`
   position: relative;
   display: inline-block;
   padding-bottom: 0.5rem;
-  
+
   &::after {
-    content: '';
+    content: "";
     position: absolute;
     bottom: 0;
     left: 0;
@@ -195,147 +274,166 @@ export const SectionTitle = styled.h2`
 `;
 
 const ScadOfficeDashboard = () => {
-  const [activeView, setActiveView] = useState('dashboard');
+  const [activeView, setActiveView] = useState("dashboard");
   const [selectedStudentId, setSelectedStudentId] = useState(null);
-  const [cycleStartDate, setCycleStartDate] = useState('2025-05-01');
-  const [cycleEndDate, setCycleEndDate] = useState('2025-08-31');
+  const [cycleStartDate, setCycleStartDate] = useState("2025-05-01");
+  const [cycleEndDate, setCycleEndDate] = useState("2025-08-31");
   const [isEditingCycle, setIsEditingCycle] = useState(false);
   const [currentTime, setCurrentTime] = useState(new Date());
-  
+
   // Update current time every minute
   useEffect(() => {
     const timer = setInterval(() => {
       setCurrentTime(new Date());
     }, 60000);
-    
+
     return () => clearInterval(timer);
   }, []);
-  
+
   // Function to handle viewing a student profile
   const handleViewStudentProfile = (studentId) => {
     setSelectedStudentId(studentId);
-    setActiveView('studentProfile');
+    setActiveView("studentProfile");
   };
-  
+
   // Function to go back to students list
   const handleBackToStudents = () => {
     setSelectedStudentId(null);
-    setActiveView('students');
+    setActiveView("students");
   };
 
   // Function to save internship cycle dates
   const saveCycleDates = () => {
     // In a real application, this would update the dates in the database
-    console.log(`Setting internship cycle: ${cycleStartDate} to ${cycleEndDate}`);
+    console.log(
+      `Setting internship cycle: ${cycleStartDate} to ${cycleEndDate}`
+    );
     setIsEditingCycle(false);
   };
-  
+
   // Format date for display
   const formatDate = (dateString) => {
-    const options = { year: 'numeric', month: 'long', day: 'numeric' };
+    const options = { year: "numeric", month: "long", day: "numeric" };
     return new Date(dateString).toLocaleDateString(undefined, options);
   };
 
   // Mock data for statistics cards
   const statisticsData = [
-    { value: '152', label: 'Active Students' },
-    { value: '43', label: 'Partner Companies' },
-    { value: '87', label: 'Active Internships' },
-    { value: '24', label: 'Pending Reports' }
+    { value: "152", label: "Active Students" },
+    { value: "43", label: "Partner Companies" },
+    { value: "87", label: "Active Internships" },
+    { value: "24", label: "Pending Reports" },
   ];
 
   // Mock data for detailed statistics
   const reportStatistics = {
     accepted: 43,
     rejected: 12,
-    flagged: 7
+    flagged: 7,
   };
 
   const reviewTimeStatistics = {
-    'May': 3.2,
-    'June': 2.5,
-    'July': 2.1,
-    'August': 1.8,
-    'September': 1.5
+    May: 3.2,
+    June: 2.5,
+    July: 2.1,
+    August: 1.8,
+    September: 1.5,
   };
 
   const topCoursesStatistics = {
-    'Software Engineering': 28,
-    'Database Systems': 22,
-    'Web Development': 18,
-    'Computer Networks': 15,
-    'AI & Machine Learning': 12
+    "Software Engineering": 28,
+    "Database Systems": 22,
+    "Web Development": 18,
+    "Computer Networks": 15,
+    "AI & Machine Learning": 12,
   };
 
   const companyRatingStatistics = {
-    'Tech Solutions Inc.': 4.8,
-    'Global Systems LLC': 4.6,
-    'Digital Innovations': 4.5,
-    'Future Tech': 4.3,
-    'Smart Development': 4.2
+    "Tech Solutions Inc.": 4.8,
+    "Global Systems LLC": 4.6,
+    "Digital Innovations": 4.5,
+    "Future Tech": 4.3,
+    "Smart Development": 4.2,
   };
 
   const internshipCountStatistics = {
-    'Tech Solutions Inc.': 14,
-    'Global Systems LLC': 12,
-    'Digital Innovations': 9,
-    'Future Tech': 8,
-    'Smart Development': 7
+    "Tech Solutions Inc.": 14,
+    "Global Systems LLC": 12,
+    "Digital Innovations": 9,
+    "Future Tech": 8,
+    "Smart Development": 7,
   };
 
   // Mock data for recent activities
   const recentActivities = [
-    { 
-      type: 'company', 
-      title: 'New company registration: Tech Solutions Inc.', 
-      time: 'Today, 10:25 AM' 
+    {
+      type: "company",
+      title: "New company registration: Tech Solutions Inc.",
+      time: "Today, 10:25 AM",
     },
-    { 
-      type: 'report', 
-      title: 'Student Ahmed Mohamed submitted a new report', 
-      time: 'Today, 09:15 AM' 
+    {
+      type: "report",
+      title: "Student Ahmed Mohamed submitted a new report",
+      time: "Today, 09:15 AM",
     },
-    { 
-      type: 'company', 
-      title: '5 new internship opportunities posted', 
-      time: 'Yesterday, 04:30 PM' 
+    {
+      type: "company",
+      title: "5 new internship opportunities posted",
+      time: "Yesterday, 04:30 PM",
     },
-    { 
-      type: 'approval', 
-      title: 'Faculty member approved 3 internship reports', 
-      time: 'Yesterday, 02:45 PM' 
+    {
+      type: "approval",
+      title: "Faculty member approved 3 internship reports",
+      time: "Yesterday, 02:45 PM",
     },
-    { 
-      type: 'student', 
-      title: 'PRO student status granted to 2 students', 
-      time: 'May 8, 2025' 
-    }
+    {
+      type: "student",
+      title: "PRO student status granted to 2 students",
+      time: "May 8, 2025",
+    },
   ];
 
   // Mock data for pending approvals
   const pendingApprovals = [
-    { type: 'companyReg', title: 'Company Registrations', count: '3 awaiting approval' },
-    { type: 'reports', title: 'Internship Reports', count: '12 need review' },
-    { type: 'proStatus', title: 'PRO Status Requests', count: '5 students requesting verification' },
-    { type: 'profileUpdates', title: 'Company Profile Updates', count: '2 companies requesting changes' }
+    {
+      type: "companyReg",
+      title: "Company Registrations",
+      count: "3 awaiting approval",
+    },
+    { type: "reports", title: "Internship Reports", count: "12 need review" },
+    {
+      type: "proStatus",
+      title: "PRO Status Requests",
+      count: "5 students requesting verification",
+    },
+    {
+      type: "profileUpdates",
+      title: "Company Profile Updates",
+      count: "2 companies requesting changes",
+    },
   ];
 
   // Render the appropriate view based on activeView state
   const renderView = () => {
     switch (activeView) {
-      case 'students':
+      case "students":
         return <StudentsList onViewProfile={handleViewStudentProfile} />;
-      case 'studentProfile':
-        return <StudentProfile studentId={selectedStudentId} onBack={handleBackToStudents} />;
-      case 'reports':
+      case "studentProfile":
+        return (
+          <StudentProfile
+            studentId={selectedStudentId}
+            onBack={handleBackToStudents}
+          />
+        );
+      case "reports":
         return <ReportsList />;
-      case 'companies':
+      case "companies":
         return <CompaniesList />;
-      case 'workshops':
+      case "workshops":
         return <WorkshopsManagement />;
-      case 'calls':
+      case "calls":
         return <VideoCallSystemDemo />;
-      case 'settings':
+      case "settings":
         return (
           <SettingsPanel
             isEditingCycle={isEditingCycle}
@@ -347,53 +445,52 @@ const ScadOfficeDashboard = () => {
             onSaveCycle={saveCycleDates}
             onCancelEdit={() => setIsEditingCycle(false)}
             onStartEdit={() => setIsEditingCycle(true)}
-            onArchiveData={() => console.log('Archiving old data...')}
-            onGenerateReport={() => console.log('Generating system report...')}
-            onBackupSystem={() => console.log('Backing up system...')}
+            onArchiveData={() => console.log("Archiving old data...")}
+            onGenerateReport={() => console.log("Generating system report...")}
+            onBackupSystem={() => console.log("Backing up system...")}
           />
         );
-      case 'dashboard':
+      case "dashboard":
       default:
         return (
           <>
             <WelcomeSection>
               <WelcomeTitle>Welcome to SCAD Office Dashboard</WelcomeTitle>
               <WelcomeText>
-                Manage student internships, company partnerships, and monitor the overall internship program from this central dashboard.
+                Manage student internships, company partnerships, and monitor
+                the overall internship program from this central dashboard.
               </WelcomeText>
             </WelcomeSection>
-            
+
             <CycleManagement
               startDate={cycleStartDate}
               endDate={cycleEndDate}
               formatDate={formatDate}
-              onOpenSettings={() => setActiveView('settings')}
+              onOpenSettings={() => setActiveView("settings")}
             />
-            
+
             <StatisticsCards stats={statisticsData} />
-            
+
             <SectionTitle>Detailed Analytics</SectionTitle>
-            
-            <DetailedStatisticsCharts 
+
+            <DetailedStatisticsCharts
               reportStats={reportStatistics}
               reviewTimeStats={reviewTimeStatistics}
               courseStats={topCoursesStatistics}
               companyRatingStats={companyRatingStatistics}
               internshipCountStats={internshipCountStatistics}
             />
-            
+
             <SectionTitle>Recent Activity & Approvals</SectionTitle>
-            
             <CardGrid columns={2}>
-              <ActivityList 
+              <ActivityList
                 activities={recentActivities}
                 date={currentTime.toLocaleDateString()}
-                onViewAll={() => console.log('Viewing all activities...')}
               />
-              
-              <ApprovalsList 
+
+              <ApprovalsList
                 approvals={pendingApprovals}
-                onProcessAll={() => setActiveView('reports')}
+                onProcessAll={() => setActiveView("reports")}
                 onReview={(type) => console.log(`Reviewing ${type}...`)}
               />
             </CardGrid>
@@ -401,7 +498,7 @@ const ScadOfficeDashboard = () => {
         );
     }
   };
-  
+
   return (
     <StyledPageContainer>
       <SpaceBackground />
@@ -410,16 +507,12 @@ const ScadOfficeDashboard = () => {
           <GlowingPageTitle>SCAD Office Dashboard</GlowingPageTitle>
         </PageHeader>
 
-        <DashboardNav
-          activeView={activeView}
-          onChangeView={setActiveView}
-        />
+        <DashboardNav activeView={activeView} onChangeView={setActiveView} />
 
         {renderView()}
       </Container>
     </StyledPageContainer>
   );
-  
 };
 
 export default ScadOfficeDashboard;

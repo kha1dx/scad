@@ -5,7 +5,7 @@ import styled from 'styled-components';
 import NotificationBell from '../../shared/NotificationBell';
 
 const HeaderContainer = styled.header`
-  background-color: rgba(13, 18, 30, 0.7);
+  background-color: black;
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   box-shadow: 0 4px 24px rgba(0, 0, 0, 0.15), 

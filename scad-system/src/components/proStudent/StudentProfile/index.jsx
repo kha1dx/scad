@@ -695,7 +695,7 @@ const StudentProfile = ({ defaultTab = 'experience', isProStudent = false }) => 
 
   console.log('Rendering with isPro state:', isPro);
   const tabs = ['experience', 'activities', 'preferences'];
-  const tabNames = ['Experience', 'Activities', ''];
+  const tabNames = ['Experience', 'Activities', 'Preferences'];
 
   // If profile data is still loading, show a loading indicator
   if (!profile) {

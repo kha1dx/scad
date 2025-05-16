@@ -328,7 +328,7 @@ const SpaceCardFooter = styled(CardFooter)`
   padding: 1.25rem 1.5rem;
 `;
 
-const ApprovalsList = ({ approvals, onProcessAll, onReview }) => {
+const ApprovalsList = ({ approvals, onProcessAll}) => {
   return (
     <SpaceCard>
       <SpaceCardHeader>
@@ -342,7 +342,6 @@ const ApprovalsList = ({ approvals, onProcessAll, onReview }) => {
               <ApprovalTitle>{approval.title}</ApprovalTitle>
               <ApprovalCount>{approval.count}</ApprovalCount>
             </ApprovalContent>
-            <ApprovalAction onClick={() => onReview(approval.type)}>Review</ApprovalAction>
           </ApprovalItem>
         ))}
       </CardBody>

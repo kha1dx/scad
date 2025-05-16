@@ -70,6 +70,15 @@ export const applicationStatus = [
     companyLogo: 'https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?ixlib=rb-1.2.1&auto=format&fit=crop&w=300&q=80'
   },
   {
+    id: 'APP-2025-005',
+    company: 'ByteTech Systems',
+    position: 'Frontend Developer Intern',
+    status: 'Finalized',
+    appliedDate: '2025-04-08',
+    interviewDate: '2025-04-18',
+    companyLogo: 'https://images.unsplash.com/photo-1563986768609-322da13575f3?ixlib=rb-1.2.1&auto=format&fit=crop&w=300&q=80'
+  },
+  {
     id: 'APP-2025-003',
     company: 'Design Studio',
     position: 'UI/UX Design Intern',

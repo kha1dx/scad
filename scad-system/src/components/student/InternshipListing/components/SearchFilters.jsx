@@ -39,10 +39,15 @@ const SearchFilters = ({
             value={filters.industry}
             onChange={handleFilterChange}
           >
-            <option value="">All Industries</option>
-            {uniqueIndustries.map(industry => (
-              <option key={industry} value={industry}>{industry}</option>
-            ))}
+            <option value="">All Industries</option>            <option value="Technology">Technology</option>
+            <option value="Data Analytics">Data Analytics</option>
+            <option value="Finance">Finance</option>
+            <option value="Marketing">Marketing</option>
+            <option value="Design">Design</option>
+            <option value="Healthcare">Healthcare</option>
+            <option value="Education">Education</option>
+            <option value="Manufacturing">Manufacturing</option>
+            <option value="Retail">Retail</option>
           </FilterSelect>
         </FilterGroup>
         

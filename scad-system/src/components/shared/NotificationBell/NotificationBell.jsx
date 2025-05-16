@@ -109,8 +109,8 @@ const Badge = styled.div`
   position: absolute;
   top: 5px;
   right: 5px;
-  background: #3b82f6;
-  color: white;
+  background: ${props => props.isOpen ? 'white' : '#ef4444'};
+  color: ${props => props.isOpen ? '#ef4444' : 'white'};
   border-radius: 10px;
   min-width: ${props => props.count > 9 ? '18px' : '16px'};
   height: 16px;
@@ -119,9 +119,12 @@ const Badge = styled.div`
   align-items: center;
   justify-content: center;
   font-weight: 600;
-  box-shadow: 0 2px 5px rgba(59, 130, 246, 0.4);
+  box-shadow: ${props => props.isOpen 
+    ? '0 2px 5px rgba(255, 255, 255, 0.4)' 
+    : '0 2px 5px rgba(239, 68, 68, 0.4)'};
   animation: ${badgePulse} 1.5s infinite ease-in-out;
   padding: ${props => props.count > 9 ? '0 4px' : '0'};
+  transition: all 0.2s ease;
 `;
 
 const NotificationPanel = styled.div`
@@ -581,7 +584,9 @@ const NotificationBell = () => {
         <FaBell />
       </Bell>
       {getUnreadCount() > 0 && (
-        <Badge count={getUnreadCount()}>{getUnreadCount() > 99 ? '99+' : getUnreadCount()}</Badge>
+        <Badge count={getUnreadCount()} isOpen={isOpen}>
+          {getUnreadCount() > 99 ? '99+' : getUnreadCount()}
+        </Badge>
       )}
       
       <AnimatePresence>

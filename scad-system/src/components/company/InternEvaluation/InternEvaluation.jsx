@@ -262,6 +262,30 @@ const SecondaryButton = styled(Button)`
   &:hover {
     background: rgba(255, 255, 255, 0.15);
     transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(255, 255, 255, 0.1);
+  }
+  
+  &:active {
+    transform: translateY(-1px);
+    box-shadow: 0 2px 8px rgba(255, 255, 255, 0.1);
+  }
+`;
+
+const DangerButton = styled(Button)`
+  background: rgba(239, 68, 68, 0.1);
+  color: rgba(239, 68, 68, 0.9);
+  border: 1px solid rgba(239, 68, 68, 0.2);
+
+  &:hover {
+    background: rgba(239, 68, 68, 0.2);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(239, 68, 68, 0.2);
+    color: rgba(239, 68, 68, 1);
+  }
+  
+  &:active {
+    transform: translateY(-1px);
+    box-shadow: 0 2px 8px rgba(239, 68, 68, 0.2);
   }
 `;
 
@@ -284,6 +308,7 @@ const InternEvaluation = ({
   onClose,
   onSave,
   existingEvaluation = null,
+  onDelete = null,
 }) => {
   const { addNotification } = useNotifications();
   const [evaluation, setEvaluation] = useState({
@@ -561,6 +586,19 @@ const InternEvaluation = ({
           <SecondaryButton type="button" onClick={onClose}>
             Cancel
           </SecondaryButton>
+          {existingEvaluation && onDelete && (
+            <DangerButton 
+              type="button" 
+              onClick={() => {
+                const confirmDelete = window.confirm(`Are you sure you want to delete the evaluation for ${student.studentName}? This action cannot be undone.`);
+                if (confirmDelete) {
+                  onDelete(student);
+                }
+              }}
+            >
+              Delete Evaluation
+            </DangerButton>
+          )}
           <PrimaryButton
             type="submit"
             disabled={

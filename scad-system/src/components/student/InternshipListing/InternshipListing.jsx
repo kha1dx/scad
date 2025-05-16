@@ -17,9 +17,20 @@ const InternshipListing = () => {
   const [selectedInternship, setSelectedInternship] = useState(null);
   const [showModal, setShowModal] = useState(false);
   const [loading, setLoading] = useState(true);
-  
-  // Extract unique values for filter dropdowns
-  const uniqueIndustries = [...new Set(internships.map(item => item.industry))];
+    // Define standard industry options to ensure consistency
+  const standardIndustries = [
+    'Technology',
+    'Data Analytics',
+    'Finance',
+    'Marketing',
+    'Design',
+    'Healthcare',
+    'Education',
+    'Manufacturing',
+    'Retail'
+  ];
+
+  // Extract unique locations for filter dropdown
   const uniqueLocations = [...new Set(internships.map(item => item.location))];
 
   // Mocked data for demonstration
@@ -52,8 +63,7 @@ const InternshipListing = () => {
           title: 'Data Science Intern',
           company: 'AnalyticsPro',
           companyLogo: 'https://via.placeholder.com/60',
-          location: 'Alexandria, Egypt',
-          industry: 'Technology',
+          location: 'Alexandria, Egypt',          industry: 'Data Analytics',
           description: 'Help us analyze large datasets and build predictive models to derive business insights.',
           requirements: [
             'Currently pursuing a degree in Data Science, Statistics, or Computer Science',
@@ -133,17 +143,20 @@ const InternshipListing = () => {
       setLoading(false);
     }, 1000);
   }, []);
-
   // Filter internships based on user selection
   useEffect(() => {
     let filteredResults = internships;
     
     if (filters.industry) {
-      filteredResults = filteredResults.filter(internship => internship.industry === filters.industry);
+      filteredResults = filteredResults.filter(internship => 
+        internship.industry === filters.industry
+      );
     }
     
     if (filters.location) {
-      filteredResults = filteredResults.filter(internship => internship.location.includes(filters.location));
+      filteredResults = filteredResults.filter(internship => 
+        internship.location && internship.location.includes(filters.location)
+      );
     }
     
     if (filters.paid) {
@@ -154,6 +167,7 @@ const InternshipListing = () => {
       // Convert duration to months for comparison
       const durationInMonths = parseInt(filters.duration);
       filteredResults = filteredResults.filter(internship => {
+        if (!internship.duration) return false;
         const internshipDuration = parseInt(internship.duration.split(' ')[0]);
         if (durationInMonths <= 3) {
           return internshipDuration <= 3;
@@ -166,11 +180,11 @@ const InternshipListing = () => {
     }
     
     if (filters.search) {
-      const searchQuery = filters.search.toLowerCase();
+      const searchQuery = filters.search.toLowerCase().trim();
       filteredResults = filteredResults.filter(internship => 
-        internship.title.toLowerCase().includes(searchQuery) ||
-        internship.company.toLowerCase().includes(searchQuery) ||
-        internship.description.toLowerCase().includes(searchQuery)
+        (internship.title && internship.title.toLowerCase().includes(searchQuery)) ||
+        (internship.company && internship.company.toLowerCase().includes(searchQuery)) ||
+        (internship.description && internship.description.toLowerCase().includes(searchQuery))
       );
     }
     

@@ -5,10 +5,8 @@ import {
   PageHeader,
   PageTitle,
 } from "../../../styles/components";
-import { CardGrid } from "../../../styles/components/ModernCard";
 import styled, { keyframes } from "styled-components";
 import {
-  recentApplicationsData,
   currentInternsData,
 } from "../../../data/mock/companyDashboard";
 import CompanyNav from "../../../components/company/CompanyNav/CompanyNav.jsx";
@@ -20,7 +18,7 @@ import {
   WelcomeSection,
   WelcomeTitle,
   WelcomeText,
-} from "../../../pages/Dashboard/components/ScadOfficeDashboard";
+} from "../../../pages/Dashboard/components/ScadOfficeDashboard.jsx";
 import InternDetails from "../../../components/company/InternDetails/InternDetails.jsx"; // Importing InternDetails component
 // Animation keyframes
 const titleGlow = keyframes`
@@ -33,11 +31,6 @@ const floatAnimation = keyframes`
   0% { transform: translateY(0px); }
   50% { transform: translateY(-10px); }
   100% { transform: translateY(0px); }
-`;
-
-const lightSweep = keyframes`
-  0% { background-position: -300% 0; }
-  100% { background-position: 300% 0; }
 `;
 
 // Styled components
@@ -299,9 +292,7 @@ const StatusFilterButton = styled.button`
 `;
 
 const CompanyDashboard = () => {
-  const [currentTime, setCurrentTime] = useState(new Date());
   const [activeView, setActiveView] = useState("dashboard");
-  const [recentApplications, setRecentApplications] = useState([]);
   const [currentInterns, setCurrentInterns] = useState([]);
   const [selectedIntern, setSelectedIntern] = useState(null);
   const [showEvaluation, setShowEvaluation] = useState(false);
@@ -312,29 +303,13 @@ const CompanyDashboard = () => {
   const [popupMessage, setPopupMessage] = useState(""); // Message for the popup
 
   useEffect(() => {
-    const timer = setInterval(() => {
-      setCurrentTime(new Date());
-    }, 60000);
-
     // In a real application, this would be an API call
-    setRecentApplications(recentApplicationsData);
     setCurrentInterns(currentInternsData);
-
-    return () => clearInterval(timer);
   }, []);
 
   // Handle search input change
   const handleSearchChange = (e) => {
     setSearchQuery(e.target.value);
-  };
-
-  // Company-specific stats
-  const companyStats = {
-    activeJobPosts: 12,
-    totalApplications: 87,
-    currentInterns: 8,
-    completedInternships: 15,
-    evaluationsPending: 3,
   };
 
   // Handle opening the evaluation form

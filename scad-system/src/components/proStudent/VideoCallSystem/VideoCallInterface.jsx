@@ -10,8 +10,6 @@ import {
   FaMicrophoneSlash,
   FaDesktop,
   FaPhoneSlash,
-  FaExpand,
-  FaCompress,
   FaUser,
 } from "react-icons/fa";
 
@@ -478,7 +476,12 @@ const VideoCallInterface = ({ participant, onEndCall }) => {
               autoPlay
               playsInline
               muted
-              style={{ width: "100%", height: "100%", objectFit: "cover" }}
+              style={{ 
+                width: "100%", 
+                height: "100%", 
+                objectFit: "cover",
+                transform: "scaleX(-1)" /* Mirror the video horizontally */
+              }}
             />
           ) : (
             <div className="video-off">

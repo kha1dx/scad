@@ -42,23 +42,23 @@ const TestimonialsSection = () => {
 
   const testimonials = [
     {
-      name: "Ahmed Hassan",
+      name: "Khaled Salleh",
       role: "Computer Science Student",
-      image: "https://randomuser.me/api/portraits/men/32.jpg",
+      image: "khaled.jpg",
       quote:
         "The GUC Internship Portal made it incredibly easy to find and apply to tech internships. I secured a position at Google thanks to the platform's smart matching system!",
     },
     {
-      name: "Acme Technologies",
+      name: "Omar Amin",
       role: "Technology Partner",
-      image: "https://randomuser.me/api/portraits/women/44.jpg",
+      image: "Omar.jpg",
       quote:
         "We've found exceptional talent through the GUC Internship Portal. The assessment tools and analytics help us identify the best candidates efficiently.",
     },
     {
-      name: "Sarah El-Masry",
+      name: "Youssef ELfeky",
       role: "Business Administration Student",
-      image: "https://randomuser.me/api/portraits/women/68.jpg",
+      image: "Youssef.png",
       quote:
         "From application to evaluation, the entire process was streamlined and professional. The real-time updates kept me informed every step of the way.",
     },
